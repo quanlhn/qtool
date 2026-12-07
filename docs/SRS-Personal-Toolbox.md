@@ -1,0 +1,149 @@
+# SRS | Personal Toolbox
+Bản 0.1 • 07/12/2026 • Đặc tả để duyệt và chia tính năng trong Spec Kit
+
+## 1. Mục tiêu và phạm vi
+
+Một lập trình viên có thể mở một URL để tìm icon theo tên, chỉnh SVG, lấy HTML/CSS hoặc chạy phép chuyển đổi mà không cần cài công cụ riêng. Cùng website đó, người dùng đăng nhập có thể quản lý ghi chú, lịch nhắc và bộ SVG của mình trên nhiều thiết bị.
+
+Trang chủ chia công cụ thành bốn nhóm: Thiết kế, Lập trình, Thời gian và Cá nhân. Mỗi công cụ có URL trực tiếp, tên, mô tả một dòng và từ khóa tìm kiếm. Khi thêm công cụ, người phát triển đăng ký các thuộc tính này cùng nhóm, quyền truy cập và trang xử lý. Trang chủ và kết quả tìm kiếm cùng đọc danh mục đó.
+
+## 2. Quyền truy cập và lưu trữ
+
+| Thao tác | Khách | Người đã đăng nhập | Khi mở lại |
+|---|---|---|---|
+| Dùng các tiện ích tính toán, tra cứu, thử regex, xem mẫu và sửa SVG | Có | Có | Không cần lưu nội dung nhập |
+| Nhập và tìm SVG cục bộ | Có | Có | Khôi phục trên cùng trình duyệt nếu bộ nhớ còn |
+| Lưu bộ SVG vào tài khoản | Mời đăng nhập, giữ nguyên bộ đang mở | Có, sau khi chọn Lưu | Mở được trên thiết bị khác |
+| Ghi chú, nhắc nhở | Chuyển đến đăng nhập và nhớ URL đích | Chỉ truy cập dữ liệu của mình | Đồng bộ theo tài khoản |
+
+**Quy ước đề xuất cho bản đầu:** đăng ký bằng email và mật khẩu. Nhắc nhở dùng hộp thông báo trong web. Báo thức phát tín hiệu trên thiết bị đang mở trang. Editor sửa thuộc tính cơ bản. Các quy ước này có thể duyệt riêng khi lập spec từng tính năng.
+
+## 3. Yêu cầu và tiêu chí nghiệm thu
+
+### FR-01 · Trang chủ và tài khoản
+
+Tìm theo tên hoặc từ khóa, không phân biệt hoa thường và dấu tiếng Việt. Trạng thái rỗng cho phép xóa bộ lọc. Hiển thị nhãn yêu cầu đăng nhập trên Ghi chú và Nhắc nhở. Hỗ trợ đăng ký, đăng nhập, đăng xuất và báo lỗi khi thông tin không hợp lệ. Sau đăng xuất phải xóa dữ liệu riêng khỏi giao diện và cache phiên.
+
+**Nghiệm thu:** khách mở URL Ghi chú, đăng nhập thành công và quay về đúng URL. Tài khoản B mở URL chi tiết của A không nhận được nội dung, kể cả gọi API trực tiếp.
+
+### FR-02 · Nhắc nhở
+
+Nhập tiêu đề bắt buộc, nội dung tùy chọn, ngày giờ tương lai và múi giờ. Cho phép xem danh sách theo hạn, sửa hạn, đánh dấu hoàn tất và xóa. Máy chủ lưu thời điểm UTC cùng múi giờ gốc và tạo một thông báo cho mỗi lần đến hạn. Nhắc đã hoàn tất hoặc bị xóa trước hạn không được phát. Khi sửa hạn, lịch mới thay thế lịch cũ.
+
+**Nghiệm thu:** đặt lịch 09:00, đóng web lúc 08:55, mở lại 09:10 thấy một thông báo đến hạn. Tải lại và chạy lại tác vụ nền không sinh thông báo trùng. Âm thanh khi đóng web hoặc gửi qua email/Telegram là quyết định kênh bổ sung.
+
+### FR-03 · Ghi chú
+
+Danh sách hiển thị tiêu đề và lần sửa cuối, mới nhất lên đầu. Cho phép tạo, xem, tìm theo tiêu đề/nội dung, sửa và xóa có xác nhận. Bản đầu dùng văn bản thuần, tiêu đề bắt buộc. Nút Lưu chỉ báo thành công sau phản hồi máy chủ. Lưu lỗi giữ nguyên bản đang soạn. Rời trang có thay đổi chưa lưu phải cho phép quay lại.
+
+**Nghiệm thu:** sửa một ghi chú trên hai tab. Nếu tab thứ nhất đã lưu, tab thứ hai phải báo xung đột và giữ bản nháp để người dùng đối chiếu.
+
+### FR-04 · Bấm giờ và báo thức
+
+Bấm giờ có Bắt đầu, Tạm dừng, Tiếp tục và Đặt lại. Thời lượng được tính từ các mốc thời gian. Báo thức cho chọn giờ địa phương, hiển thị ngày giờ sẽ reo, bật/tắt và dừng chuông. Nếu giờ đã qua, đề xuất ngày kế tiếp. Thể hiện rõ cần giữ trang mở và cho thử âm thanh. Khi trình duyệt chặn tiếng, vẫn hiển thị tín hiệu trực quan.
+
+**Nghiệm thu:** chạy 10 giây, dừng 5 giây, tiếp tục 3 giây thì kết quả xấp xỉ 13 giây. Chuyển tab rồi quay lại phải thấy thời lượng thực. Với báo thức đã qua khi máy ngủ, hiển thị trạng thái bỏ lỡ khi trang hoạt động lại.
+
+### FR-05 · BMI
+
+Nhập cân nặng kg và chiều cao cm, cả hai phải là số dương. Hiển thị đơn vị cạnh ô nhập, kết quả làm tròn một chữ số thập phân. Công thức: kg / (cm / 100)². Chỉ hiển thị chỉ số.
+
+**Nghiệm thu:** 65 kg và 170 cm cho 22,5. Chiều cao bằng 0 phải báo lỗi tại ô và xóa kết quả cũ.
+
+### FR-06 · Thư viện SVG
+
+Chọn nhiều tệp hoặc kéo thả vào bộ sưu tập. Mỗi mục có ID riêng, tên gốc, hình xem trước và kích thước. Hiển thị tiến độ và tổng số thành công/lỗi sau khi nhập. Hai tệp cùng tên được giữ riêng. Tệp hỏng báo lỗi theo tên, các tệp hợp lệ vẫn được thêm. Cho đổi tên bộ, bỏ từng mục, tìm theo một phần tên không phân biệt hoa thường và mở mục trong editor.
+
+Khi mở lại bộ, ưu tiên tải chỉ mục tên và ảnh thu nhỏ trong vùng nhìn thấy. Chỉ đọc SVG đầy đủ khi xem chi tiết, sửa hoặc tải xuống. Nếu hết dung lượng cục bộ, báo rõ mục nào chưa lưu. Chọn Lưu vào tài khoản phải giữ bộ cục bộ đến khi máy chủ xác nhận thành công. Thử lại sau mất kết nối phải tiếp tục hoặc tái sử dụng mục đã nhận.
+
+**Nghiệm thu:** nhập 500 icon có hai tệp tên giống nhau và thêm một tệp lỗi. Lưới có 500 mục, một lỗi có tên, tìm được cả hai mục trùng tên. Mở lại trang và tìm kiếm trước khi cuộn xuống cuối. Sau khi lưu vào tài khoản, thiết bị khác mở được đúng bộ; đăng xuất trên máy dùng chung không để lộ bản đã đồng bộ.
+
+### FR-07 · Chỉnh SVG đơn giản
+
+Mở từ máy hoặc thư viện. Chọn phần tử hình học hỗ trợ, đổi fill, stroke, độ dày nét; đổi kích thước toàn ảnh với tùy chọn khóa tỷ lệ. Có preview, hoàn tác, tải SVG kết quả và lưu thành mục mới trong bộ. Đối với gradient hoặc thuộc tính chưa hỗ trợ, giữ nguyên khi người dùng chỉnh thuộc tính khác. Chỉ nhận SVG tĩnh an toàn; từ chối nội dung thực thi và tài nguyên ngoài trước khi preview hoặc lưu.
+
+**Nghiệm thu:** đổi màu một path trong icon hai màu; path còn lại giữ nguyên. Hoàn tác khôi phục màu. Tệp xuất mở lại cho cùng kết quả. Bản gốc trong thư viện còn nguyên.
+
+### FR-08 · Mẫu HTML/CSS
+
+Danh mục ban đầu có Button, Input và Table. Mỗi mẫu có biến thể, preview và hai vùng mã có nút sao chép riêng. Button có primary/outline/disabled. Input có mặc định, lỗi và disabled. Table có bảng cơ bản, tiêu đề nhóm dùng colspan và ô dữ liệu gộp dọc dùng rowspan. Bản đầu cung cấp mẫu gộp có sẵn. Mã xuất dùng HTML/CSS thuần, selector giới hạn trong lớp của mẫu.
+
+**Nghiệm thu:** chọn bảng có tiêu đề gộp hai cột, sao chép HTML và CSS sang trang HTML trống. Số hàng, vị trí ô gộp và kiểu hiển thị phải khớp preview. Khi clipboard bị chặn, cho chọn mã thủ công.
+
+### FR-09 · Ký tự HTML
+
+Mỗi dòng có hình hiển thị, tên/mô tả, entity có tên khi có và mã số thập phân. Tìm theo ký tự, tên hoặc mã. Ký tự vô hình có nhãn giải thích.
+
+**Nghiệm thu:** tìm “nbsp” thấy khoảng trắng không ngắt dòng, mã &#160; và nút copy entity. Dán vào trình soạn mã phải nhận đúng chuỗi sáu ký tự `&nbsp;`.
+
+### FR-10 · Thư viện regex
+
+Mỗi mẫu có mục đích, pattern, flags, ví dụ khớp/không khớp, phạm vi áp dụng, Copy và Thử ngay. Danh mục đầu gồm mã hex màu, IPv4, chuỗi số và định dạng ngày. Mẫu kiểm tra định dạng ngày cần nói rõ phạm vi kiểm tra ngày hợp lệ.
+
+**Nghiệm thu:** từ mẫu màu hex, bấm Thử ngay mở tester với đúng pattern, flags và văn bản mẫu. Màu #12abEF khớp; #12xzEF không khớp.
+
+### FR-11 · Regex tester
+
+Dùng cú pháp JavaScript. Nhập pattern, flags và văn bản vào ba trường riêng; hiển thị số kết quả, vị trí bắt đầu/kết thúc và capture groups. Theo cờ g để trả một hoặc nhiều kết quả. Vị trí tính từ 0, điểm cuối không gồm trong match. Hiển thị lỗi cú pháp và trạng thái không khớp riêng. Chạy trong worker có thể hủy khi quá thời gian.
+
+**Nghiệm thu:** pattern (ab), cờ g, text “ab ab” trả hai khoảng [0,2) và [3,5), mỗi kết quả có nhóm 1 bằng “ab”. Match độ dài 0 không gây vòng lặp. Pattern sai báo lỗi mà vẫn giữ text.
+
+### FR-12 · Tra epoch
+
+Nhập số nguyên có thể âm, có ba chế độ Tự động/Giây/Mili giây. Tự động dùng quy tắc hiển thị công khai: 10 chữ số trị tuyệt đối gợi ý giây, 13 gợi ý ms; độ dài khác hiển thị cả hai cách hiểu hợp lệ để chọn. Số 0 cho cùng một thời điểm. Luôn cho đổi đơn vị vì số chữ số chỉ là suy đoán. Xuất ISO UTC và thời gian theo múi giờ hiển thị, kèm tên múi giờ.
+
+**Nghiệm thu:** 1700000000 và 1700000000000 tự nhận hai đơn vị khác nhau, cùng trả 2023-11-14T22:13:20.000Z. Với -1 cho chọn giây hoặc ms và thấy kết quả trước 1970. Báo lỗi nếu vượt phạm vi ngày hỗ trợ.
+
+### FR-13 · Ảnh sang Base64
+
+Chọn hoặc thả ảnh PNG/JPEG/WebP. Hiển thị ảnh xem trước, MIME, dung lượng và hai kết quả copy riêng: Base64 thuần và Data URL có tiền tố đúng loại ảnh. Xử lý trên trình duyệt. Từ chối tệp sai định dạng hoặc vượt giới hạn đã hiển thị trước khi chọn.
+
+**Nghiệm thu:** ảnh PNG cho Data URL bắt đầu bằng data:image/png;base64, và phần dữ liệu giải mã khôi phục đúng các byte ban đầu.
+
+### FR-14 · Sinh địa chỉ mẫu
+
+Chọn MAC hoặc IPv6, số lượng từ 1 đến 100 theo đề xuất bản đầu. Xuất mỗi địa chỉ trên một dòng và cho sao chép toàn bộ. MAC mặc định là unicast quản trị cục bộ, sáu octet hex hai chữ số. IPv6 mẫu dùng dải tài liệu 2001:db8::/32. Đảm bảo duy nhất trong lần sinh.
+
+**Nghiệm thu:** sinh 100 địa chỉ mỗi loại, đủ 100 dòng khác nhau, parse được theo đúng loại. Giá trị 0, số lẻ thập phân hoặc 101 báo lỗi.
+
+### FR-15 · Máy tính
+
+Hỗ trợ số thập phân, âm, ngoặc, cộng/trừ/nhân/chia, xóa ký tự, xóa toàn bộ và nhập bằng bàn phím. Nhân/chia ưu tiên trước cộng/trừ; không thực thi biểu thức dưới dạng mã.
+
+**Nghiệm thu:** 2+3*4 trả 14, (2+3)*4 trả 20; 0.1+0.2 hiển thị 0.3. Chia cho 0 và thiếu ngoặc có thông báo riêng, người dùng có thể sửa biểu thức.
+
+### FR-16 · Tính ngày
+
+Chế độ Khoảng cách trả ngày kết thúc trừ ngày bắt đầu theo ngày lịch. Cùng ngày bằng 0, đảo chiều trả số âm. Tùy chọn “Tính cả hai ngày” cộng một vào độ lớn và giữ chiều, cùng ngày bằng 1. Chế độ Cộng/trừ ngày nhận ngày gốc và số nguyên có dấu. Giao diện hiển thị DD/MM/YYYY, kiểm tra năm nhuận và xử lý theo ngày lịch độc lập giờ mùa hè.
+
+**Nghiệm thu:** 28/02/2024 → 01/03/2024 bằng 2 ngày, tính cả hai đầu bằng 3. 01/03/2024 trừ 1 ngày trả 29/02/2024. Từ chối 31/04/2026.
+
+## 4. Dữ liệu chính
+
+| Đối tượng | Thuộc tính nghiệp vụ | Quy tắc |
+|---|---|---|
+| Tài khoản | ID, email, thông tin xác thực | Email duy nhất; không trả thông tin xác thực qua API |
+| Ghi chú | ID, chủ sở hữu, tiêu đề, nội dung, phiên bản, thời điểm cập nhật | Kiểm tra phiên bản khi sửa |
+| Nhắc nhở | ID, chủ sở hữu, tiêu đề, hạn UTC, múi giờ, trạng thái, phiên bản lịch | Thông báo duy nhất theo ID và phiên bản lịch |
+| Bộ SVG | ID, chủ sở hữu hoặc khóa cục bộ, tên, thời điểm sửa | Chỉ đồng bộ khi người dùng chọn lưu |
+| Mục SVG | ID, ID bộ, tên, kích thước, tham chiếu SVG và preview | Tìm trên metadata, tên không phải khóa |
+| Mẫu UI / regex / entity | ID ổn định, nhóm, từ khóa, nội dung và ví dụ | Dữ liệu mẫu quản lý cùng phiên bản website |
+
+## 5. Yêu cầu chất lượng và kiểm thử
+
+- **Quyền riêng tư:** dữ liệu regex tester, ảnh Base64, BMI và phép tính ở lại trình duyệt. Kiểm tra network khi thao tác; log không chứa ghi chú, nội dung ảnh hay biểu thức người dùng nhập.
+- **Hiệu năng SVG:** mục tiêu đề xuất trên Chrome desktop, laptop 4 lõi/8 GB, bộ đã nhập 500 SVG trung bình 10 KB/tệp. Đo 5 lần sau reload, lấy trung vị. Lưới đầu dùng được trong 2 giây, lọc tên trong 200 ms từ lần gõ cuối. Kiểm tra không đọc toàn bộ 500 tệp gốc khi mở lại.
+- **Khả năng truy cập:** mọi thao tác chính dùng được bằng bàn phím, focus nhìn thấy được, lỗi gắn với trường nhập; trạng thái không chỉ dựa vào màu. Ở chiều rộng 360 px, bảng và vùng mã có thể cuộn riêng.
+- **Tính tin cậy:** thử mất mạng khi lưu ghi chú/bộ SVG, tải lại sau khi lưu, hết phiên giữa thao tác, hai tài khoản trên cùng trình duyệt và worker regex hết thời gian. Chỉ báo đã lưu sau khi nơi lưu xác nhận.
+- **Điều kiện hoàn thành:** kiểm tra các ví dụ nghiệm thu của FR thuộc phạm vi, có kiểm thử tích hợp cho luồng lưu tài khoản và kiểm tra thủ công luồng bàn phím, tải tệp, sao chép.
+
+## 6. Chia đợt phát triển đề xuất
+
+| Đợt | Spec nên tạo | Kết quả kiểm chứng |
+|---|---|---|
+| 1 | Khung danh mục và thư viện SVG cục bộ (phần công khai FR-01, FR-06) | Người dùng tìm được icon cũ ngay khi mở lại |
+| 2 | Editor SVG; mẫu UI; entity và regex (FR-07 đến FR-11, chia theo luồng) | Có thể mang mã hoặc tài nguyên ra dùng trong dự án khác |
+| 3 | Các tiện ích độc lập (FR-04, FR-05, FR-12 đến FR-16) | Từng công cụ chạy được từ URL riêng |
+| 4 | Tài khoản; đồng bộ bộ SVG; ghi chú; nhắc nhở (phần còn lại FR-01, FR-06; FR-02, FR-03) | Dữ liệu riêng đúng chủ sở hữu, khôi phục được trên thiết bị khác |
+
+Mỗi đợt có thể phát hành riêng. Trước đợt 4 cần chốt kênh thông báo khi web đóng, hạn mức lưu SVG theo tài khoản và phương thức khôi phục tài khoản.

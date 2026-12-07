@@ -1,0 +1,113 @@
+# Personal Toolbox · Nguyên tắc lập trình chung
+
+Áp dụng cho mọi tính năng, từ lúc viết spec đến lúc review code. Đặt file tại `docs/CODING-PRINCIPLES.md` và tham chiếu từ `AGENTS.md` ở gốc repository. Khi lập kế hoạch bằng Spec Kit, ghi các nguyên tắc liên quan vào tiêu chí nghiệm thu của tính năng.
+
+## 1. Công nghệ và cách tổ chức
+
+| Phần | Công nghệ | Quy ước |
+|---|---|---|
+| Backend | Java, Spring Boot, PostgreSQL | Tổ chức theo tính năng. Controller nhận và trả DTO, service xử lý nghiệp vụ, repository truy cập dữ liệu. Quản lý thay đổi schema bằng migration có phiên bản. |
+| Frontend | Angular, TypeScript, Nebular | Dùng theme và component của Nebular làm nền. Trước khi thêm thư viện cho một công cụ, kiểm tra khả năng sẵn có, tương thích với phiên bản Angular/Nebular đang dùng và chi phí tải trang. |
+| Push | Firebase Cloud Messaging (FCM) | Backend gửi thông báo. Angular và service worker tiếp nhận trên trình duyệt. |
+| Hợp đồng API | OpenAPI (Swagger) | Mọi API của dự án được mô tả trong một file chung tại `docs/openapi.yaml`. |
+
+## 2. Đăng ký, đăng nhập và duy trì phiên
+
+- Đăng ký và đăng nhập bằng **username + password**, không yêu cầu xác minh hai bước. Username duy nhất trong PostgreSQL. Backend băm mật khẩu bằng bộ mã hóa mật khẩu thích hợp của Spring Security. DTO trả về và log phải loại bỏ mật khẩu và token.
+- Sau khi đăng ký thành công, tạo phiên ngay. Cả đăng ký và đăng nhập đều trả `userId`, `username`, `expiresAt`; backend gửi access token JWT qua `Set-Cookie`. Angular lưu hai khóa `userId` và `username` vào localStorage sau khi backend xác nhận thành công.
+- **Thời hạn access token là một tháng.** Quy ước triển khai đề xuất là một tháng lịch tính theo UTC, chẳng hạn từ 31/01 đến ngày cuối tháng 02 cùng giờ. Backend tính hạn một lần lúc phát hành và dùng cùng mốc cho JWT `exp`, cookie và `expiresAt`. Tải lại trang không kéo dài hạn.
+- Cookie do backend quản lý, có `HttpOnly`, `Secure` trong môi trường HTTPS, `Path=/`; dùng `SameSite=Lax` cho triển khai cùng site. Ưu tiên frontend và API cùng origin qua `/api`. Bật bảo vệ CSRF cho các thao tác thay đổi dữ liệu dùng cookie, bao gồm đăng xuất. Cookie JWT và token CSRF phục vụ hai mục đích riêng.
+- Mọi API riêng phải kiểm tra chữ ký, thuật toán cho phép và hạn JWT. Backend lấy danh tính từ phiên đã xác thực và kiểm tra quyền sở hữu tài nguyên. Giá trị userId trong localStorage chỉ dùng cho giao diện.
+
+### Khi mở hoặc tải lại website
+
+| Tình huống | Hành vi bắt buộc |
+|---|---|
+| Ứng dụng vừa khởi tạo | Auth service gọi một lần `GET /api/auth/me`. Trình duyệt tự gửi cookie; backend kiểm tra token và thời gian hết hạn. Route guard của trang riêng chờ kết quả trước khi điều hướng. |
+| API trả 200 | Khôi phục người dùng, đồng bộ lại userId và username trong localStorage rồi mở URL đang truy cập. Người dùng không phải nhập lại mật khẩu, kể cả khi đã xóa localStorage nhưng cookie vẫn hợp lệ. |
+| Thiếu cookie, JWT sai hoặc hết hạn | Backend trả 401. Frontend xóa thông tin người dùng cũ. Trang công khai tiếp tục dùng được; trang riêng chuyển đến đăng nhập và ghi nhớ đường dẫn nội bộ để quay lại. |
+| Mất mạng hoặc API lỗi 5xx | Hiển thị lỗi kết nối và cho thử lại. Giữ trạng thái phiên là chưa xác định, tạm ẩn dữ liệu riêng. |
+| Người dùng đăng xuất | Gọi backend để hết hạn cookie với đúng path/domain đã cấp. Sau khi thành công, xóa hai khóa localStorage, dữ liệu riêng trong bộ nhớ và liên kết push của phiên trên trình duyệt này. |
+
+Cookie HttpOnly chỉ cho backend đọc giá trị token. Frontend có thể dùng expiresAt để cập nhật giao diện khi phiên sắp hết hạn; kết quả xác thực của backend quyết định quyền truy cập. Việc xóa cookie chấm dứt phiên trên trình duyệt hiện tại. Nếu cần vô hiệu hóa ngay mọi bản sao của JWT đã cấp, bổ sung cơ chế thu hồi phía máy chủ.
+
+## 3. Swagger phải đi cùng chức năng
+
+Mỗi khi thêm, sửa hoặc bỏ endpoint, cập nhật **cùng file** `docs/openapi.yaml` trong chính thay đổi đó. Với đăng nhập bằng cookie, khai báo OpenAPI security scheme kiểu `apiKey`, `in: cookie`, tên trùng cookie thực tế. Chỉ rõ endpoint công khai, endpoint yêu cầu xác thực và yêu cầu CSRF tương ứng.
+
+Mỗi operation có method, path, operationId, mục đích, tham số, request body, response schema, mã trạng thái và ví dụ đầu vào/đầu ra phù hợp. Tái sử dụng schema lỗi và DTO chung qua components. Khi review, kiểm tra file parse được, mọi tham chiếu được giải quyết và ví dụ khớp với hành vi thực tế. Tính năng chỉ chạy trên trình duyệt không cần tạo API giả để đưa vào Swagger.
+
+## 4. Angular và tái sử dụng
+
+- **Template:** ưu tiên binding đến thuộc tính, signal hoặc giá trị đã tính. Dùng pure pipe cho chuyển đổi hiển thị, directive cho hành vi DOM dùng lại. Tránh gọi hàm lọc, sắp xếp hoặc định dạng trong interpolation và property binding. Event handler như `(click)="save()"` và đọc signal như `items()` là cách dùng hợp lệ.
+- **Enum:** ưu tiên enum có giá trị tường minh cho tập giá trị hữu hạn dùng chung như nhóm công cụ, trạng thái nhắc nhở hoặc loại thông báo. Khi enum đi qua API, thống nhất giá trị giữa Java, TypeScript và OpenAPI.
+- **Component:** trước khi tạo mới, kiểm tra component chung và Nebular. Đưa cấu trúc hoặc tương tác lặp lại vào shared component, chẳng hạn khung trang, thông báo lỗi và trạng thái danh sách rỗng. Component dùng chung nhận dữ liệu qua input, phát sự kiện qua output; màn hình gọi quyết định nghiệp vụ.
+- **Lỗi:** dùng một component chung, ví dụ `app-error-message`, nhận thông điệp và tùy chọn thử lại. Lỗi của trường nhập đặt sát trường; lỗi tải danh sách đặt trong vùng danh sách. Nội dung nhập được giữ lại khi lưu lỗi.
+- **Hiệu năng:** tải theo route đối với từng công cụ; thư viện chỉ phục vụ editor hoặc tester được tải cùng tính năng đó. Danh sách dùng ID ổn định để theo dõi từng mục.
+
+## 5. Layout, HTML và CSS
+
+Layout ứng dụng gồm **sidebar bên trái có thể mở rộng/thu gọn** và **main-content bên phải**. Layout sở hữu sidebar và phần tử main chứa router-outlet. Khi thu gọn sidebar, main-content sử dụng phần chiều rộng được giải phóng; các nút điều hướng vẫn có tên truy cập bằng bàn phím hoặc trình đọc màn hình.
+
+Mọi component trang được render trực tiếp trong main-content dùng cùng `app-tool-page`. Khung trang sở hữu các class, tiêu đề h1, vùng action, margin và padding. Component chức năng chỉ truyền tiêu đề và nội dung. Ví dụ một trang Angular:
+
+```html
+<app-tool-page title="Thư viện SVG">
+  <button pageActions nbButton type="button" (click)="selectFiles()">Chọn tệp SVG</button>
+  <app-svg-grid [items]="visibleItems()" />
+</app-tool-page>
+```
+
+Template của app-tool-page:
+
+```html
+<section class="tool-page">
+  <header class="tool-page__header">
+    <h1 class="tool-page__title">{{ title }}</h1>
+    <div class="tool-page__actions"><ng-content select="[pageActions]"></ng-content></div>
+  </header>
+  <div class="tool-page__body"><ng-content></ng-content></div>
+</section>
+```
+
+Quản lý typography và khoảng cách theo cấp trong stylesheet/theme chung. Văn bản thường dùng **Roboto, 14px, weight 400**; cấu hình cả theme Nebular cho form control, button và table. Dự án phải nạp font Roboto thực tế, có sans-serif dự phòng. Tiêu đề, nhãn, toolbar, lỗi và vùng nội dung cùng cấp phải dùng chung kiểu giữa các trang. Ví dụ khởi điểm cho stylesheet dùng chung:
+
+```css
+:root {
+  --page-padding: 24px;
+  --section-gap: 16px;
+}
+body {
+  margin: 0;
+  font-family: Roboto, Arial, sans-serif;
+  font-size: 14px;
+  font-weight: 400;
+}
+.tool-page { margin: 0; padding: var(--page-padding); }
+.tool-page__header { display: flex; align-items: center; justify-content: space-between; gap: var(--section-gap); flex-wrap: wrap; }
+.tool-page__title { margin: 0; font-size: 24px; font-weight: 600; }
+.tool-page__body { margin-block-start: var(--section-gap); }
+@media (max-width: 600px) {
+  :root { --page-padding: 16px; }
+}
+```
+
+Các giá trị khoảng cách và cỡ tiêu đề trên là mặc định đề xuất. Điều chỉnh ở theme hoặc khung trang để các trang nhận thay đổi đồng nhất. CSS cục bộ dành cho nội dung riêng như canvas chỉnh SVG hoặc vùng tô màu kết quả regex.
+
+## 6. Firebase Push
+
+Xin quyền khi người dùng chọn bật thông báo. Sau khi được cấp quyền, frontend đăng ký service worker, lấy FCM registration token và gửi tới API đã xác thực. Backend liên kết token với đúng tài khoản và trình duyệt. Thông tin xác thực để gửi qua Firebase chỉ nằm phía server. FCM registration token nhận diện nơi nhận thông báo, tách biệt với access token JWT dùng để đăng nhập.
+
+Xử lý thông báo khi trang đang mở bằng listener của ứng dụng và xử lý nền qua service worker. Chọn một nơi hiển thị cho mỗi trạng thái để tránh hiện hai lần. Khi người dùng nhấn thông báo, mở đường dẫn nội bộ tương ứng rồi kiểm tra phiên và quyền truy cập. Khi từ chối quyền hoặc trình duyệt không hỗ trợ, các chức năng web còn lại vẫn hoạt động.
+
+Khi token nhận push thay đổi, cập nhật bản ghi thiết bị. Khi Firebase báo token không còn hợp lệ, ngừng gửi tới token đó. Khi đăng xuất hoặc đổi tài khoản trên máy dùng chung, gỡ liên kết cũ trước khi liên kết tài khoản mới.
+
+## 7. Điều kiện hoàn thành khi review
+
+- **Backend:** migration chạy được nếu schema đổi; API kiểm tra đầu vào, xác thực và quyền sở hữu; hợp đồng OpenAPI khớp controller.
+- **Phiên đăng nhập:** thử đăng ký xong vào ngay, tải lại khi JWT còn hạn, hết hạn trong lúc dùng, xóa localStorage khi cookie còn hạn, mất mạng và đăng xuất trên máy dùng chung.
+- **Frontend:** trang dùng khung chung, thao tác sidebar mở/thu gọn được, văn bản và khoảng cách đúng theme; kiểm tra cả trạng thái rỗng, đang tải và lỗi có thể thử lại.
+- **Push:** kiểm tra quyền bị từ chối, nhận khi mở trang và ở nền, mở đúng màn hình sau khi nhấn, tài khoản cũ không còn nhận push trên trình duyệt đã đổi người dùng.
+- **Bàn giao:** chạy build và các kiểm thử liên quan của phần bị thay đổi. Ghi kết quả thật và trường hợp cần thiết bị hoặc môi trường riêng để kiểm tra.
+
+Tài liệu kỹ thuật tham chiếu: [HTTP cookies](https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Cookies) · [Nhận Firebase Cloud Messaging trên web](https://firebase.google.com/docs/cloud-messaging/web/receive-messages).
