@@ -1,0 +1,26 @@
+# Frontend
+
+Angular21 standalone/TypeScript strict, Nebular17, Roboto được đóng gói cục bộ. Khung FR-01 ban đầu có trang chủ danh mục rỗng và trang404, chưa có công cụ/tài khoản.
+
+```powershell
+npm ci
+npm start
+npm run build
+npm test -- --watch=false
+```
+
+Sau khi npm start đang chạy, dùng `npm run test:browser` để kiểm tra bằng Chrome cài sẵn (không tải thêm trình duyệt). Tùy chỉnh CHROME_PATH và APP_URL khi cần. Script kiểm tra Enter/Space/Tab, skip link, focus, chiều rộng sidebar, 360px, deep-link/reload và font cục bộ; ảnh tại `.cache/browser-smoke/` ở gốc repository.
+
+CDK ghim21.0.0: Nebular17 dùng export nội bộ `_VIEW_REPEATER_STRATEGY` đã bị bỏ trong CDK21.2. Không tăng CDK chỉ dựa trên peerDependencies; cần chạy build và smoke test. Budget ban đầu1.1MB cảnh báo/1.5MB lỗi bao gồm theme Nebular; nội dung công cụ tải theo route.
+
+Dev server http://localhost:4200; `/api/**` proxy về8080. Chưa có HTTP request khởi tạo phiên vì tài khoản ngoài phạm vi. Production cần fallback deep link về index.html và proxy `/api` ở hosting.
+
+## Cấu trúc
+
+- `src/app/core/catalog/tool-catalog.ts`: nguồn metadata chung cho trang chủ/tìm kiếm của các đợt sau; các enum có giá trị tường minh.
+- `src/app/layout/`: sidebar Nebular và main/router-outlet; mở/thu gọn bằng bàn phím.
+- `src/app/shared/`: app-tool-page (title, pageActions, nội dung), app-error-message (message, retryable, retry output).
+- `src/app/features/`: mỗi trang standalone; khai báo loadComponent trong app.routes.ts. Thư viện chuyên biệt chỉ import ở route công cụ tương ứng.
+- `src/styles.scss`: theme/typography Roboto14px/400, spacing, focus và breakpoint dùng chung. Vùng bảng/mã sau này dùng `.scroll-region` và tên truy cập phù hợp.
+
+Trước khi thêm package, kiểm tra Nebular và peerDependencies. Không dùng --force/--legacy-peer-deps để bỏ qua tương thích. Không gọi hàm tính lọc/sắp xếp/format trong template. Dữ liệu công cụ cục bộ không gửi API/telemetry.

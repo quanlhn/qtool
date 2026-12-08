@@ -15,8 +15,10 @@
 - `.specify/`: hiến chương, template và script Spec Kit.
 - `specs/`: spec, plan, tasks và artifact tính năng khi được tạo qua Spec Kit.
 
-Hai thư mục mã nguồn hiện chỉ là chỗ đặt code; chưa khởi tạo framework hay lệnh build.
-Không suy đoán lệnh chạy: đọc cấu hình build thực tế khi mã ứng dụng được thêm.
+Hai thư mục đã được khởi tạo: frontend dùng Angular standalone/strict và Nebular;
+backend dùng Spring Boot, Maven wrapper, profile PostgreSQL/Flyway tùy chọn.
+Đọc README.md, frontend/package.json và backend/pom.xml để chạy/build/test đúng cấu hình.
+Khung ban đầu chưa triển khai tài khoản, push hay công cụ; xem specs/001-project-bootstrap/.
 
 ## Quy tắc thực hiện
 

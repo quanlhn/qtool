@@ -1,0 +1,60 @@
+@use 'sass:string';
+@use '@nebular/theme/styles/theming' as nb;
+@use '@nebular/theme/styles/themes/default';
+@use '@nebular/theme/styles/globals' as globals;
+
+nb.$nb-themes: nb.nb-register-theme((
+  font-family-primary: string.unquote('Roboto, Arial, sans-serif'),
+  font-family-secondary: string.unquote('Roboto, Arial, sans-serif'),
+  text-paragraph-font-size: 14px,
+  text-paragraph-font-weight: 400,
+  text-subtitle-font-size: 14px,
+  text-subtitle-font-weight: 400,
+  button-medium-text-font-size: 14px,
+  button-medium-text-font-weight: 400,
+  input-medium-text-font-size: 14px,
+  input-medium-text-font-weight: 400,
+  select-medium-text-font-size: 14px,
+  select-medium-text-font-weight: 400,
+  sidebar-width: 15rem,
+  sidebar-width-compact: 4rem,
+  layout-padding: 0,
+  layout-medium-padding: 0,
+  layout-small-padding: 0
+), default, default);
+
+@include nb.nb-install() { @include globals.nb-theme-global(); }
+
+@import '@fontsource/roboto/latin-400.css';
+@import '@fontsource/roboto/latin-600.css';
+@import '@fontsource/roboto/vietnamese-400.css';
+@import '@fontsource/roboto/vietnamese-600.css';
+
+:root { --page-padding: 24px; --section-gap: 16px; }
+body { margin: 0; font-family: Roboto, Arial, sans-serif; font-size: 14px; font-weight: 400; }
+button, input, select, textarea, table { font: inherit; }
+*, *::before, *::after { box-sizing: border-box; }
+// Nebular button variants reset outline; preserve keyboard focus for every variant.
+:focus-visible { outline: 3px solid #3366ff !important; outline-offset: 3px; }
+app-root, app-layout, app-tool-page { display: block; }
+main, nb-layout-column { min-width: 0; }
+main { width: 100%; }
+.brand { margin-inline-start: 12px; font-size: 18px; font-weight: 600; text-decoration: none; }
+.skip-link { position: fixed; top: -100px; left: 8px; z-index: 2000; padding: 12px; background: white; }
+.skip-link:focus { top: 8px; }
+.navigation-link { display: flex; align-items: center; gap: 12px; min-height: 44px; padding: 8px; text-decoration: none; }
+.navigation-link--active { background: #edf1f7; border-radius: 4px; }
+.navigation-symbol { flex-shrink: 0; font-size: 22px; }
+.tool-page { margin: 0; padding: var(--page-padding); }
+.tool-page__header { display: flex; align-items: center; justify-content: space-between; gap: var(--section-gap); flex-wrap: wrap; }
+.tool-page__title { margin: 0; font: 600 24px/1.3 Roboto, Arial, sans-serif; overflow-wrap: anywhere; }
+.tool-page__body { margin-block-start: var(--section-gap); }
+.tool-page__actions:empty { display: none; }
+.error-message { border-inline-start: 4px solid #b31934; padding: 12px; }
+.error-message p { margin-block-start: 0; }
+.scroll-region { max-width: 100%; overflow-x: auto; }
+@media (max-width: 600px) {
+  :root { --page-padding: 16px; }
+  nb-sidebar.expanded { width: 10rem; }
+  nb-sidebar.expanded .main-container { width: 10rem; }
+}

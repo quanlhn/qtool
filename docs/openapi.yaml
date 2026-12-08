@@ -1,0 +1,9 @@
+openapi: 3.0.3
+info:
+  title: Personal Toolbox API
+  version: 0.0.1
+  description: >-
+    Project bootstrap. No business endpoints are exposed yet.
+    Add operations, DTOs, errors, examples, cookie security and CSRF requirements
+    alongside each future API implementation.
+paths: {}

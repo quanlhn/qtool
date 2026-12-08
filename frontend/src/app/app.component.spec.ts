@@ -1,0 +1,45 @@
+import { importProvidersFrom } from '@angular/core';
+import { TestBed } from '@angular/core/testing';
+import { provideNoopAnimations } from '@angular/platform-browser/animations';
+import { Router, provideRouter } from '@angular/router';
+import { NbSidebarModule, NbThemeModule } from '@nebular/theme';
+import { AppComponent } from './app.component';
+import { routes } from './app.routes';
+
+describe('FR-01 public shell foundation', () => {
+  beforeEach(async () => {
+    vi.spyOn(window, 'scrollTo').mockImplementation(() => undefined);
+    await TestBed.configureTestingModule({
+      imports: [AppComponent],
+      providers: [
+        provideRouter(routes),
+        provideNoopAnimations(),
+        importProvidersFrom(NbThemeModule.forRoot({ name: 'default' }), NbSidebarModule.forRoot()),
+      ],
+    }).compileComponents();
+  });
+
+  it('opens the public empty catalog and keeps navigation named when compacted', async () => {
+    const fixture = TestBed.createComponent(AppComponent);
+    await TestBed.inject(Router).navigateByUrl('/');
+    await fixture.whenStable();
+    const root = fixture.nativeElement as HTMLElement;
+    expect(root.querySelector('h1')?.textContent).toBe('Personal Toolbox');
+    expect(root.textContent).toContain('Chưa có công cụ');
+    const toggle = root.querySelector<HTMLButtonElement>('button[aria-controls="app-navigation"]');
+    expect(toggle?.getAttribute('aria-expanded')).toBe('true');
+    toggle?.click();
+    await fixture.whenStable();
+    expect(toggle?.getAttribute('aria-expanded')).toBe('false');
+    expect(root.querySelector('nav[aria-label="Điều hướng chính"] a')?.getAttribute('aria-label')).toBe('Trang chủ');
+  });
+
+  it('opens an unknown deep link inside the common page frame', async () => {
+    const fixture = TestBed.createComponent(AppComponent);
+    await TestBed.inject(Router).navigateByUrl('/missing');
+    await fixture.whenStable();
+    const root = fixture.nativeElement as HTMLElement;
+    expect(root.querySelector('main app-tool-page h1')?.textContent).toBe('Không tìm thấy trang');
+    expect(root.querySelector('main a')?.getAttribute('href')).toBe('/');
+  });
+});

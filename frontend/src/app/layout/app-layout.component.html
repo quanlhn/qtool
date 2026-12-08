@@ -1,0 +1,28 @@
+<a class="skip-link" href="#main-content">Đến nội dung chính</a>
+<nb-layout>
+  <nb-layout-header fixed>
+    <button nbButton ghost type="button"
+      aria-label="Mở hoặc thu gọn thanh điều hướng"
+      aria-controls="app-navigation"
+      [attr.aria-expanded]="expanded()"
+      (click)="toggleSidebar()">
+      <span aria-hidden="true">☰</span>
+    </button>
+    <a class="brand" routerLink="/">Personal Toolbox</a>
+  </nb-layout-header>
+
+  <nb-sidebar id="app-navigation" [state]="expanded() ? 'expanded' : 'compacted'" [responsive]="false">
+    <nav aria-label="Điều hướng chính">
+      <a class="navigation-link" routerLink="/" routerLinkActive="navigation-link--active"
+        [routerLinkActiveOptions]="{ exact: true }" ariaCurrentWhenActive="page"
+        aria-label="Trang chủ" title="Trang chủ">
+        <span class="navigation-symbol" aria-hidden="true">⌂</span>
+        @if (expanded()) { <span>Trang chủ</span> }
+      </a>
+    </nav>
+  </nb-sidebar>
+
+  <nb-layout-column>
+    <main id="main-content" tabindex="-1"><router-outlet /></main>
+  </nb-layout-column>
+</nb-layout>

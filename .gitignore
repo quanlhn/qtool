@@ -1,0 +1,22 @@
+# Dependencies and build output
+**/node_modules/
+**/dist/
+**/out-tsc/
+**/.angular/
+**/coverage/
+**/target/
+.cache/
+**/test-results/
+**/playwright-report/
+*.log
+
+# Local configuration and credentials
+.env
+.env.*
+!.env.example
+**/application-local.yaml
+.idea/
+.vscode/
+*.iml
+.DS_Store
+Thumbs.db
