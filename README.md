@@ -1,14 +1,14 @@
 # Personal Toolbox
 
-Personal Toolbox dùng Angular/Nebular và Spring Boot/PostgreSQL. Trang chủ có danh mục/tìm kiếm công cụ (FR-01); Thư viện SVG cục bộ tại `/tools/svg-library` hỗ trợ nhập, lọc, khôi phục, đổi tên bộ và bỏ mục (FR-06). Tài khoản, đồng bộ và push chưa triển khai.
+Personal Toolbox dùng Angular/Nebular và Spring Boot/PostgreSQL. Trang chủ có danh mục/tìm kiếm công cụ (FR-01); Thư viện SVG cục bộ tại `/tools/svg-library` hỗ trợ nhập, lọc, khôi phục, đổi tên bộ và bỏ mục (FR-06). Đợt 4 thêm tài khoản username/mật khẩu, Ghi chú, Nhắc nhở có thông báo trong web và lưu bộ SVG vào tài khoản để mở trên thiết bị khác (FR-01, FR-02, FR-03, FR-06). Push FCM/Telegram để đợt sau.
 
-Sidebar có17 chức năng chia4 nhóm; chức năng chưa phát triển mở thông báo và giữ nguyên trang. Ô tìm chức năng nằm bên phải header chung. Có thêm Chỉnh SVG đơn giản, Mẫu HTML/CSS, Ký tự HTML, Thư viện regex và Regex tester (FR-07–FR-11). SVG mở từ thư viện bằng nút Chỉnh sửa, lưu bản chỉnh thành mục mới. Regex chạy trong worker có thể hủy, dữ liệu ở lại trình duyệt. Đợt3 thêm7 tiện ích cục bộ: Bấm giờ và báo thức, BMI, Tra epoch, Ảnh sang Base64, Sinh địa chỉ mẫu, Máy tính, Tính ngày (FR-04, FR-05, FR-12–FR-16). Sidebar còn3 mục chưa phát triển: Nhắc nhở, Ghi chú, Thông tin hàng ngày qua Telegram.
+Sidebar có17 chức năng chia4 nhóm; chức năng chưa phát triển mở thông báo và giữ nguyên trang. Ô tìm chức năng nằm bên phải header chung. Có thêm Chỉnh SVG đơn giản, Mẫu HTML/CSS, Ký tự HTML, Thư viện regex và Regex tester (FR-07–FR-11). SVG mở từ thư viện bằng nút Chỉnh sửa, lưu bản chỉnh thành mục mới. Regex chạy trong worker có thể hủy, dữ liệu ở lại trình duyệt. Đợt3 thêm7 tiện ích cục bộ: Bấm giờ và báo thức, BMI, Tra epoch, Ảnh sang Base64, Sinh địa chỉ mẫu, Máy tính, Tính ngày (FR-04, FR-05, FR-12–FR-16). Sau đợt 4 sidebar có 16 trang hoạt động (Nhắc nhở, Ghi chú có nhãn "Yêu cầu đăng nhập") và 1 mục chưa phát triển: Thông tin hàng ngày qua Telegram.
 
 ## Điều kiện
 
 - Node.js 22.12 trở lên trong nhánh22 (đã dùng22.17.1), npm10.
 - JDK17 trở lên và JAVA_HOME trỏ đúng JDK. Maven3.9.16 được cố định qua wrapper; lần chạy đầu cần mạng.
-- PostgreSQL khi chạy profile postgres; frontend và backend mặc định không cần CSDL.
+- PostgreSQL cho backend (profile postgres), hoặc `spring-boot:test-run` dùng PostgreSQL nhúng để dev/kiểm thử. Công cụ cục bộ của frontend vẫn chạy khi không có backend.
 
 ## Frontend
 
@@ -18,7 +18,7 @@ npm ci
 npm start
 ```
 
-Mở http://localhost:4200. Dev proxy chuyển `/api` tới http://localhost:8080; frontend hiện không gọi API. Angular21 standalone, TypeScript strict, Nebular17 và font Roboto cục bộ.
+Mở http://localhost:4200. Dev proxy chuyển `/api` tới http://localhost:8080; frontend gọi API cho phiên, ghi chú, nhắc nhở, thông báo và bộ SVG trong tài khoản. Angular21 standalone, TypeScript strict, Nebular17 và font Roboto cục bộ.
 
 ```powershell
 npm run build
@@ -33,18 +33,18 @@ Hướng dẫn và bằng chứng cho nhóm công cụ mới: [quickstart003](sp
 
 ```powershell
 cd backend
-./mvnw.cmd verify
-./mvnw.cmd spring-boot:run
+./mvnw.cmd verify                 # test tích hợp trên PostgreSQL nhúng
+./mvnw.cmd spring-boot:test-run   # API :8080 + PostgreSQL nhúng (dữ liệu mất khi dừng)
 ```
 
-Linux/macOS dùng `sh ./mvnw`. Backend chạy cổng8080, chưa có endpoint nghiệp vụ nên truy cập URL sẽ trả404. Xem [backend/README.md](backend/README.md) để bật PostgreSQL/Flyway.
+Linux/macOS dùng `sh ./mvnw`. Chạy với CSDL thật, biến `JWT_SECRET`, `COOKIE_SECURE`: xem [backend/README.md](backend/README.md). Hợp đồng API: [docs/openapi.yaml](docs/openapi.yaml). Hướng dẫn và kết quả đợt 4: [quickstart005](specs/005-accounts-sync/quickstart.md), [validation005](specs/005-accounts-sync/validation.md).
 
 ## Quy ước mở rộng
 
 - Đọc [CODING-PRINCIPLES](docs/CODING-PRINCIPLES.md), hiến chương và SRS trước mỗi tính năng.
 - Frontend: dùng app-tool-page, app-error-message, theme chung; đăng ký metadata danh mục cùng route lazy của công cụ.
 - Backend: package theo tính năng, controller dùng DTO → service → repository, migration có phiên bản; cập nhật [OpenAPI](docs/openapi.yaml) khi thêm endpoint.
-- Chốt email/username và web notification/FCM trước tính năng tài khoản/nhắc nhở. Chưa có auth bootstrap hoặc JWT trong lần khởi tạo.
+- Đã chốt: username + mật khẩu; thông báo trong web ở đợt 4, FCM/Telegram ở đợt sau. Phiên là JWT trong cookie HttpOnly `PT_SESSION` + CSRF `XSRF-TOKEN`.
 - Production hosting cần fallback các route frontend về index.html và reverse proxy `/api` cùng origin; `proxy.conf.json` chỉ dành cho dev.
 
 [Spec/plan/tasks](specs/001-project-bootstrap/spec.md) và [kết quả kiểm chứng](specs/001-project-bootstrap/validation.md).

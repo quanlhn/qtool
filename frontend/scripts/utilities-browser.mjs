@@ -40,8 +40,8 @@ const armInTwoMinutes=async()=>{
 
 try{
  await nav('/','Personal Toolbox');
- assert.equal(await evaluate(`document.querySelectorAll('nav[aria-label="Điều hướng chính"] a').length`),14);
- assert.equal(await evaluate(`document.querySelectorAll('nav[aria-label="Điều hướng chính"] button').length`),3);
+ assert.equal(await evaluate(`document.querySelectorAll('nav[aria-label="Điều hướng chính"] a').length`),16);
+ assert.equal(await evaluate(`document.querySelectorAll('nav[aria-label="Điều hướng chính"] button').length`),1);
  for(const compact of [false,true]){
   if(compact)await evaluate(`document.querySelector('button[aria-controls="app-navigation"]').click()`);
   for(const [path,title] of ROUTES){
@@ -61,8 +61,8 @@ try{
  }
  await nav('/','Personal Toolbox');await input('#tool-search','');await evaluate(`document.querySelector('#tool-search').focus()`);
  await input('#tool-search','x-no-match');await waitFor(`document.querySelector('.search-results p')`);await evaluate(`document.querySelector('app-header-tool-search button').click()`);
- await waitFor(`document.querySelectorAll('app-header-tool-search a').length===14`);
- check('FR-COM-07/SC-008: 14 links + 3 popups, 7 routes by keyboard (expanded/compact), FR-17 popup, reload, 360px, header search 14');
+ await waitFor(`document.querySelectorAll('app-header-tool-search a').length===16`);
+ check('FR-COM-07/SC-008: 16 links + 1 popup, 7 routes by keyboard (expanded/compact), FR-17 popup, reload, 360px, header search 16');
 
  // US1 — stopwatch + alarm
  await nav('/tools/stopwatch-alarm','Bấm giờ và báo thức');
@@ -166,7 +166,7 @@ try{
 
  assert.deepEqual(browser.exceptions,[]);
  const external=browser.requests.filter(u=>/^https?:/.test(u)&&new URL(u).origin!==new URL(origin).origin);assert.deepEqual(external,[]);
- assert.equal(browser.requests.some(u=>u.includes('/api/')),false);
+ assert.deepEqual(browser.requests.filter(u=>u.includes('/api/')&&!u.endsWith('/api/auth/me')),[],'Local tools only check the session (FR-01-A05)');
  // data: URLs (image preview) are read locally by the browser, not sent; only network schemes count.
  const network=browser.requests.filter(u=>/^(https?|wss?):/.test(u));
  const leaks=SENTINELS.filter(s=>network.some(u=>u.includes(s))||JSON.stringify(browser.logs).includes(s));assert.deepEqual(leaks,[]);

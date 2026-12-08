@@ -48,7 +48,7 @@ main { width: 100%; }
 .app-header { display:flex; align-items:center; gap:.5rem; width:100%; min-width:0; }
 .navigation-group { font-size:12px; text-transform:uppercase; margin:1rem 0 .25rem; }
 .unavailable-link { width:100%; text-align:start; background:none; border:0; color:var(--text-basic-color); cursor:pointer; font:inherit; }
-.unavailable-link small { display:block; color:var(--text-hint-color); font-size:11px; }
+.navigation-link small { display:block; color:var(--text-hint-color); font-size:11px; }
 .visually-hidden { position:absolute; width:1px; height:1px; padding:0; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
 nb-sidebar .scrollable { overflow-y:auto; }
 @media(max-width:600px) {

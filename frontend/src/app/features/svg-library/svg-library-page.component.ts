@@ -1,5 +1,10 @@
 import { ChangeDetectionStrategy, Component, ElementRef, Injector, OnDestroy, afterNextRender, inject, viewChild } from '@angular/core';
 import { NbButtonModule, NbInputModule } from '@nebular/theme';
+import { DecimalPipe } from '@angular/common';
+import { Router, RouterLink } from '@angular/router';
+import { AuthManagement } from '../../core/auth/auth.management';
+import { SvgSyncManagement } from './sync/svg-sync.management';
+import { SvgOriginalReader } from './storage/svg-storage.tokens';
 import { SvgThumbnailQueue } from './services/svg-thumbnail-queue';
 import { ToolPageComponent } from '../../shared/tool-page.component';
 import { ErrorMessageComponent } from '../../shared/error-message.component';
@@ -15,9 +20,10 @@ import { SVG_DB_NAME, SVG_DIAGNOSTICS, SVG_IDB_FACTORY, SVG_INDEX_REPOSITORY, SV
 
 @Component({
   selector: 'app-svg-library-page',
-  imports: [ToolPageComponent, ErrorMessageComponent, NbButtonModule, NbInputModule, SvgImportZoneComponent, SvgImportResultsComponent, SvgGridComponent],
+  imports: [ToolPageComponent, ErrorMessageComponent, NbButtonModule, NbInputModule, SvgImportZoneComponent, SvgImportResultsComponent, SvgGridComponent, RouterLink, DecimalPipe],
   providers: [
     { provide: SVG_INDEX_REPOSITORY, useFactory: () => new SvgIndexedDbRepository(inject(SVG_IDB_FACTORY), inject(SVG_DB_NAME), inject(SVG_DIAGNOSTICS), inject(SVG_STORAGE_HOOKS)) },
+    { provide: SvgSyncManagement, useFactory: () => new SvgSyncManagement(inject(SVG_INDEX_REPOSITORY) as unknown as SvgOriginalReader) },
     { provide: SvgThumbnailQueue, useFactory: () => new SvgThumbnailQueue(inject(SVG_INDEX_REPOSITORY)) },
     { provide: SvgLibraryManagement, useFactory: () => {
       const repository = inject(SVG_INDEX_REPOSITORY);
@@ -31,6 +37,9 @@ import { SVG_DB_NAME, SVG_DIAGNOSTICS, SVG_IDB_FACTORY, SVG_INDEX_REPOSITORY, SV
 export class SvgLibraryPageComponent implements OnDestroy {
   readonly state = inject(SvgLibraryManagement);
   readonly zone = viewChild(SvgImportZoneComponent);
+  readonly sync = inject(SvgSyncManagement);
+  readonly auth = inject(AuthManagement);
+  private readonly router = inject(Router);
   private readonly repository = inject(SVG_INDEX_REPOSITORY);
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly injector = inject(Injector);
@@ -43,6 +52,12 @@ export class SvgLibraryPageComponent implements OnDestroy {
     this.pendingRemoval = itemId;
     this.focusCandidates = [...ids.slice(index + 1), ...ids.slice(0, index).reverse()];
     if (await this.state.removeItem(itemId)) this.focusAfterRemoval();
+  }
+  /** FR-06-S01/S02: guests are invited to log in and come back here; the local collection is untouched. */
+  async saveToAccount(): Promise<void> {
+    if (this.auth.state().status !== 'authenticated') { void this.router.navigate(['/login'], { queryParams: { returnUrl: '/tools/svg-library' } }); return; }
+    const collection = this.state.collection();
+    if (collection) await this.sync.save(collection.id, collection.name, this.state.metadata());
   }
   async retryMutation(): Promise<void> {
     if (await this.state.retryMutation()) {

@@ -1,5 +1,3 @@
 # Versioned PostgreSQL migrations
 
-Thêm `V1__description.sql`, `V2__description.sql`, … trong spec nghiệp vụ đầu tiên cần lưu trữ.
-Không sửa migration đã chạy. Hibernate dùng `ddl-auto=validate`; không tự tạo/cập nhật schema.
-Lần bootstrap chưa có schema nghiệp vụ. Profile `postgres` bật Flyway và kết nối PostgreSQL.
+`V1__accounts_notes_reminders_svg.sql` (feature 005) tạo app_user, note, reminder, notification, svg_collection, svg_account_item. Thay đổi schema tiếp theo dùng `V2__…`. Không sửa migration đã chạy. Hibernate dùng `ddl-auto=validate`.

@@ -16,6 +16,35 @@
     @if (state.mutationError()) {
       <app-error-message [message]="state.mutationError()" [retryable]="true" (retry)="retryMutation()" />
     }
+    <section class="account-sync" aria-labelledby="account-sync-title">
+      <h2 id="account-sync-title">Lưu vào tài khoản</h2>
+      <button nbButton type="button" [disabled]="state.locked() || sync.busy()" (click)="saveToAccount()">Lưu vào tài khoản</button>
+      @if (auth.state().status !== 'authenticated') {
+        <p>Cần đăng nhập để lưu bộ này vào tài khoản và mở trên thiết bị khác. Bộ cục bộ vẫn giữ nguyên.</p>
+      } @else {
+        <p role="status" data-sync-status>
+          @switch (sync.status()) {
+            @case ('preparing') { Đang chuẩn bị lưu… }
+            @case ('uploading') { Đang gửi {{ sync.uploaded() }}/{{ sync.total() }} mục… }
+            @case ('committing') { Đang xác nhận với máy chủ… }
+            @case ('saved') { Đã lưu {{ sync.total() }} mục vào tài khoản. }
+          }
+        </p>
+        @if (sync.error()) {
+          <app-error-message [message]="sync.error()" [retryable]="true" (retry)="saveToAccount()" />
+          @if (sync.failed().length) {
+            <ul data-sync-failed>@for (item of sync.failed(); track $index) { <li>{{ item.name }}: {{ item.message }}</li> }</ul>
+          }
+        }
+        <h3>Bộ trong tài khoản</h3>
+        @if (sync.collectionsError()) { <app-error-message [message]="sync.collectionsError()" [retryable]="true" (retry)="sync.loadCollections()" /> }
+        <ul data-account-collections>
+          @for (c of sync.collections(); track c.id) {
+            <li><a [routerLink]="['/tools/svg-library/account', c.id]">{{ c.name }}</a> · {{ c.itemCount }} icon · {{ c.totalBytes / 1024 | number: '1.0-1' }} KB</li>
+          } @empty { <li>Chưa có bộ nào trong tài khoản.</li> }
+        </ul>
+      }
+    </section>
     <app-svg-import-zone [busy]="state.locked()" (filesSelected)="state.importFiles($event)" />
     <app-svg-import-results [batch]="state.batch()" />
     <div class="filter">

@@ -7,11 +7,15 @@ import { SvgGridComponent } from './components/svg-grid.component';
 import { SVG_INDEX_REPOSITORY } from './storage/svg-storage.tokens';
 import { SvgImportService } from './services/svg-import.service';
 import { COLLECTION_ID } from './models/svg-library.models';
+import { SvgSyncManagement } from './sync/svg-sync.management';
+import { provideHttpClient } from '@angular/common/http';
+import { provideHttpClientTesting } from '@angular/common/http/testing';
+import { provideRouter } from '@angular/router';
 
 describe('FR-06-L08/L10 mutation controls and focus', () => {
   it('labels invalid names and moves focus after deleting one duplicate, then the final card', async () => {
     vi.stubGlobal('IntersectionObserver', class { observe() {} unobserve() {} disconnect() {} });
-    TestBed.configureTestingModule({ providers: [importProvidersFrom(NbThemeModule.forRoot({ name: 'default' }))] });
+    TestBed.configureTestingModule({ providers: [importProvidersFrom(NbThemeModule.forRoot({ name: 'default' })), provideHttpClient(), provideHttpClientTesting(), provideRouter([])] });
     const collection = { id: COLLECTION_ID, name: 'Icons', updatedAt: 1 };
     const metadata = ['a', 'b'].map(id => ({ id, collectionId: COLLECTION_ID, originalName: 'arrow.svg', normalizedName: 'arrow.svg', sizeBytes: 4, createdAt: 1, policyVersion: 1 as const, thumbnailVersion: 1 as const }));
     const repo = { loadSnapshot: async () => ({ collection, metadata }), ensureDefaultCollection: async () => collection,
@@ -19,6 +23,7 @@ describe('FR-06-L08/L10 mutation controls and focus', () => {
     const state = new SvgLibraryManagement(repo, new SvgImportService({ validate: vi.fn() }, { create: vi.fn() }, { commitItem: vi.fn() }));
     TestBed.overrideComponent(SvgLibraryPageComponent, { set: { providers: [
       { provide: SvgLibraryManagement, useValue: state }, { provide: SVG_INDEX_REPOSITORY, useValue: repo },
+      { provide: SvgSyncManagement, useFactory: () => new SvgSyncManagement({ readOriginal: vi.fn() }) },
     ] } });
     TestBed.overrideComponent(SvgGridComponent, { set: { template: `@for(item of items(); track item.id) { <button [attr.data-remove-id]="item.id" (click)="removeRequested.emit(item.id)">Bỏ {{item.originalName}}</button> }` } });
     const fixture = TestBed.createComponent(SvgLibraryPageComponent); fixture.detectChanges(); await fixture.whenStable();

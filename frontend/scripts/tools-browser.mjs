@@ -22,7 +22,7 @@ try{
  await nav('/','Personal Toolbox');
  assert.equal(await evaluate(`document.querySelectorAll('nav[aria-label="Điều hướng chính"] a,nav[aria-label="Điều hướng chính"] button').length`),17);
  assert.equal(await evaluate(`document.querySelectorAll('nav[aria-label="Điều hướng chính"] section').length`),4);
- assert.equal(await evaluate(`document.querySelectorAll('nav[aria-label="Điều hướng chính"] a').length`),14);
+ assert.equal(await evaluate(`document.querySelectorAll('nav[aria-label="Điều hướng chính"] a').length`),16);
  assert.equal(await evaluate(`document.querySelector('main #tool-search')`),null);
  const testBuild=await evaluate(`typeof window.__svgTest==='object'`);for(const url of browser.requests.filter(url=>url.endsWith('.js'))){const text=await fetch(url).then(r=>r.text());assert.equal((testBuild?/DOMPurify|executeRegex/:/DOMPurify|personal-toolbox-svg|executeRegex/).test(text),false,'Shell must keep feature engines lazy');}
  const unavailable=await evaluate(`Array.from(document.querySelectorAll('nav[aria-label="Điều hướng chính"] button'),b=>b.getAttribute('aria-label'))`);
@@ -34,10 +34,10 @@ try{
  }
  for(const name of unavailable){await evaluate(`document.querySelector('nav button[aria-label='+${JSON.stringify(JSON.stringify(name))}+']').focus()`);await press(' ','Space',32);await waitFor(`document.querySelector('app-confirmation-dialog')`);await dialogClose();}
 }
-check('US1:17/4/14/3, mouse and keyboard expanded/compact, popup focus and lazy shell');
+check('US1:17/4/16/1, mouse and keyboard expanded/compact, popup focus and lazy shell');
  const routes=[['/tools/svg-library','Thư viện SVG'],['/tools/svg-editor','Chỉnh SVG đơn giản'],['/tools/html-css-samples','Mẫu HTML/CSS'],['/tools/html-entities','Ký tự HTML'],['/tools/regex-library','Thư viện regex'],['/tools/regex-tester','Regex tester'],['/','Personal Toolbox']];
  for(const [path,title] of routes){await nav(path,title);await input('#tool-search','BIEU TUONG');await waitFor(`document.querySelectorAll('app-header-tool-search a').length===1`);assert.equal(await evaluate('location.pathname'),path);assert.equal(await evaluate(`document.querySelector('app-header-tool-search a').getAttribute('href')`),'/tools/svg-library');await evaluate(`document.querySelector('#tool-search').dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true}))`);}
- await input('#tool-search','not-matching-tool');await waitFor(`document.querySelector('.search-results p')`);await click('app-header-tool-search button');await waitFor(`document.querySelectorAll('app-header-tool-search a').length===14`);
+ await input('#tool-search','not-matching-tool');await waitFor(`document.querySelector('.search-results p')`);await click('app-header-tool-search button');await waitFor(`document.querySelectorAll('app-header-tool-search a').length===16`);
  await evaluate(`document.querySelector('app-header-tool-search a[href="/tools/regex-tester"]').focus()`);await press('Enter','Enter',13);await waitFor(`document.querySelector('#regex-pattern')`);
  await send('Page.reload');await waitFor(`document.querySelector('#regex-pattern')`);
  check('US1:header search on all7 routes, no typing navigation, empty/clear/keyboard/reload');
@@ -48,7 +48,7 @@ check('US1:17/4/14/3, mouse and keyboard expanded/compact, popup focus and lazy 
  await run('[','','keep text','syntax-error');assert.equal(await evaluate(`document.querySelector('#regex-text').value`),'keep text');
  await run('a','gg','a','flags-error');
  await input('#regex-pattern','(a+)+$');await input('#regex-flags','');await input('#regex-text','a'.repeat(32768)+'!');const started=Date.now();await mainButton('Chạy');
- await click('nav button[aria-label^="Nhắc nhở"]');await waitFor(`document.querySelector('app-confirmation-dialog')`);await dialogClose();
+ await click('nav button[aria-label^="Thông tin hàng ngày"]');await waitFor(`document.querySelector('app-confirmation-dialog')`);await dialogClose();
  await waitFor(`document.querySelector('[data-regex-status]')?.dataset.status==='timed-out'`);report.timings.regexTimeoutMs=Date.now()-started;assert.ok(report.timings.regexTimeoutMs<=2000);
  await input('#regex-pattern','(a+)+$');await input('#regex-text','a'.repeat(32768)+'!');await mainButton('Chạy');await mainButton('Dừng');await waitFor(`document.querySelector('[data-regex-status]')?.dataset.status==='cancelled'`);
  await run('ab','g','ab ab','succeeded');
@@ -71,7 +71,7 @@ check('US1:17/4/14/3, mouse and keyboard expanded/compact, popup focus and lazy 
  await click(`article[data-item-id="${id}"] a`);await waitFor(`document.querySelector('.preview')?.naturalWidth===512`);
  if(await evaluate(`typeof window.__svgTest`)==='object')assert.equal(await evaluate('window.__svgTest.counters().reads.originals'),1);
  await input('#svg-fill','#00ff00');await mainButton('Áp dụng fill');await waitFor(`document.querySelector('main').textContent.includes('Có thay đổi chưa xuất/lưu')`);
- await click('nav button[aria-label^="Nhắc nhở"]');await dialogClose();assert.equal(await evaluate('new URL(location.href).searchParams.get("item")'),id);
+ await click('nav button[aria-label^="Thông tin hàng ngày"]');await dialogClose();assert.equal(await evaluate('new URL(location.href).searchParams.get("item")'),id);
  await input('#tool-search','Regex tester');await waitFor(`document.querySelector('app-header-tool-search a[href="/tools/regex-tester"]')`);await click('app-header-tool-search a');await waitFor(`document.querySelector('app-confirmation-dialog')`);await waitFor(`Array.from(document.querySelectorAll('app-confirmation-dialog button')).some(b=>b.textContent.trim()==='Ở lại')`);await evaluate(`Array.from(document.querySelectorAll('app-confirmation-dialog button')).find(b=>b.textContent.trim()==='Ở lại').click()`);await waitFor(`!document.querySelector('app-confirmation-dialog')`);assert.equal(await evaluate('location.pathname'),'/tools/svg-editor');
  await evaluate(`document.querySelector('#tool-search').dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true}))`);
  if(await evaluate(`typeof window.__svgTest`)==='object'){
@@ -100,7 +100,7 @@ check('US1:17/4/14/3, mouse and keyboard expanded/compact, popup focus and lazy 
   if(width===360){assert.ok(await evaluate(`document.querySelector('#tool-search').getBoundingClientRect().right<=innerWidth`));}
  }
  await nav('/missing','Không tìm thấy trang');await send('Page.reload');await waitFor(`document.querySelector('h1')?.textContent==='Không tìm thấy trang'`);
- assert.deepEqual(browser.exceptions,[]);assert.deepEqual(browser.requests.filter(u=>/^https?:/.test(u)&&new URL(u).origin!==new URL(origin).origin),[]);assert.equal(browser.requests.some(u=>u.includes('/api/')),false);
+ assert.deepEqual(browser.exceptions,[]);assert.deepEqual(browser.requests.filter(u=>/^https?:/.test(u)&&new URL(u).origin!==new URL(origin).origin),[]);assert.deepEqual(browser.requests.filter(u=>u.includes('/api/')&&!u.endsWith('/api/auth/me')),[],'Local tools only check the session (FR-01-A05)');
  assert.equal(/keep text|a\{32768\}|#12abEF|arrow\.svg|<svg/.test(JSON.stringify(browser.logs)),false);
  check('SC007/008:360px/desktop,404,reload,no runtime exceptions/external API/payload console');
  await writeFile(resolve(out,'tools-browser'+(origin.includes('14201')?'-test':'-production')+'.json'),JSON.stringify(report,null,2));

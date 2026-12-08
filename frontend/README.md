@@ -2,11 +2,13 @@
 
 Angular21 standalone/TypeScript strict, Nebular17, Roboto được đóng gói cục bộ. Trang chủ tìm công cụ theo tên/từ khóa không dấu (FR-01). Thư viện SVG tại `/tools/svg-library` hỗ trợ nhập, tìm tên, khôi phục sau reload, đổi tên bộ và bỏ mục theo ID (FR-06). Tài khoản chưa triển khai.
 
-Ô tìm chức năng ở bên phải header trên mọi trang; sidebar17 mục/4 nhóm có14 trang hoạt động và3 nút thông báo chưa phát triển (FR-02, FR-03, FR-17). Trang đợt003: `/tools/svg-editor`, `/tools/html-css-samples`, `/tools/html-entities`, `/tools/regex-library`, `/tools/regex-tester`. Trang đợt004: `/tools/stopwatch-alarm`, `/tools/bmi`, `/tools/epoch`, `/tools/image-base64`, `/tools/address-generator`, `/tools/calculator`, `/tools/date-calculator`; mọi tính toán chạy trên trình duyệt, không lưu sau khi rời trang. Editor nhận `?item=<ID cục bộ>` từ card thư viện, giữ bản gốc, xuất hoặc lưu mục mới. Không truyền nội dung SVG/regex lên URL hoặc API.
+Ô tìm chức năng ở bên phải header trên mọi trang; sidebar17 mục/4 nhóm có16 trang hoạt động và1 nút thông báo chưa phát triển (FR-17). Đợt 4: `/login`, `/register`, `/tools/notes`, `/tools/reminders`, `/tools/svg-library/account/:id` (trang riêng cần đăng nhập). Trang đợt003: `/tools/svg-editor`, `/tools/html-css-samples`, `/tools/html-entities`, `/tools/regex-library`, `/tools/regex-tester`. Trang đợt004: `/tools/stopwatch-alarm`, `/tools/bmi`, `/tools/epoch`, `/tools/image-base64`, `/tools/address-generator`, `/tools/calculator`, `/tools/date-calculator`; mọi tính toán chạy trên trình duyệt, không lưu sau khi rời trang. Editor nhận `?item=<ID cục bộ>` từ card thư viện, giữ bản gốc, xuất hoặc lưu mục mới. Không truyền nội dung SVG/regex lên URL hoặc API.
 
 `npm run test:tools:browser` chạy Chrome với profile riêng tại APP_URL (mặc định production `http://127.0.0.1:14200`). Suite kiểm tra sidebar/header bằng chuột và bàn phím, worker timeout/Dừng/offline, clipboard, mẫu UI và editor download/reopen/source integrity. Đặt APP_URL=`http://127.0.0.1:14201` trên browser-test build để có thêm native save-abort/read-retry/counters. Đầu ra ở `.cache/grouped-tools/`; xem [validation003](../specs/003-grouped-sidebar-tools/validation.md). Kiểm thử tự động không thay thế gate kiểm tra bằng tay.
 
-`npm run test:utilities:browser` (mặc định APP_URL production `http://127.0.0.1:14200`) kiểm tra7 tiện ích đợt004: sidebar14/3 và mở bằng bàn phím, reload/360px, báo thức với đồng hồ giả lập (reo, bỏ lỡ, âm thanh bị chặn), cảnh báo rời trang, máy tính bằng phím và nút, ảnh→Data URL so SHA-256, sao chép, sinh100 MAC/IPv6 và dò dữ liệu nhập không lọt ra request/console. Đầu ra ở `.cache/standalone-utilities/`; xem [validation004](../specs/004-standalone-utilities/validation.md).
+`npm run test:accounts:browser` chạy kịch bản đợt 4 với backend thật: chạy `./mvnw.cmd spring-boot:test-run` trong backend/, `$env:API_ORIGIN='http://localhost:8080'; npm run serve:dist`, rồi script (APP_URL mặc định :14200; đặt thêm NO_API_URL tới một `serve:dist` không có API_ORIGIN để kiểm tra lỗi kết nối). Không đặt `API_ORIGIN` thì `serve:dist` trả 503 cho `/api/*`. Đầu ra `.cache/accounts-sync/`; xem [validation005](../specs/005-accounts-sync/validation.md).
+
+`npm run test:utilities:browser` (mặc định APP_URL production `http://127.0.0.1:14200`) kiểm tra7 tiện ích đợt004: sidebar16/1 và mở bằng bàn phím, reload/360px, báo thức với đồng hồ giả lập (reo, bỏ lỡ, âm thanh bị chặn), cảnh báo rời trang, máy tính bằng phím và nút, ảnh→Data URL so SHA-256, sao chép, sinh100 MAC/IPv6 và dò dữ liệu nhập không lọt ra request/console. Đầu ra ở `.cache/standalone-utilities/`; xem [validation004](../specs/004-standalone-utilities/validation.md).
 
 Worker tải khi Chạy lần đầu. Sau khi asset đã tải/còn trong cache, tester có thể chạy lại khi offline; static server cache JS có hash và revalidate HTML. Không fallback chạy regex trên main thread. Không hứa first-load offline/PWA. Browser không hỗ trợ Worker/clipboard sẽ báo rõ hoặc cho chọn mã thủ công.
 
@@ -21,7 +23,7 @@ Sau khi npm start đang chạy, dùng `npm run test:browser` để kiểm tra b�
 
 CDK ghim21.0.0: Nebular17 dùng export nội bộ `_VIEW_REPEATER_STRATEGY` đã bị bỏ trong CDK21.2. Không tăng CDK chỉ dựa trên peerDependencies; cần chạy build và smoke test. Budget ban đầu1.1MB cảnh báo/1.5MB lỗi bao gồm theme Nebular; nội dung công cụ tải theo route.
 
-Dev server http://localhost:4200; `/api/**` proxy về8080. Chưa có HTTP request khởi tạo phiên vì tài khoản ngoài phạm vi. Production cần fallback deep link về index.html và proxy `/api` ở hosting.
+Dev server http://localhost:4200; `/api/**` proxy về8080. Khi mở website, frontend gọi `GET /api/auth/me` để khôi phục phiên từ cookie. Production cần fallback deep link về index.html và proxy `/api` ở hosting.
 
 ## Cấu trúc
 

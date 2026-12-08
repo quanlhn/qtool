@@ -1,9 +1,8 @@
 spring:
   application:
     name: personal-toolbox
-  # The bootstrap has no persistence features. Enable them with the postgres profile.
-  autoconfigure:
-    exclude: org.springframework.boot.autoconfigure.jdbc.DataSourceAutoConfiguration,org.springframework.boot.autoconfigure.orm.jpa.HibernateJpaAutoConfiguration,org.springframework.boot.autoconfigure.flyway.FlywayAutoConfiguration
+  # From feature 005 the API needs PostgreSQL: run with the postgres profile (DB_URL/DB_USERNAME/DB_PASSWORD)
+  # or `mvnw spring-boot:test-run` (embedded PostgreSQL, data lost on stop).
   jpa:
     open-in-view: false
     hibernate:
@@ -14,3 +13,11 @@ server:
     include-message: never
     include-stacktrace: never
     include-binding-errors: never
+app:
+  jwt:
+    # >= 32 bytes. Empty: a random key is generated at startup and sessions end on restart.
+    secret: ${JWT_SECRET:}
+  cookie:
+    secure: ${COOKIE_SECURE:false}
+  reminder:
+    poll-ms: 15000

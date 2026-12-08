@@ -1,4 +1,7 @@
 import { Routes } from '@angular/router';
+import { authGuard } from './core/auth/auth.guard';
+
+const canLeave = (component: { canLeave(): Promise<boolean> }) => component.canLeave();
 
 export const routes: Routes = [
   {
@@ -61,6 +64,38 @@ export const routes: Routes = [
   {
     path:'tools/date-calculator',title:'Tính ngày | Personal Toolbox',
     loadComponent:()=>import('./features/date-calculator/date-calculator-page.component').then(m=>m.DateCalculatorPageComponent),
+  },
+  {
+    path:'login',title:'Đăng nhập | Personal Toolbox',data:{mode:'login'},
+    loadComponent:()=>import('./features/auth/auth-page.component').then(m=>m.AuthPageComponent),
+  },
+  {
+    path:'register',title:'Đăng ký | Personal Toolbox',data:{mode:'register'},
+    loadComponent:()=>import('./features/auth/auth-page.component').then(m=>m.AuthPageComponent),
+  },
+  {
+    path:'tools/notes',title:'Ghi chú | Personal Toolbox',canActivate:[authGuard],
+    loadComponent:()=>import('./features/notes/notes-page.component').then(m=>m.NotesPageComponent),
+  },
+  {
+    path:'tools/notes/new',title:'Ghi chú mới | Personal Toolbox',canActivate:[authGuard],canDeactivate:[canLeave],
+    loadComponent:()=>import('./features/notes/note-editor-page.component').then(m=>m.NoteEditorPageComponent),
+  },
+  {
+    path:'tools/notes/:id',title:'Ghi chú | Personal Toolbox',canActivate:[authGuard],canDeactivate:[canLeave],
+    loadComponent:()=>import('./features/notes/note-editor-page.component').then(m=>m.NoteEditorPageComponent),
+  },
+  {
+    path:'tools/reminders',title:'Nhắc nhở | Personal Toolbox',canActivate:[authGuard],
+    loadComponent:()=>import('./features/reminders/reminders-page.component').then(m=>m.RemindersPageComponent),
+  },
+  {
+    path:'tools/reminders/:id',title:'Nhắc nhở | Personal Toolbox',canActivate:[authGuard],
+    loadComponent:()=>import('./features/reminders/reminders-page.component').then(m=>m.RemindersPageComponent),
+  },
+  {
+    path:'tools/svg-library/account/:collectionId',title:'Bộ SVG trong tài khoản | Personal Toolbox',canActivate:[authGuard],
+    loadComponent:()=>import('./features/svg-library/account/svg-account-collection-page.component').then(m=>m.SvgAccountCollectionPageComponent),
   },
   {
     path: '**',

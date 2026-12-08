@@ -6,6 +6,7 @@ export interface ReadyToolDefinition extends ToolBase {readonly availability:Too
 export interface UnavailableToolDefinition extends ToolBase {readonly availability:ToolAvailability.Unavailable;readonly route?:never;}
 export type ToolDefinition=ReadyToolDefinition|UnavailableToolDefinition;
 const DESCRIPTIONS:Readonly<Record<number,string>>={
+ 2:'Nhắc việc theo ngày giờ và múi giờ, có thông báo trong web.',3:'Ghi chú văn bản thuần lưu trong tài khoản, tìm không dấu.',
  4:'Bấm giờ có tạm dừng và một báo thức khi trang đang mở.',5:'Tính chỉ số BMI từ cân nặng và chiều cao.',6:'Nhập, tìm và quản lý SVG cục bộ trên trình duyệt.',
  12:'Đổi epoch giây/mili giây sang ISO UTC và giờ địa phương.',13:'Đổi ảnh PNG/JPEG/WebP thành Base64 và Data URL ngay trên trình duyệt.',
  14:'Sinh địa chỉ MAC/IPv6 mẫu không trùng.',15:'Tính biểu thức số học có ngoặc và số thập phân.',16:'Tính khoảng cách ngày hoặc cộng/trừ ngày.',
@@ -28,8 +29,8 @@ export const TOOL_CATALOG:readonly ToolDefinition[]=[
  definition(12,'epoch','Tra epoch',ToolGroup.Time,2,['timestamp','epoch','unix','thời gian'],'/tools/epoch'),
  definition(16,'date-calculator','Tính ngày',ToolGroup.Time,3,['ngày','khoảng cách','cộng ngày','trừ ngày'],'/tools/date-calculator'),
  definition(1,'home','Trang chủ',ToolGroup.Personal,1,['home','danh mục'],'/'),
- definition(2,'reminders','Nhắc nhở',ToolGroup.Personal,2,['nhắc nhở'],undefined,ToolAccess.Authenticated),
- definition(3,'notes','Ghi chú',ToolGroup.Personal,3,['notes'],undefined,ToolAccess.Authenticated),
+ definition(2,'reminders','Nhắc nhở',ToolGroup.Personal,2,['nhắc nhở','reminder','thông báo','lịch'],'/tools/reminders',ToolAccess.Authenticated),
+ definition(3,'notes','Ghi chú',ToolGroup.Personal,3,['notes','ghi chép','văn bản'],'/tools/notes',ToolAccess.Authenticated),
  definition(5,'bmi','BMI',ToolGroup.Personal,4,['cân nặng','chiều cao','bmi','sức khỏe'],'/tools/bmi'),
  definition(17,'telegram-daily','Thông tin hàng ngày qua Telegram',ToolGroup.Personal,5,['telegram'],undefined,ToolAccess.Planned),
 ];

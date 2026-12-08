@@ -16,7 +16,7 @@ Trang chủ chia công cụ thành bốn nhóm: Thiết kế, Lập trình, Th�
 | Lưu bộ SVG vào tài khoản | Mời đăng nhập, giữ nguyên bộ đang mở | Có, sau khi chọn Lưu | Mở được trên thiết bị khác |
 | Ghi chú, nhắc nhở | Chuyển đến đăng nhập và nhớ URL đích | Chỉ truy cập dữ liệu của mình | Đồng bộ theo tài khoản |
 
-**Quy ước đề xuất cho bản đầu:** đăng ký bằng email và mật khẩu. Nhắc nhở dùng hộp thông báo trong web. Báo thức phát tín hiệu trên thiết bị đang mở trang. Editor sửa thuộc tính cơ bản. Các quy ước này có thể duyệt riêng khi lập spec từng tính năng.
+**Quy ước bản đầu:** đăng ký bằng username và mật khẩu (chốt 08/12/2026, feature005; không lưu email). Nhắc nhở dùng hộp thông báo trong web (chốt 08/12/2026); push FCM khi web đóng và Telegram thuộc đợt sau. Báo thức phát tín hiệu trên thiết bị đang mở trang. Editor sửa thuộc tính cơ bản. Các quy ước này có thể duyệt riêng khi lập spec từng tính năng.
 
 ## 3. Yêu cầu và tiêu chí nghiệm thu
 
@@ -35,7 +35,7 @@ Mục có trang hoạt động là liên kết đúng URL và đánh dấu trang
 
 Sidebar thu gọn vẫn có tên truy cập/nhóm/trạng thái; menu dài cuộn được tới mục cuối. Nghiệm thu: Tab/Enter mở Thư viện SVG tới `/tools/svg-library`, reload vẫn đánh dấu đúng mục; chọn Nhắc nhở chưa có khi editor đang có nháp chỉ mở popup, đóng popup giữ nguyên nháp và URL. Sau đợt FR-07–FR-11 có7 mục hoạt động (FR-01 công khai, FR-06–FR-11) và10 mục popup; điều này không có nghĩa tài khoản đã phát triển.
 
-Sau đợt3 (feature004: FR-04, FR-05, FR-12–FR-16) có14 mục hoạt động và3 mục popup (Nhắc nhở FR-02, Ghi chú FR-03, Telegram FR-17); trang chủ/tìm kiếm liệt kê14 mục hoạt động.
+Sau đợt3 (feature004: FR-04, FR-05, FR-12–FR-16) có14 mục hoạt động và3 mục popup (Nhắc nhở FR-02, Ghi chú FR-03, Telegram FR-17); trang chủ/tìm kiếm liệt kê14 mục hoạt động. Sau đợt4 (feature005) có16 mục hoạt động (Nhắc nhở, Ghi chú có nhãn Yêu cầu đăng nhập) và1 mục popup (Telegram FR-17).
 
 Trong feature003, trang chủ/tìm kiếm chỉ liệt kê7 mục có trang hoạt động từ cùng danh mục; cả17 mục vẫn xuất hiện ở sidebar. Quy tắc popup áp dụng cho mọi mục chưa phát triển được hiển thị, không tạo liên kết giả.
 
@@ -47,17 +47,23 @@ Tìm theo tên hoặc từ khóa, không phân biệt hoa thường và dấu ti
 
 **Nghiệm thu:** khách mở URL Ghi chú, đăng nhập thành công và quay về đúng URL. Tài khoản B mở URL chi tiết của A không nhận được nội dung, kể cả gọi API trực tiếp.
 
+**Tài khoản đợt4 — chốt 08/12/2026, FR-01-A01–A09 (feature005):** username3–32 ký tự a–z/số/`.`/`_`/`-`, đưa về chữ thường, duy nhất; mật khẩu8–72 byte, không cắt/bỏ khoảng trắng. Đăng ký vào thẳng phiên; phiên một tháng lịch UTC, tải lại không kéo dài, khôi phục từ máy chủ kể cả khi xóa localStorage. Sai đăng nhập trả một thông báo chung. Trang riêng chờ kiểm tra phiên, nhớ URL nội bộ đích. Đăng xuất qua máy chủ, có bảo vệ CSRF, xóa dữ liệu riêng khỏi giao diện. Chưa có khôi phục mật khẩu (không có email), đổi mật khẩu hay xóa tài khoản trong đợt này.
+
 ### FR-02 · Nhắc nhở
 
 Nhập tiêu đề bắt buộc, nội dung tùy chọn, ngày giờ tương lai và múi giờ. Cho phép xem danh sách theo hạn, sửa hạn, đánh dấu hoàn tất và xóa. Máy chủ lưu thời điểm UTC cùng múi giờ gốc và tạo một thông báo cho mỗi lần đến hạn. Nhắc đã hoàn tất hoặc bị xóa trước hạn không được phát. Khi sửa hạn, lịch mới thay thế lịch cũ.
 
 **Nghiệm thu:** đặt lịch 09:00, đóng web lúc 08:55, mở lại 09:10 thấy một thông báo đến hạn. Tải lại và chạy lại tác vụ nền không sinh thông báo trùng. Âm thanh khi đóng web hoặc gửi qua email/Telegram là quyết định kênh bổ sung.
 
+**Phạm vi đợt4 — chốt 08/12/2026, FR-02-R01–R07 (feature005):** tối đa1.000 nhắc mỗi tài khoản, danh sách tách phần Hoàn tất; tiêu đề1–200 ký tự, nội dung tối đa2.000; ngày giờ phải ở tương lai và tồn tại trong múi giờ IANA đã chọn (mặc định múi giờ thiết bị). Thông báo trong web: tạo chậm nhất60 giây sau hạn khi máy chủ chạy, duy nhất theo nhắc + phiên bản lịch; hộp thông báo ở header cập nhật trong60 giây khi trang mở, hiển thị50 thông báo mới nhất, đánh dấu đã đọc. Xóa nhắc xóa thông báo của nó. Push khi web đóng thuộc đợt sau.
+
 ### FR-03 · Ghi chú
 
 Danh sách hiển thị tiêu đề và lần sửa cuối, mới nhất lên đầu. Cho phép tạo, xem, tìm theo tiêu đề/nội dung, sửa và xóa có xác nhận. Bản đầu dùng văn bản thuần, tiêu đề bắt buộc. Nút Lưu chỉ báo thành công sau phản hồi máy chủ. Lưu lỗi giữ nguyên bản đang soạn. Rời trang có thay đổi chưa lưu phải cho phép quay lại.
 
 **Nghiệm thu:** sửa một ghi chú trên hai tab. Nếu tab thứ nhất đã lưu, tab thứ hai phải báo xung đột và giữ bản nháp để người dùng đối chiếu.
+
+**Phạm vi đợt4 — chốt 08/12/2026, FR-03-G01–G06 (feature005):** tối đa2.000 ghi chú mỗi tài khoản; tiêu đề1–200 ký tự, nội dung tối đa100.000 ký tự; tìm không dấu/hoa thường, nguyên văn, thực hiện ở máy chủ. Xung đột giữ nháp, hiển thị bản máy chủ, cho chép bản máy chủ hoặc ghi đè có chủ ý.
 
 ### FR-04 · Bấm giờ và báo thức
 
@@ -84,6 +90,8 @@ Chọn nhiều tệp hoặc kéo thả vào bộ sưu tập. Mỗi mục có ID 
 **Phạm vi nhập cục bộ bản đầu — chốt 08/12/2026:** dùng profile SVG tĩnh v1: hình/path, nhóm, thuộc tính transform, defs/symbol/use, gradient/pattern, clipping/masking, text/filter tĩnh và kiểu tĩnh nằm trong tập hỗ trợ. Use an toàn chỉ được tham chiếu fragment tồn tại trong cùng tệp, không có chu trình; tham chiếu ngoài hoặc chu trình bị từ chối trước preview/lưu. Chi tiết profile được đối chiếu tại specs/002-local-svg-library/spec.md và contracts/svg-safety.md của feature. SVG an toàn ngoài profile, như CSS transform hoặc PNG nhúng, báo “chưa hỗ trợ”, phân biệt với tệp không hợp lệ và SVG không an toàn; mọi tệp bị từ chối đều không preview/lưu. Script, sự kiện và tài nguyên ngoài luôn bị từ chối trước preview/lưu, ưu tiên lý do nguy hiểm khi đồng thời ngoài profile. Tệp được chấp nhận giữ nguyên byte, không tự sửa để ép vào profile. Phạm vi này áp dụng luồng nhập cục bộ đầu tiên, không tự quyết định phạm vi editor/đồng bộ ở spec sau.
 
 Khi mở lại bộ, ưu tiên tải chỉ mục tên và ảnh thu nhỏ trong vùng nhìn thấy. Chỉ đọc SVG đầy đủ khi xem chi tiết, sửa hoặc tải xuống. Nếu hết dung lượng cục bộ, báo rõ mục nào chưa lưu. Chọn Lưu vào tài khoản phải giữ bộ cục bộ đến khi máy chủ xác nhận thành công. Thử lại sau mất kết nối phải tiếp tục hoặc tái sử dụng mục đã nhận.
+
+**Lưu vào tài khoản đợt4 — chốt 08/12/2026, FR-06-S01–S07 (feature005):** chỉ gửi khi người dùng chọn Lưu; mục nhận diện theo ID, gửi lại an toàn, thử lại bỏ qua mục đã nhận đúng byte; bộ tài khoản chỉ đổi tập mục khi xác nhận lần lưu và khớp bộ cục bộ sau lần lưu thành công. Thiết bị khác mở bộ ở chế độ xem: tên, lưới, xem trước sau kiểm tra an toàn, lọc tên, tải đúng byte gốc; dữ liệu chỉ trong bộ nhớ trang, không ghi kho cục bộ, xóa khi đăng xuất. Chỉnh sửa/chép bộ tài khoản về cục bộ ngoài phạm vi đợt4.
 
 **Nghiệm thu:** nhập 500 icon có hai tệp tên giống nhau và thêm một tệp lỗi. Lưới có 500 mục, một lỗi có tên, tìm được cả hai mục trùng tên. Mở lại trang và tìm kiếm trước khi cuộn xuống cuối. Sau khi lưu vào tài khoản, thiết bị khác mở được đúng bộ; đăng xuất trên máy dùng chung không để lộ bản đã đồng bộ.
 
@@ -189,10 +197,10 @@ Cài đặt thời gian nhận tin nhắn:
 
 | Đối tượng | Thuộc tính nghiệp vụ | Quy tắc |
 |---|---|---|
-| Tài khoản | ID, email, thông tin xác thực | Email duy nhất; không trả thông tin xác thực qua API |
+| Tài khoản | ID, username, thông tin xác thực | Username duy nhất (chữ thường); không trả thông tin xác thực qua API |
 | Ghi chú | ID, chủ sở hữu, tiêu đề, nội dung, phiên bản, thời điểm cập nhật | Kiểm tra phiên bản khi sửa |
 | Nhắc nhở | ID, chủ sở hữu, tiêu đề, hạn UTC, múi giờ, trạng thái, phiên bản lịch | Thông báo duy nhất theo ID và phiên bản lịch |
-| Bộ SVG | ID, chủ sở hữu hoặc khóa cục bộ, tên, thời điểm sửa | Chỉ đồng bộ khi người dùng chọn lưu |
+| Bộ SVG | ID, chủ sở hữu hoặc khóa cục bộ, tên, thời điểm sửa | Chỉ đồng bộ khi người dùng chọn lưu; hạn mức mỗi tài khoản2.000 mục/50 MiB, mỗi mục1 MiB (chốt đợt4) |
 | Mục SVG | ID, ID bộ, tên, kích thước, tham chiếu SVG và preview | Tìm trên metadata, tên không phải khóa |
 | Mẫu UI / regex / entity | ID ổn định, nhóm, từ khóa, nội dung và ví dụ | Dữ liệu mẫu quản lý cùng phiên bản website |
 
@@ -214,4 +222,4 @@ Cài đặt thời gian nhận tin nhắn:
 | 4 | Tài khoản; đồng bộ bộ SVG; ghi chú; nhắc nhở (phần còn lại FR-01, FR-06; FR-02, FR-03) | Dữ liệu riêng đúng chủ sở hữu, khôi phục được trên thiết bị khác |
 | 5 | Thông tin hàng ngày qua Telegram (FR-17), sau đợt 4 | Người dùng nhận tin theo lịch đã cài đặt |
 
-Mỗi đợt có thể phát hành riêng. Trước đợt 4 cần chốt kênh thông báo khi web đóng, hạn mức lưu SVG theo tài khoản và phương thức khôi phục tài khoản.
+Mỗi đợt có thể phát hành riêng. Trước đợt 4 cần chốt kênh thông báo khi web đóng, hạn mức lưu SVG theo tài khoản và phương thức khôi phục tài khoản. Đã chốt cho đợt4 (08/12/2026, feature005): thông báo trong web, push FCM khi web đóng làm ở đợt sau; hạn mức2.000 mục/50 MiB mỗi tài khoản; chưa có khôi phục tài khoản do chỉ dùng username.

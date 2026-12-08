@@ -1,9 +1,722 @@
 openapi: 3.0.3
 info:
   title: Personal Toolbox API
-  version: 0.0.1
+  version: 0.1.0
   description: >-
-    Project bootstrap. No business endpoints are exposed yet.
-    Add operations, DTOs, errors, examples, cookie security and CSRF requirements
-    alongside each future API implementation.
-paths: {}
+    API cùng origin dưới /api. Phiên là JWT trong cookie HttpOnly `PT_SESSION`
+    (hạn một tháng lịch UTC). Mọi POST/PUT/DELETE cần header `X-XSRF-TOKEN`
+    bằng giá trị cookie `XSRF-TOKEN` (máy chủ đặt cookie này ở mọi phản hồi).
+    Tài nguyên của tài khoản khác trả 404 như không tồn tại. Phản hồi của API
+    riêng có `Cache-Control: no-store`. Feature005: FR-01-A01–A09, FR-02-R01–R07,
+    FR-03-G01–G06, FR-06-S01–S07, FR-COM-08–11.
+servers:
+  - url: /api
+tags:
+  - name: auth
+  - name: notes
+  - name: reminders
+  - name: notifications
+  - name: svg
+paths:
+  /auth/register:
+    post:
+      tags: [auth]
+      operationId: register
+      summary: Đăng ký và bắt đầu phiên ngay (FR-01-A01/A02)
+      security: [{csrfHeader: []}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/Credentials'}
+            example: {username: an.nguyen, password: 'mat-khau-dai'}
+      responses:
+        '201':
+          description: Đã tạo tài khoản; Set-Cookie PT_SESSION.
+          headers:
+            Set-Cookie: {$ref: '#/components/headers/SessionCookie'}
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/SessionUser'}
+              example: {userId: 3f2c8a5e-1b7d-4c1e-9a55-2d1f6b0c9e11, username: an.nguyen, expiresAt: '2027-01-08T09:00:00Z'}
+        '400': {$ref: '#/components/responses/ValidationError'}
+        '403': {$ref: '#/components/responses/CsrfError'}
+        '409':
+          description: Username đã được dùng.
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/ApiError'}
+              example: {code: USERNAME_TAKEN, message: Username đã được dùng., fieldErrors: [{field: username, message: Username đã được dùng.}]}
+  /auth/login:
+    post:
+      tags: [auth]
+      operationId: login
+      summary: Đăng nhập (FR-01-A03)
+      security: [{csrfHeader: []}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/Credentials'}
+            example: {username: an.nguyen, password: 'mat-khau-dai'}
+      responses:
+        '200':
+          description: Đăng nhập thành công; Set-Cookie PT_SESSION.
+          headers:
+            Set-Cookie: {$ref: '#/components/headers/SessionCookie'}
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/SessionUser'}
+        '400': {$ref: '#/components/responses/ValidationError'}
+        '401':
+          description: Sai username hoặc mật khẩu (một thông báo chung).
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/ApiError'}
+              example: {code: INVALID_CREDENTIALS, message: Username hoặc mật khẩu không đúng., fieldErrors: []}
+        '403': {$ref: '#/components/responses/CsrfError'}
+  /auth/logout:
+    post:
+      tags: [auth]
+      operationId: logout
+      summary: Đăng xuất, hết hạn cookie trên trình duyệt này (FR-01-A06)
+      security: [{csrfHeader: []}]
+      responses:
+        '204':
+          description: Cookie PT_SESSION bị xóa (Max-Age=0, cùng Path).
+          headers:
+            Set-Cookie: {$ref: '#/components/headers/SessionCookie'}
+        '403': {$ref: '#/components/responses/CsrfError'}
+  /auth/me:
+    get:
+      tags: [auth]
+      operationId: currentUser
+      summary: Khôi phục phiên từ cookie (FR-01-A05)
+      security: [{cookieAuth: []}]
+      responses:
+        '200':
+          description: Phiên hợp lệ; không kéo dài hạn.
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/SessionUser'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+  /notes:
+    get:
+      tags: [notes]
+      operationId: listNotes
+      summary: Danh sách ghi chú của tôi, mới sửa nhất trước; tìm không dấu theo tiêu đề/nội dung (FR-03-G02/G03)
+      security: [{cookieAuth: []}]
+      parameters:
+        - name: q
+          in: query
+          required: false
+          schema: {type: string, maxLength: 200}
+          example: hop
+      responses:
+        '200':
+          description: Tóm tắt ghi chú.
+          content:
+            application/json:
+              schema:
+                type: array
+                items: {$ref: '#/components/schemas/NoteSummary'}
+              example: [{id: 7d1e2f30-6a4b-4c8d-9e0f-112233445566, title: Họp nhóm, updatedAt: '2026-12-08T09:00:00Z'}]
+        '401': {$ref: '#/components/responses/Unauthorized'}
+    post:
+      tags: [notes]
+      operationId: createNote
+      summary: Tạo ghi chú (FR-03-G01)
+      security: [{cookieAuth: [], csrfHeader: []}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/NoteInput'}
+            example: {title: Họp nhóm, content: Chuẩn bị slide}
+      responses:
+        '201':
+          description: Đã tạo.
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Note'}
+              example: {id: 7d1e2f30-6a4b-4c8d-9e0f-112233445566, title: Họp nhóm, content: Chuẩn bị slide, version: 0, updatedAt: '2026-12-08T09:00:00Z'}
+        '400': {$ref: '#/components/responses/ValidationError'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/CsrfError'}
+        '422': {$ref: '#/components/responses/QuotaError'}
+  /notes/{noteId}:
+    parameters:
+      - {$ref: '#/components/parameters/NoteId'}
+    get:
+      tags: [notes]
+      operationId: getNote
+      summary: Xem ghi chú của tôi (FR-03-G01, FR-COM-08)
+      security: [{cookieAuth: []}]
+      responses:
+        '200':
+          description: Ghi chú.
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Note'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '404': {$ref: '#/components/responses/NotFound'}
+    put:
+      tags: [notes]
+      operationId: updateNote
+      summary: Sửa ghi chú theo phiên bản (FR-03-G04)
+      security: [{cookieAuth: [], csrfHeader: []}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/NoteUpdate'}
+            example: {title: Họp nhóm, content: Chuẩn bị slide và demo, version: 0}
+      responses:
+        '200':
+          description: Đã lưu; version tăng.
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Note'}
+        '400': {$ref: '#/components/responses/ValidationError'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/CsrfError'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '409':
+          description: Phiên bản đã cũ; `current` là bản hiện tại trên máy chủ.
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/NoteConflict'}
+              example: {code: VERSION_CONFLICT, message: Ghi chú đã được sửa ở nơi khác., fieldErrors: [], current: {id: 7d1e2f30-6a4b-4c8d-9e0f-112233445566, title: Họp nhóm, content: Bản tab 1, version: 1, updatedAt: '2026-12-08T09:05:00Z'}}
+    delete:
+      tags: [notes]
+      operationId: deleteNote
+      summary: Xóa ghi chú (FR-03-G06)
+      security: [{cookieAuth: [], csrfHeader: []}]
+      responses:
+        '204': {description: Đã xóa.}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/CsrfError'}
+        '404': {$ref: '#/components/responses/NotFound'}
+  /reminders:
+    get:
+      tags: [reminders]
+      operationId: listReminders
+      summary: Nhắc nhở của tôi theo hạn tăng dần (FR-02-R02)
+      security: [{cookieAuth: []}]
+      responses:
+        '200':
+          description: Danh sách nhắc.
+          content:
+            application/json:
+              schema:
+                type: array
+                items: {$ref: '#/components/schemas/Reminder'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+    post:
+      tags: [reminders]
+      operationId: createReminder
+      summary: Tạo nhắc ở thời điểm tương lai theo múi giờ (FR-02-R01)
+      security: [{cookieAuth: [], csrfHeader: []}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/ReminderInput'}
+            example: {title: Gọi điện, content: '', localDueAt: '2026-12-09T09:00', timeZone: Asia/Ho_Chi_Minh}
+      responses:
+        '201':
+          description: Đã tạo.
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Reminder'}
+              example: {id: 0b8f6c2a-3d4e-4f5a-8b9c-aabbccddeeff, title: Gọi điện, content: '', localDueAt: '2026-12-09T09:00', timeZone: Asia/Ho_Chi_Minh, dueAt: '2026-12-09T02:00:00Z', status: PENDING, scheduleVersion: 0}
+        '400': {$ref: '#/components/responses/ValidationError'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/CsrfError'}
+        '422': {$ref: '#/components/responses/QuotaError'}
+  /reminders/{reminderId}:
+    parameters:
+      - {$ref: '#/components/parameters/ReminderId'}
+    get:
+      tags: [reminders]
+      operationId: getReminder
+      summary: Xem nhắc của tôi
+      security: [{cookieAuth: []}]
+      responses:
+        '200':
+          description: Nhắc.
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Reminder'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '404': {$ref: '#/components/responses/NotFound'}
+    put:
+      tags: [reminders]
+      operationId: updateReminder
+      summary: Sửa nhắc; đổi hạn tạo phiên bản lịch mới thay lịch cũ (FR-02-R06)
+      security: [{cookieAuth: [], csrfHeader: []}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/ReminderInput'}
+      responses:
+        '200':
+          description: Đã lưu.
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Reminder'}
+        '400': {$ref: '#/components/responses/ValidationError'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/CsrfError'}
+        '404': {$ref: '#/components/responses/NotFound'}
+    delete:
+      tags: [reminders]
+      operationId: deleteReminder
+      summary: Xóa nhắc và thông báo của nó (FR-02-R05)
+      security: [{cookieAuth: [], csrfHeader: []}]
+      responses:
+        '204': {description: Đã xóa.}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/CsrfError'}
+        '404': {$ref: '#/components/responses/NotFound'}
+  /reminders/{reminderId}/complete:
+    parameters:
+      - {$ref: '#/components/parameters/ReminderId'}
+    post:
+      tags: [reminders]
+      operationId: completeReminder
+      summary: Đánh dấu hoàn tất; nhắc chưa đến hạn sẽ không phát (FR-02-R05)
+      security: [{cookieAuth: [], csrfHeader: []}]
+      responses:
+        '200':
+          description: Đã hoàn tất.
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Reminder'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/CsrfError'}
+        '404': {$ref: '#/components/responses/NotFound'}
+  /notifications:
+    get:
+      tags: [notifications]
+      operationId: listNotifications
+      summary: Số chưa đọc và 50 thông báo mới nhất (FR-02-R07)
+      security: [{cookieAuth: []}]
+      responses:
+        '200':
+          description: Hộp thông báo.
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/NotificationInbox'}
+              example: {unreadCount: 1, items: [{id: 5a6b7c8d-1e2f-4a3b-9c4d-001122334455, reminderId: 0b8f6c2a-3d4e-4f5a-8b9c-aabbccddeeff, reminderTitle: Gọi điện, dueAt: '2026-12-09T02:00:00Z', timeZone: Asia/Ho_Chi_Minh, createdAt: '2026-12-09T02:00:12Z', read: false}]}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+  /notifications/{notificationId}/read:
+    parameters:
+      - name: notificationId
+        in: path
+        required: true
+        schema: {type: string, format: uuid}
+    post:
+      tags: [notifications]
+      operationId: markNotificationRead
+      summary: Đánh dấu một thông báo đã đọc
+      security: [{cookieAuth: [], csrfHeader: []}]
+      responses:
+        '204': {description: Đã đánh dấu.}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/CsrfError'}
+        '404': {$ref: '#/components/responses/NotFound'}
+  /notifications/read-all:
+    post:
+      tags: [notifications]
+      operationId: markAllNotificationsRead
+      summary: Đánh dấu mọi thông báo của tôi đã đọc
+      security: [{cookieAuth: [], csrfHeader: []}]
+      responses:
+        '204': {description: Đã đánh dấu.}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/CsrfError'}
+  /svg-collections:
+    get:
+      tags: [svg]
+      operationId: listSvgCollections
+      summary: Bộ SVG trong tài khoản của tôi (FR-06-S05)
+      security: [{cookieAuth: []}]
+      responses:
+        '200':
+          description: Danh sách bộ (chỉ tính mục đã xác nhận).
+          content:
+            application/json:
+              schema:
+                type: array
+                items: {$ref: '#/components/schemas/SvgCollection'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+  /svg-collections/{collectionId}:
+    parameters:
+      - {$ref: '#/components/parameters/CollectionId'}
+    get:
+      tags: [svg]
+      operationId: getSvgCollection
+      summary: Thông tin một bộ của tôi
+      security: [{cookieAuth: []}]
+      responses:
+        '200':
+          description: Bộ.
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/SvgCollection'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '404': {$ref: '#/components/responses/NotFound'}
+    put:
+      tags: [svg]
+      operationId: putSvgCollection
+      summary: Tạo bộ với ID do client tạo, hoặc giữ nguyên nếu đã có (FR-06-S02)
+      security: [{cookieAuth: [], csrfHeader: []}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/SvgCollectionInput'}
+            example: {name: Icon dự án}
+      responses:
+        '200':
+          description: Bộ đã có (tên chỉ đổi khi commit).
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/SvgCollection'}
+        '201':
+          description: Đã tạo bộ rỗng.
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/SvgCollection'}
+        '400': {$ref: '#/components/responses/ValidationError'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/CsrfError'}
+        '404': {$ref: '#/components/responses/NotFound'}
+  /svg-collections/{collectionId}/items:
+    parameters:
+      - {$ref: '#/components/parameters/CollectionId'}
+    get:
+      tags: [svg]
+      operationId: listSvgItems
+      summary: Mục của bộ, gồm cả mục đã tải chưa xác nhận để tiếp tục lưu (FR-06-S04/S05)
+      security: [{cookieAuth: []}]
+      responses:
+        '200':
+          description: Metadata mục, không gồm nội dung.
+          content:
+            application/json:
+              schema:
+                type: array
+                items: {$ref: '#/components/schemas/SvgItem'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '404': {$ref: '#/components/responses/NotFound'}
+  /svg-collections/{collectionId}/items/{itemId}:
+    parameters:
+      - {$ref: '#/components/parameters/CollectionId'}
+      - name: itemId
+        in: path
+        required: true
+        schema: {type: string, maxLength: 64, pattern: '^[A-Za-z0-9-]{1,64}$'}
+    put:
+      tags: [svg]
+      operationId: putSvgItem
+      summary: Tải một mục (lặp an toàn theo ID + sha256) (FR-06-S04/S07)
+      security: [{cookieAuth: [], csrfHeader: []}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/SvgItemUpload'}
+            example: {name: arrow.svg, sizeBytes: 64, sha256: 5f2b9c0e8d7a6b5c4d3e2f1a0b9c8d7e6f5a4b3c2d1e0f9a8b7c6d5e4f3a2b1c, contentBase64: PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciLz4=}
+      responses:
+        '200':
+          description: Đã có đúng nội dung này, không đổi gì.
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/SvgItem'}
+        '201':
+          description: Đã nhận, chờ commit.
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/SvgItem'}
+        '400': {$ref: '#/components/responses/ValidationError'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/CsrfError'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '422': {$ref: '#/components/responses/QuotaError'}
+  /svg-collections/{collectionId}/items/{itemId}/content:
+    parameters:
+      - {$ref: '#/components/parameters/CollectionId'}
+      - name: itemId
+        in: path
+        required: true
+        schema: {type: string, maxLength: 64}
+    get:
+      tags: [svg]
+      operationId: getSvgItemContent
+      summary: Byte SVG gốc của một mục đã xác nhận, dạng tải xuống (FR-06-S05)
+      security: [{cookieAuth: []}]
+      responses:
+        '200':
+          description: >-
+            Byte gốc. Header: Content-Disposition attachment,
+            X-Content-Type-Options nosniff, Cache-Control no-store.
+          content:
+            application/octet-stream:
+              schema: {type: string, format: binary}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '404': {$ref: '#/components/responses/NotFound'}
+  /svg-collections/{collectionId}/commit:
+    parameters:
+      - {$ref: '#/components/parameters/CollectionId'}
+    post:
+      tags: [svg]
+      operationId: commitSvgCollection
+      summary: Xác nhận lần lưu; bộ khớp đúng danh sách ID và tên (FR-06-S03/S04)
+      security: [{cookieAuth: [], csrfHeader: []}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/SvgCommit'}
+            example: {name: Icon dự án, itemIds: [a1b2c3d4-0000-4000-8000-000000000001]}
+      responses:
+        '200':
+          description: Đã xác nhận.
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/SvgCollection'}
+        '400': {$ref: '#/components/responses/ValidationError'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/CsrfError'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '409':
+          description: Có ID chưa được tải lên; `missingItemIds` liệt kê.
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/SvgCommitConflict'}
+              example: {code: ITEMS_MISSING, message: Một số mục chưa được tải lên., fieldErrors: [], missingItemIds: [a1b2c3d4-0000-4000-8000-000000000001]}
+components:
+  securitySchemes:
+    cookieAuth:
+      type: apiKey
+      in: cookie
+      name: PT_SESSION
+    csrfHeader:
+      type: apiKey
+      in: header
+      name: X-XSRF-TOKEN
+      description: Bằng giá trị cookie XSRF-TOKEN.
+  headers:
+    SessionCookie:
+      description: 'PT_SESSION=<jwt>; Path=/; HttpOnly; SameSite=Lax; Max-Age=<giây tới expiresAt>[; Secure]'
+      schema: {type: string}
+  parameters:
+    NoteId:
+      name: noteId
+      in: path
+      required: true
+      schema: {type: string, format: uuid}
+    ReminderId:
+      name: reminderId
+      in: path
+      required: true
+      schema: {type: string, format: uuid}
+    CollectionId:
+      name: collectionId
+      in: path
+      required: true
+      schema: {type: string, format: uuid}
+  responses:
+    ValidationError:
+      description: Dữ liệu không hợp lệ; lỗi theo trường.
+      content:
+        application/json:
+          schema: {$ref: '#/components/schemas/ApiError'}
+          example: {code: VALIDATION_FAILED, message: Dữ liệu chưa hợp lệ., fieldErrors: [{field: title, message: Nhập tiêu đề.}]}
+    Unauthorized:
+      description: Thiếu, sai hoặc hết hạn phiên.
+      content:
+        application/json:
+          schema: {$ref: '#/components/schemas/ApiError'}
+          example: {code: UNAUTHENTICATED, message: Vui lòng đăng nhập., fieldErrors: []}
+    CsrfError:
+      description: Thiếu hoặc sai token CSRF.
+      content:
+        application/json:
+          schema: {$ref: '#/components/schemas/ApiError'}
+          example: {code: CSRF_REJECTED, message: Yêu cầu không hợp lệ, hãy tải lại trang., fieldErrors: []}
+    NotFound:
+      description: Không tồn tại hoặc thuộc tài khoản khác.
+      content:
+        application/json:
+          schema: {$ref: '#/components/schemas/ApiError'}
+          example: {code: NOT_FOUND, message: Không tìm thấy., fieldErrors: []}
+    QuotaError:
+      description: Vượt hạn mức tài khoản.
+      content:
+        application/json:
+          schema: {$ref: '#/components/schemas/ApiError'}
+          example: {code: QUOTA_EXCEEDED, message: Vượt hạn mức 2.000 mục / 50 MiB cho bộ SVG., fieldErrors: []}
+  schemas:
+    ApiError:
+      type: object
+      required: [code, message, fieldErrors]
+      properties:
+        code:
+          type: string
+          enum: [VALIDATION_FAILED, USERNAME_TAKEN, INVALID_CREDENTIALS, UNAUTHENTICATED, CSRF_REJECTED, NOT_FOUND, VERSION_CONFLICT, ITEMS_MISSING, QUOTA_EXCEEDED, INTERNAL_ERROR]
+        message: {type: string}
+        fieldErrors:
+          type: array
+          items:
+            type: object
+            required: [field, message]
+            properties:
+              field: {type: string}
+              message: {type: string}
+    Credentials:
+      type: object
+      required: [username, password]
+      properties:
+        username: {type: string, minLength: 3, maxLength: 40, description: 'Sau trim + chữ thường phải khớp ^[a-z0-9._-]{3,32}$'}
+        password: {type: string, minLength: 8, maxLength: 72, description: '8–72 byte UTF-8; không cắt, không trim', format: password}
+    SessionUser:
+      type: object
+      required: [userId, username, expiresAt]
+      properties:
+        userId: {type: string, format: uuid}
+        username: {type: string}
+        expiresAt: {type: string, format: date-time}
+    NoteSummary:
+      type: object
+      required: [id, title, updatedAt]
+      properties:
+        id: {type: string, format: uuid}
+        title: {type: string}
+        updatedAt: {type: string, format: date-time}
+    NoteInput:
+      type: object
+      required: [title, content]
+      properties:
+        title: {type: string, maxLength: 400, description: '1–200 ký tự sau trim'}
+        content: {type: string, maxLength: 100000}
+    NoteUpdate:
+      allOf:
+        - $ref: '#/components/schemas/NoteInput'
+        - type: object
+          required: [version]
+          properties:
+            version: {type: integer, format: int64, minimum: 0}
+    Note:
+      type: object
+      required: [id, title, content, version, updatedAt]
+      properties:
+        id: {type: string, format: uuid}
+        title: {type: string}
+        content: {type: string}
+        version: {type: integer, format: int64}
+        updatedAt: {type: string, format: date-time}
+    NoteConflict:
+      allOf:
+        - $ref: '#/components/schemas/ApiError'
+        - type: object
+          required: [current]
+          properties:
+            current: {$ref: '#/components/schemas/Note'}
+    ReminderStatus:
+      type: string
+      enum: [PENDING, DUE, COMPLETED]
+    ReminderInput:
+      type: object
+      required: [title, content, localDueAt, timeZone]
+      properties:
+        title: {type: string, maxLength: 400, description: '1–200 ký tự sau trim'}
+        content: {type: string, maxLength: 2000}
+        localDueAt: {type: string, pattern: '^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$', description: Ngày giờ địa phương trong timeZone, chính xác tới phút.}
+        timeZone: {type: string, description: ID vùng IANA, ví dụ Asia/Ho_Chi_Minh.}
+    Reminder:
+      type: object
+      required: [id, title, content, localDueAt, timeZone, dueAt, status, scheduleVersion]
+      properties:
+        id: {type: string, format: uuid}
+        title: {type: string}
+        content: {type: string}
+        localDueAt: {type: string}
+        timeZone: {type: string}
+        dueAt: {type: string, format: date-time}
+        status: {$ref: '#/components/schemas/ReminderStatus'}
+        scheduleVersion: {type: integer}
+        completedAt: {type: string, format: date-time, nullable: true}
+    NotificationItem:
+      type: object
+      required: [id, reminderId, reminderTitle, dueAt, timeZone, createdAt, read]
+      properties:
+        id: {type: string, format: uuid}
+        reminderId: {type: string, format: uuid}
+        reminderTitle: {type: string}
+        dueAt: {type: string, format: date-time}
+        timeZone: {type: string}
+        createdAt: {type: string, format: date-time}
+        read: {type: boolean}
+    NotificationInbox:
+      type: object
+      required: [unreadCount, items]
+      properties:
+        unreadCount: {type: integer}
+        items:
+          type: array
+          maxItems: 50
+          items: {$ref: '#/components/schemas/NotificationItem'}
+    SvgCollectionInput:
+      type: object
+      required: [name]
+      properties:
+        name: {type: string, maxLength: 200, description: '1–80 ký tự sau trim'}
+    SvgCollection:
+      type: object
+      required: [id, name, itemCount, totalBytes, updatedAt]
+      properties:
+        id: {type: string, format: uuid}
+        name: {type: string}
+        itemCount: {type: integer}
+        totalBytes: {type: integer, format: int64}
+        updatedAt: {type: string, format: date-time}
+    SvgItem:
+      type: object
+      required: [id, name, sizeBytes, sha256, committed]
+      properties:
+        id: {type: string}
+        name: {type: string}
+        sizeBytes: {type: integer}
+        sha256: {type: string, pattern: '^[0-9a-f]{64}$'}
+        committed: {type: boolean}
+    SvgItemUpload:
+      type: object
+      required: [name, sizeBytes, sha256, contentBase64]
+      properties:
+        name: {type: string, maxLength: 255}
+        sizeBytes: {type: integer, minimum: 1, maximum: 1048576}
+        sha256: {type: string, pattern: '^[0-9a-f]{64}$'}
+        contentBase64: {type: string, format: byte}
+    SvgCommit:
+      type: object
+      required: [name, itemIds]
+      properties:
+        name: {type: string, maxLength: 200}
+        itemIds:
+          type: array
+          minItems: 1
+          maxItems: 2000
+          items: {type: string}
+    SvgCommitConflict:
+      allOf:
+        - $ref: '#/components/schemas/ApiError'
+        - type: object
+          required: [missingItemIds]
+          properties:
+            missingItemIds:
+              type: array
+              items: {type: string}

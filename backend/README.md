@@ -1,33 +1,29 @@
 # Backend
 
-Spring Boot3.5.16, Java17, Maven wrapper3.9.16. Nền tảng phục vụ các FR sau, chưa có endpoint, entity, phiên đăng nhập hoặc dữ liệu tài khoản.
+Spring Boot 3.5.16, Java 17, Maven wrapper 3.9.16, PostgreSQL. Feature 005 (FR-01 tài khoản, FR-02 nhắc nhở, FR-03 ghi chú, FR-06 lưu bộ SVG): hợp đồng ở [../docs/openapi.yaml](../docs/openapi.yaml), thiết kế ở [../specs/005-accounts-sync/](../specs/005-accounts-sync/plan.md).
 
 ```powershell
-./mvnw.cmd verify
-./mvnw.cmd spring-boot:run
+./mvnw.cmd verify                  # build + test tích hợp trên PostgreSQL nhúng (zonky, không cần Docker)
+./mvnw.cmd spring-boot:test-run    # API :8080 với PostgreSQL nhúng, dữ liệu mất khi dừng (dev/e2e)
 ```
 
-Linux/macOS thay `./mvnw.cmd` bằng `sh ./mvnw`. Cổng mặc định8080, tùy chỉnh bằng PORT. Profile mặc định loại trừ datasource/JPA/Flyway; smoke test chạy server thật và xác nhận không có datasource/API auth.
+Linux/macOS thay `./mvnw.cmd` bằng `sh ./mvnw`. Từ đợt 4 API cần CSDL: `spring-boot:run` không kèm profile `postgres` sẽ không khởi động được vì thiếu datasource.
 
-## PostgreSQL và migration
+## Chạy với PostgreSQL thật
 
-Tạo database `personal_toolbox` và role `toolbox` với quyền phù hợp trên PostgreSQL của bạn. Dùng biến môi trường, không commit thông tin kết nối thật:
+Tạo database `personal_toolbox` và role `toolbox`. Dùng biến môi trường, không commit thông tin thật:
 
 ```powershell
 $env:DB_URL = 'jdbc:postgresql://localhost:5432/personal_toolbox'
 $env:DB_USERNAME = 'toolbox'
-$env:DB_PASSWORD = '<mật khẩu của môi trường local>'
+$env:DB_PASSWORD = '<mật khẩu local>'
+$env:JWT_SECRET = '<chuỗi ngẫu nhiên >= 32 byte>'   # thiếu: khóa tạm, phiên mất khi khởi động lại
+$env:COOKIE_SECURE = 'true'                          # khi chạy sau HTTPS
 ./mvnw.cmd spring-boot:run '-Dspring-boot.run.profiles=postgres'
 ```
 
-Profile postgres bật datasource, JPA và Flyway; Hibernate chỉ validate. Hiện chưa có migration nghiệp vụ. Flyway có thể tạo bảng lịch sử riêng khi bật profile. Thêm migration `V1__description.sql` trong `src/main/resources/db/migration/` cùng spec đầu tiên có schema; không dùng ddl-auto=update hoặc sửa migration đã áp dụng.
-
-Trên Linux/macOS export các biến DB_URL, DB_USERNAME, DB_PASSWORD tương ứng rồi `sh ./mvnw spring-boot:run -Dspring-boot.run.profiles=postgres`.
-
-PostgreSQL17 là mốc tương thích của Flyway do Boot quản lý. Đã smoke test kết nối trên PostgreSQL18.7 cục bộ, nhưng Flyway cảnh báo bản18 mới hơn phạm vi đã kiểm chứng của nó; xem validation.md của spec khởi tạo. Dùng PostgreSQL17 hoặc xác minh và nâng Flyway có chủ đích trước khi triển khai trên bản mới hơn.
+Flyway áp dụng `V1__accounts_notes_reminders_svg.sql`; Hibernate chỉ validate. Không sửa migration đã áp dụng, không dùng `ddl-auto=update`. PostgreSQL 17 là mốc Flyway hỗ trợ; test chạy trên binary PostgreSQL 18.7 nhúng (Flyway cảnh báo bản 18 mới hơn phạm vi kiểm chứng của nó).
 
 ## Tổ chức mã
 
-Mỗi tính năng có package riêng dưới com.personaltoolbox, ví dụ notes, reminders, svg. Chỉ tạo controller/DTO/service/repository khi triển khai tính năng thật. Mỗi endpoint phải cập nhật ../docs/openapi.yaml. Endpoint tài khoản cần xác thực và kiểm tra quyền sở hữu phía server, kiểm thử hai tài khoản; chưa được triển khai ở bootstrap.
-
-Không bật logging request body, mật khẩu hoặc dữ liệu tiện ích. Trước khi triển khai tài khoản/nhắc nhở cần giải quyết mâu thuẫn nghiệp vụ đã ghi trong SRS và nguyên tắc.
+Package theo tính năng dưới `com.personaltoolbox`: `auth`, `note`, `reminder` (gồm `ReminderScheduler` chạy mỗi `app.reminder.poll-ms`, mặc định 15 s), `notification`, `svg`; `security` (JWT cookie, CSRF), `common` (lỗi `ApiError`, chuẩn hóa tìm kiếm). Controller dùng DTO record → service → repository. Danh tính chỉ lấy từ JWT đã kiểm chữ ký; mọi truy vấn lọc theo chủ sở hữu, tài nguyên của người khác trả 404. Không log body, mật khẩu, token hay nội dung người dùng; lỗi không xác định chỉ log tên lớp exception.

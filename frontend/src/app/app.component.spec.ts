@@ -5,6 +5,8 @@ import { Router, provideRouter } from '@angular/router';
 import { NbDialogModule, NbSidebarModule, NbThemeModule } from '@nebular/theme';
 import { AppComponent } from './app.component';
 import { routes } from './app.routes';
+import { provideHttpClient } from '@angular/common/http';
+import { provideHttpClientTesting } from '@angular/common/http/testing';
 
 describe('FR-01 public shell foundation', () => {
   beforeEach(async () => {
@@ -14,6 +16,8 @@ describe('FR-01 public shell foundation', () => {
       providers: [
         provideRouter(routes),
         provideNoopAnimations(),
+        provideHttpClient(),
+        provideHttpClientTesting(),
         importProvidersFrom(NbThemeModule.forRoot({ name: 'default' }), NbSidebarModule.forRoot(), NbDialogModule.forRoot()),
       ],
     }).compileComponents();
