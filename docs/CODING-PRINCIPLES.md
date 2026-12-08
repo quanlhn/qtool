@@ -102,7 +102,14 @@ Xử lý thông báo khi trang đang mở bằng listener của ứng dụng và
 
 Khi token nhận push thay đổi, cập nhật bản ghi thiết bị. Khi Firebase báo token không còn hợp lệ, ngừng gửi tới token đó. Khi đăng xuất hoặc đổi tài khoản trên máy dùng chung, gỡ liên kết cũ trước khi liên kết tài khoản mới.
 
-## 7. Điều kiện hoàn thành khi review
+## 7. Luồng gọi API thì Frontend
+- Luồng được chia làm 3 tầng: Controller -> Management -> service. Mỗi API có các class liên quan để lưu trữ dữ liệu từ response và request
+- Controller là component giao diện trên dùng, gọi tới Management
+- Management là tầng trung gian, nhận từ controller, gọi tới service và xử lý dữ liệu response từ api để convert thành model tương ứng rồi trả về controller
+- Service thực hiện gọi api (gọi tới service-core), xử lý request, url, params, ... Trả thẳng response từ api cho Management xử lý
+- Service core: một service khai báo cách gọi chung của các hàm GET, POST, PUT,... Xử lý đồng bộ cho xử lý api hoặc trả lỗi cho đồng nhất
+
+## 8. Điều kiện hoàn thành khi review
 
 - **Backend:** migration chạy được nếu schema đổi; API kiểm tra đầu vào, xác thực và quyền sở hữu; hợp đồng OpenAPI khớp controller.
 - **Phiên đăng nhập:** thử đăng ký xong vào ngay, tải lại khi JWT còn hạn, hết hạn trong lúc dùng, xóa localStorage khi cookie còn hạn, mất mạng và đăng xuất trên máy dùng chung.
@@ -111,3 +118,4 @@ Khi token nhận push thay đổi, cập nhật bản ghi thiết bị. Khi Fire
 - **Bàn giao:** chạy build và các kiểm thử liên quan của phần bị thay đổi. Ghi kết quả thật và trường hợp cần thiết bị hoặc môi trường riêng để kiểm tra.
 
 Tài liệu kỹ thuật tham chiếu: [HTTP cookies](https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Cookies) · [Nhận Firebase Cloud Messaging trên web](https://firebase.google.com/docs/cloud-messaging/web/receive-messages).
+

@@ -52,11 +52,17 @@ Nhập cân nặng kg và chiều cao cm, cả hai phải là số dương. Hi�
 
 ### FR-06 · Thư viện SVG
 
-Chọn nhiều tệp hoặc kéo thả vào bộ sưu tập. Mỗi mục có ID riêng, tên gốc, hình xem trước và kích thước. Hiển thị tiến độ và tổng số thành công/lỗi sau khi nhập. Hai tệp cùng tên được giữ riêng. Tệp hỏng báo lỗi theo tên, các tệp hợp lệ vẫn được thêm. Cho đổi tên bộ, bỏ từng mục, tìm theo một phần tên không phân biệt hoa thường và mở mục trong editor.
+Chọn nhiều tệp hoặc kéo thả vào bộ sưu tập. Mỗi mục có ID riêng, tên gốc, hình xem trước và kích thước. Hiển thị tiến độ và tổng số thành công/lỗi sau khi nhập. Hai tệp cùng tên được giữ riêng. Tệp hỏng báo lỗi theo tên, các tệp hợp lệ trong phạm vi hỗ trợ vẫn được thêm. Cho đổi tên bộ, bỏ từng mục, tìm theo một phần tên không phân biệt hoa thường và mở mục trong editor.
+
+**Phạm vi nhập cục bộ bản đầu — chốt 08/12/2026:** dùng profile SVG tĩnh v1: hình/path, nhóm, thuộc tính transform, defs/symbol/use, gradient/pattern, clipping/masking, text/filter tĩnh và kiểu tĩnh nằm trong tập hỗ trợ. Chi tiết profile được đối chiếu tại specs/002-local-svg-library/spec.md và contracts/svg-safety.md của feature. SVG an toàn ngoài profile, như CSS transform hoặc PNG nhúng, báo “chưa hỗ trợ”, phân biệt với tệp không hợp lệ và SVG không an toàn; mọi tệp bị từ chối đều không preview/lưu. Script, sự kiện và tài nguyên ngoài luôn bị từ chối trước preview/lưu, ưu tiên lý do nguy hiểm khi đồng thời ngoài profile. Tệp được chấp nhận giữ nguyên byte, không tự sửa để ép vào profile. Phạm vi này áp dụng luồng nhập cục bộ đầu tiên, không tự quyết định phạm vi editor/đồng bộ ở spec sau.
 
 Khi mở lại bộ, ưu tiên tải chỉ mục tên và ảnh thu nhỏ trong vùng nhìn thấy. Chỉ đọc SVG đầy đủ khi xem chi tiết, sửa hoặc tải xuống. Nếu hết dung lượng cục bộ, báo rõ mục nào chưa lưu. Chọn Lưu vào tài khoản phải giữ bộ cục bộ đến khi máy chủ xác nhận thành công. Thử lại sau mất kết nối phải tiếp tục hoặc tái sử dụng mục đã nhận.
 
 **Nghiệm thu:** nhập 500 icon có hai tệp tên giống nhau và thêm một tệp lỗi. Lưới có 500 mục, một lỗi có tên, tìm được cả hai mục trùng tên. Mở lại trang và tìm kiếm trước khi cuộn xuống cuối. Sau khi lưu vào tài khoản, thiết bị khác mở được đúng bộ; đăng xuất trên máy dùng chung không để lộ bản đã đồng bộ.
+
+**Nghiệm thu profile nhập cục bộ:** bộ 500 icon dùng các SVG trong profile v1. SVG dùng thuộc tính transform hoặc gradient nội bộ hợp lệ vẫn nhập được; SVG chỉ có CSS transform hoặc PNG nhúng ngoài profile báo “chưa hỗ trợ”; tệp ngoài profile kèm script báo “không an toàn”. Các trường hợp từ chối không preview/lưu, không làm mất kết quả hợp lệ của tệp khác.
+
+**Mốc dùng thử cục bộ đầu tiên — chốt 08/12/2026:** phải có đủ nhập/lưu/preview, lọc tên, khôi phục bộ sau reload và tìm lại icon, gồm hoạt động offline sau khi công cụ đã tải cùng bằng chứng hiệu năng500 icon theo mục 5. Chỉ xong phần nhập chưa hoàn thành mốc dùng thử. Danh mục công khai ở trang chủ, đổi tên bộ và bỏ từng mục vẫn thuộc phạm vi feature đầy đủ; các phần tài khoản/cloud/editor giữ theo đợt/spec tương ứng.
 
 ### FR-07 · Chỉnh SVG đơn giản
 
@@ -118,6 +124,16 @@ Chế độ Khoảng cách trả ngày kết thúc trừ ngày bắt đầu theo
 
 **Nghiệm thu:** 28/02/2024 → 01/03/2024 bằng 2 ngày, tính cả hai đầu bằng 3. 01/03/2024 trừ 1 ngày trả 29/02/2024. Từ chối 31/04/2026.
 
+### FR-17 · Đăng ký nhận thông tin hàng ngày qua telegram
+Cài đặt thông tin được gửi:
+- Tiêu đề và link một bài báo mới (báo tiếng Việt hoặc tiếng Anh). Cài đặt chủ đề bài báo quan tâm 
+- Thời tiết
+- Lịch: lịch dương, lịch âm, thông tin Giờ hoàng đạo/hắc đạo/ngũ hành/ngày kỵ
+- Lời nhắc/ghi chú có trong hôm nay
+Cài đặt thời gian nhận tin nhắn:
+- Lặp lại Hằng ngày/ thứ trong tuần/
+- Giờ nhận
+
 ## 4. Dữ liệu chính
 
 | Đối tượng | Thuộc tính nghiệp vụ | Quy tắc |
@@ -143,7 +159,7 @@ Chế độ Khoảng cách trả ngày kết thúc trừ ngày bắt đầu theo
 |---|---|---|
 | 1 | Khung danh mục và thư viện SVG cục bộ (phần công khai FR-01, FR-06) | Người dùng tìm được icon cũ ngay khi mở lại |
 | 2 | Editor SVG; mẫu UI; entity và regex (FR-07 đến FR-11, chia theo luồng) | Có thể mang mã hoặc tài nguyên ra dùng trong dự án khác |
-| 3 | Các tiện ích độc lập (FR-04, FR-05, FR-12 đến FR-16) | Từng công cụ chạy được từ URL riêng |
+| 3 | Các tiện ích độc lập (FR-04, FR-05, FR-12 đến FR-17) | Từng công cụ chạy được từ URL riêng |
 | 4 | Tài khoản; đồng bộ bộ SVG; ghi chú; nhắc nhở (phần còn lại FR-01, FR-06; FR-02, FR-03) | Dữ liệu riêng đúng chủ sở hữu, khôi phục được trên thiết bị khác |
 
 Mỗi đợt có thể phát hành riêng. Trước đợt 4 cần chốt kênh thông báo khi web đóng, hạn mức lưu SVG theo tài khoản và phương thức khôi phục tài khoản.
