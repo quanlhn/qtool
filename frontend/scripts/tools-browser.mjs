@@ -22,7 +22,7 @@ try{
  await nav('/','Personal Toolbox');
  assert.equal(await evaluate(`document.querySelectorAll('nav[aria-label="Điều hướng chính"] a,nav[aria-label="Điều hướng chính"] button').length`),17);
  assert.equal(await evaluate(`document.querySelectorAll('nav[aria-label="Điều hướng chính"] section').length`),4);
- assert.equal(await evaluate(`document.querySelectorAll('nav[aria-label="Điều hướng chính"] a').length`),7);
+ assert.equal(await evaluate(`document.querySelectorAll('nav[aria-label="Điều hướng chính"] a').length`),14);
  assert.equal(await evaluate(`document.querySelector('main #tool-search')`),null);
  const testBuild=await evaluate(`typeof window.__svgTest==='object'`);for(const url of browser.requests.filter(url=>url.endsWith('.js'))){const text=await fetch(url).then(r=>r.text());assert.equal((testBuild?/DOMPurify|executeRegex/:/DOMPurify|personal-toolbox-svg|executeRegex/).test(text),false,'Shell must keep feature engines lazy');}
  const unavailable=await evaluate(`Array.from(document.querySelectorAll('nav[aria-label="Điều hướng chính"] button'),b=>b.getAttribute('aria-label'))`);
@@ -34,10 +34,10 @@ try{
  }
  for(const name of unavailable){await evaluate(`document.querySelector('nav button[aria-label='+${JSON.stringify(JSON.stringify(name))}+']').focus()`);await press(' ','Space',32);await waitFor(`document.querySelector('app-confirmation-dialog')`);await dialogClose();}
 }
-check('US1:17/4/7/10, mouse and keyboard expanded/compact, popup focus and lazy shell');
+check('US1:17/4/14/3, mouse and keyboard expanded/compact, popup focus and lazy shell');
  const routes=[['/tools/svg-library','Thư viện SVG'],['/tools/svg-editor','Chỉnh SVG đơn giản'],['/tools/html-css-samples','Mẫu HTML/CSS'],['/tools/html-entities','Ký tự HTML'],['/tools/regex-library','Thư viện regex'],['/tools/regex-tester','Regex tester'],['/','Personal Toolbox']];
  for(const [path,title] of routes){await nav(path,title);await input('#tool-search','BIEU TUONG');await waitFor(`document.querySelectorAll('app-header-tool-search a').length===1`);assert.equal(await evaluate('location.pathname'),path);assert.equal(await evaluate(`document.querySelector('app-header-tool-search a').getAttribute('href')`),'/tools/svg-library');await evaluate(`document.querySelector('#tool-search').dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true}))`);}
- await input('#tool-search','not-matching-tool');await waitFor(`document.querySelector('.search-results p')`);await click('app-header-tool-search button');await waitFor(`document.querySelectorAll('app-header-tool-search a').length===7`);
+ await input('#tool-search','not-matching-tool');await waitFor(`document.querySelector('.search-results p')`);await click('app-header-tool-search button');await waitFor(`document.querySelectorAll('app-header-tool-search a').length===14`);
  await evaluate(`document.querySelector('app-header-tool-search a[href="/tools/regex-tester"]').focus()`);await press('Enter','Enter',13);await waitFor(`document.querySelector('#regex-pattern')`);
  await send('Page.reload');await waitFor(`document.querySelector('#regex-pattern')`);
  check('US1:header search on all7 routes, no typing navigation, empty/clear/keyboard/reload');

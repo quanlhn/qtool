@@ -2,7 +2,7 @@
 
 Personal Toolbox dùng Angular/Nebular và Spring Boot/PostgreSQL. Trang chủ có danh mục/tìm kiếm công cụ (FR-01); Thư viện SVG cục bộ tại `/tools/svg-library` hỗ trợ nhập, lọc, khôi phục, đổi tên bộ và bỏ mục (FR-06). Tài khoản, đồng bộ và push chưa triển khai.
 
-Sidebar có17 chức năng chia4 nhóm; chức năng chưa phát triển mở thông báo và giữ nguyên trang. Ô tìm chức năng nằm bên phải header chung. Có thêm Chỉnh SVG đơn giản, Mẫu HTML/CSS, Ký tự HTML, Thư viện regex và Regex tester (FR-07–FR-11). SVG mở từ thư viện bằng nút Chỉnh sửa, lưu bản chỉnh thành mục mới. Regex chạy trong worker có thể hủy, dữ liệu ở lại trình duyệt.
+Sidebar có17 chức năng chia4 nhóm; chức năng chưa phát triển mở thông báo và giữ nguyên trang. Ô tìm chức năng nằm bên phải header chung. Có thêm Chỉnh SVG đơn giản, Mẫu HTML/CSS, Ký tự HTML, Thư viện regex và Regex tester (FR-07–FR-11). SVG mở từ thư viện bằng nút Chỉnh sửa, lưu bản chỉnh thành mục mới. Regex chạy trong worker có thể hủy, dữ liệu ở lại trình duyệt. Đợt3 thêm7 tiện ích cục bộ: Bấm giờ và báo thức, BMI, Tra epoch, Ảnh sang Base64, Sinh địa chỉ mẫu, Máy tính, Tính ngày (FR-04, FR-05, FR-12–FR-16). Sidebar còn3 mục chưa phát triển: Nhắc nhở, Ghi chú, Thông tin hàng ngày qua Telegram.
 
 ## Điều kiện
 

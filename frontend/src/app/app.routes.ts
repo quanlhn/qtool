@@ -34,6 +34,35 @@ export const routes: Routes = [
     loadComponent:()=>import('./features/regex-library/regex-library-page.component').then(m=>m.RegexLibraryPageComponent),
   },
   {
+    path:'tools/stopwatch-alarm',title:'Bấm giờ và báo thức | Personal Toolbox',
+    loadComponent:()=>import('./features/stopwatch-alarm/stopwatch-alarm-page.component').then(m=>m.StopwatchAlarmPageComponent),
+    canDeactivate:[(component:{canLeave():Promise<boolean>})=>component.canLeave()],
+  },
+  {
+    path:'tools/bmi',title:'BMI | Personal Toolbox',
+    loadComponent:()=>import('./features/bmi/bmi-page.component').then(m=>m.BmiPageComponent),
+  },
+  {
+    path:'tools/epoch',title:'Tra epoch | Personal Toolbox',
+    loadComponent:()=>import('./features/epoch/epoch-page.component').then(m=>m.EpochPageComponent),
+  },
+  {
+    path:'tools/image-base64',title:'Ảnh sang Base64 | Personal Toolbox',
+    loadComponent:()=>import('./features/image-base64/image-base64-page.component').then(m=>m.ImageBase64PageComponent),
+  },
+  {
+    path:'tools/address-generator',title:'Sinh địa chỉ mẫu | Personal Toolbox',
+    loadComponent:()=>import('./features/address-generator/address-generator-page.component').then(m=>m.AddressGeneratorPageComponent),
+  },
+  {
+    path:'tools/calculator',title:'Máy tính | Personal Toolbox',
+    loadComponent:()=>import('./features/calculator/calculator-page.component').then(m=>m.CalculatorPageComponent),
+  },
+  {
+    path:'tools/date-calculator',title:'Tính ngày | Personal Toolbox',
+    loadComponent:()=>import('./features/date-calculator/date-calculator-page.component').then(m=>m.DateCalculatorPageComponent),
+  },
+  {
     path: '**',
     title: 'Không tìm thấy trang | Personal Toolbox',
     loadComponent: () => import('./features/not-found/not-found.component').then((m) => m.NotFoundComponent),

@@ -16,7 +16,8 @@
     "serve:dist": "node scripts/serve-dist.mjs",
     "test:svg:browser": "node scripts/svg-library-browser.mjs",
     "measure:svg": "node scripts/measure-svg-library.mjs",
-    "test:tools:browser": "node scripts/tools-browser.mjs"
+    "test:tools:browser": "node scripts/tools-browser.mjs",
+    "test:utilities:browser": "node scripts/utilities-browser.mjs"
   },
   "dependencies": {
     "@angular/animations": "21.2.0",

@@ -5,8 +5,13 @@ interface ToolBase { readonly id:string; readonly fr:string; readonly name:strin
 export interface ReadyToolDefinition extends ToolBase {readonly availability:ToolAvailability.Ready;readonly route:`/${string}`;}
 export interface UnavailableToolDefinition extends ToolBase {readonly availability:ToolAvailability.Unavailable;readonly route?:never;}
 export type ToolDefinition=ReadyToolDefinition|UnavailableToolDefinition;
+const DESCRIPTIONS:Readonly<Record<number,string>>={
+ 4:'Bấm giờ có tạm dừng và một báo thức khi trang đang mở.',5:'Tính chỉ số BMI từ cân nặng và chiều cao.',6:'Nhập, tìm và quản lý SVG cục bộ trên trình duyệt.',
+ 12:'Đổi epoch giây/mili giây sang ISO UTC và giờ địa phương.',13:'Đổi ảnh PNG/JPEG/WebP thành Base64 và Data URL ngay trên trình duyệt.',
+ 14:'Sinh địa chỉ MAC/IPv6 mẫu không trùng.',15:'Tính biểu thức số học có ngoặc và số thập phân.',16:'Tính khoảng cách ngày hoặc cộng/trừ ngày.',
+};
 const definition=(fr:number,id:string,name:string,group:ToolGroup,order:number,keywords:readonly string[],route?:`/${string}`,access=ToolAccess.Public):ToolDefinition=>{
- const base={fr:'FR-'+String(fr).padStart(2,'0'),id,name,group,order,keywords,access,description:fr===6?'Nhập, tìm và quản lý SVG cục bộ trên trình duyệt.':name+' — công cụ trong Personal Toolbox.'};
+ const base={fr:'FR-'+String(fr).padStart(2,'0'),id,name,group,order,keywords,access,description:DESCRIPTIONS[fr]??name+' — công cụ trong Personal Toolbox.'};
  return route?{...base,availability:ToolAvailability.Ready,route}:{...base,availability:ToolAvailability.Unavailable};
 };
 export const TOOL_CATALOG:readonly ToolDefinition[]=[
@@ -16,16 +21,16 @@ export const TOOL_CATALOG:readonly ToolDefinition[]=[
  definition(9,'html-entities','Ký tự HTML',ToolGroup.Development,1,['entity','nbsp','ký tự'],'/tools/html-entities'),
  definition(10,'regex-library','Thư viện regex',ToolGroup.Development,2,['biểu thức','mẫu regex'],'/tools/regex-library'),
  definition(11,'regex-tester','Regex tester',ToolGroup.Development,3,['thử regex','biểu thức'],'/tools/regex-tester'),
- definition(13,'image-base64','Ảnh sang Base64',ToolGroup.Development,4,['ảnh','base64']),
- definition(14,'address-generator','Sinh địa chỉ mẫu',ToolGroup.Development,5,['mac','ipv6']),
- definition(15,'calculator','Máy tính',ToolGroup.Development,6,['tính toán']),
- definition(4,'stopwatch-alarm','Bấm giờ và báo thức',ToolGroup.Time,1,['timer','đồng hồ']),
- definition(12,'epoch','Tra epoch',ToolGroup.Time,2,['timestamp','epoch']),
- definition(16,'date-calculator','Tính ngày',ToolGroup.Time,3,['ngày','khoảng cách']),
+ definition(13,'image-base64','Ảnh sang Base64',ToolGroup.Development,4,['ảnh','base64','data url','png','jpeg','webp'],'/tools/image-base64'),
+ definition(14,'address-generator','Sinh địa chỉ mẫu',ToolGroup.Development,5,['mac','ipv6','địa chỉ','dữ liệu mẫu'],'/tools/address-generator'),
+ definition(15,'calculator','Máy tính',ToolGroup.Development,6,['tính toán','calculator','biểu thức'],'/tools/calculator'),
+ definition(4,'stopwatch-alarm','Bấm giờ và báo thức',ToolGroup.Time,1,['timer','đồng hồ','bấm giờ','báo thức','alarm'],'/tools/stopwatch-alarm'),
+ definition(12,'epoch','Tra epoch',ToolGroup.Time,2,['timestamp','epoch','unix','thời gian'],'/tools/epoch'),
+ definition(16,'date-calculator','Tính ngày',ToolGroup.Time,3,['ngày','khoảng cách','cộng ngày','trừ ngày'],'/tools/date-calculator'),
  definition(1,'home','Trang chủ',ToolGroup.Personal,1,['home','danh mục'],'/'),
  definition(2,'reminders','Nhắc nhở',ToolGroup.Personal,2,['nhắc nhở'],undefined,ToolAccess.Authenticated),
  definition(3,'notes','Ghi chú',ToolGroup.Personal,3,['notes'],undefined,ToolAccess.Authenticated),
- definition(5,'bmi','BMI',ToolGroup.Personal,4,['cân nặng','chiều cao']),
+ definition(5,'bmi','BMI',ToolGroup.Personal,4,['cân nặng','chiều cao','bmi','sức khỏe'],'/tools/bmi'),
  definition(17,'telegram-daily','Thông tin hàng ngày qua Telegram',ToolGroup.Personal,5,['telegram'],undefined,ToolAccess.Planned),
 ];
 export const READY_TOOLS=TOOL_CATALOG.filter((tool):tool is ReadyToolDefinition=>tool.availability===ToolAvailability.Ready);

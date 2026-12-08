@@ -35,6 +35,8 @@ Mục có trang hoạt động là liên kết đúng URL và đánh dấu trang
 
 Sidebar thu gọn vẫn có tên truy cập/nhóm/trạng thái; menu dài cuộn được tới mục cuối. Nghiệm thu: Tab/Enter mở Thư viện SVG tới `/tools/svg-library`, reload vẫn đánh dấu đúng mục; chọn Nhắc nhở chưa có khi editor đang có nháp chỉ mở popup, đóng popup giữ nguyên nháp và URL. Sau đợt FR-07–FR-11 có7 mục hoạt động (FR-01 công khai, FR-06–FR-11) và10 mục popup; điều này không có nghĩa tài khoản đã phát triển.
 
+Sau đợt3 (feature004: FR-04, FR-05, FR-12–FR-16) có14 mục hoạt động và3 mục popup (Nhắc nhở FR-02, Ghi chú FR-03, Telegram FR-17); trang chủ/tìm kiếm liệt kê14 mục hoạt động.
+
 Trong feature003, trang chủ/tìm kiếm chỉ liệt kê7 mục có trang hoạt động từ cùng danh mục; cả17 mục vẫn xuất hiện ở sidebar. Quy tắc popup áp dụng cho mọi mục chưa phát triển được hiển thị, không tạo liên kết giả.
 
 **Làm rõ thao tác chuột/bàn phím — FR-01-N03/N05:** mỗi mục sidebar đang hoạt động mở được bằng click chuột hoặc bằng bàn phím (Tab để đưa focus tới mục, Enter để mở). Kiểm tra riêng cả hai cách ở sidebar mở rộng và thu gọn, cùng đến đúng URL/đánh dấu mục hiện tại; hỗ trợ bàn phím không thay thế thao tác chuột. Mục chưa phát triển mở cùng popup bằng click chuột hoặc Enter/Space, không chuyển trang.
@@ -63,11 +65,15 @@ Bấm giờ có Bắt đầu, Tạm dừng, Tiếp tục và Đặt lại. Thờ
 
 **Nghiệm thu:** chạy 10 giây, dừng 5 giây, tiếp tục 3 giây thì kết quả xấp xỉ 13 giây. Chuyển tab rồi quay lại phải thấy thời lượng thực. Với báo thức đã qua khi máy ngủ, hiển thị trạng thái bỏ lỡ khi trang hoạt động lại.
 
+**Phạm vi bản đầu — chốt 08/12/2026, FR-04-W01–W06:** thời lượng hiển thị tới phần mười giây, sai lệch ví dụ 13 giây không quá 0,2 giây. Một báo thức, không lặp, theo giờ địa phương; giờ trùng phút hiện tại coi là đã qua. Phát hiện muộn quá 60 giây so với giờ reo thì hiển thị bỏ lỡ, không reo muộn. Trạng thái không lưu qua reload; rời trang khi đồng hồ chạy hoặc báo thức bật có cảnh báo ở lại.
+
 ### FR-05 · BMI
 
 Nhập cân nặng kg và chiều cao cm, cả hai phải là số dương. Hiển thị đơn vị cạnh ô nhập, kết quả làm tròn một chữ số thập phân. Công thức: kg / (cm / 100)². Chỉ hiển thị chỉ số.
 
 **Nghiệm thu:** 65 kg và 170 cm cho 22,5. Chiều cao bằng 0 phải báo lỗi tại ô và xóa kết quả cũ.
+
+FR-05-B01–B03: nhận dấu phẩy hoặc dấu chấm thập phân, làm tròn nửa lên, hiển thị số kiểu tiếng Việt; chỉ có kết quả khi cả hai ô hợp lệ.
 
 ### FR-06 · Thư viện SVG
 
@@ -133,11 +139,15 @@ Nhập số nguyên có thể âm, có ba chế độ Tự động/Giây/Mili gi
 
 **Nghiệm thu:** 1700000000 và 1700000000000 tự nhận hai đơn vị khác nhau, cùng trả 2023-11-14T22:13:20.000Z. Với -1 cho chọn giây hoặc ms và thấy kết quả trước 1970. Báo lỗi nếu vượt phạm vi ngày hỗ trợ.
 
+FR-12-P01–P05: phạm vi hỗ trợ ±8.640.000.000.000.000 ms quanh 1970-01-01T00:00:00Z (±100 triệu ngày). Số 0 ở đầu không tính khi đoán đơn vị. Múi giờ hiển thị là múi giờ của thiết bị; chọn múi giờ khác ngoài phạm vi bản đầu.
+
 ### FR-13 · Ảnh sang Base64
 
 Chọn hoặc thả ảnh PNG/JPEG/WebP. Hiển thị ảnh xem trước, MIME, dung lượng và hai kết quả copy riêng: Base64 thuần và Data URL có tiền tố đúng loại ảnh. Xử lý trên trình duyệt. Từ chối tệp sai định dạng hoặc vượt giới hạn đã hiển thị trước khi chọn.
 
 **Nghiệm thu:** ảnh PNG cho Data URL bắt đầu bằng data:image/png;base64, và phần dữ liệu giải mã khôi phục đúng các byte ban đầu.
+
+FR-13-I01–I05: giới hạn bản đầu 5 MB, mỗi lần một tệp. Định dạng xác định theo nội dung tệp, không chỉ theo đuôi. Tệp bị từ chối không xóa kết quả hợp lệ đang hiển thị.
 
 ### FR-14 · Sinh địa chỉ mẫu
 
@@ -145,17 +155,23 @@ Chọn MAC hoặc IPv6, số lượng từ 1 đến 100 theo đề xuất bản 
 
 **Nghiệm thu:** sinh 100 địa chỉ mỗi loại, đủ 100 dòng khác nhau, parse được theo đúng loại. Giá trị 0, số lẻ thập phân hoặc 101 báo lỗi.
 
+FR-14-G01–G04: MAC phân cách bằng dấu hai chấm, chữ thường; IPv6 viết dạng rút gọn chuẩn. Ngẫu nhiên cho dữ liệu mẫu, không yêu cầu độ ngẫu nhiên mật mã.
+
 ### FR-15 · Máy tính
 
 Hỗ trợ số thập phân, âm, ngoặc, cộng/trừ/nhân/chia, xóa ký tự, xóa toàn bộ và nhập bằng bàn phím. Nhân/chia ưu tiên trước cộng/trừ; không thực thi biểu thức dưới dạng mã.
 
 **Nghiệm thu:** 2+3*4 trả 14, (2+3)*4 trả 20; 0.1+0.2 hiển thị 0.3. Chia cho 0 và thiếu ngoặc có thông báo riêng, người dùng có thể sửa biểu thức.
 
+FR-15-K01–K05: dấu chấm thập phân; kết quả tối đa 15 chữ số có nghĩa, giá trị rất lớn/rất nhỏ dùng ký hiệu khoa học. Phím Enter/= tính, Backspace xóa ký tự, Escape xóa toàn bộ. Không hỗ trợ phần trăm, lũy thừa, nhân ngầm hay lịch sử.
+
 ### FR-16 · Tính ngày
 
 Chế độ Khoảng cách trả ngày kết thúc trừ ngày bắt đầu theo ngày lịch. Cùng ngày bằng 0, đảo chiều trả số âm. Tùy chọn “Tính cả hai ngày” cộng một vào độ lớn và giữ chiều, cùng ngày bằng 1. Chế độ Cộng/trừ ngày nhận ngày gốc và số nguyên có dấu. Giao diện hiển thị DD/MM/YYYY, kiểm tra năm nhuận và xử lý theo ngày lịch độc lập giờ mùa hè.
 
 **Nghiệm thu:** 28/02/2024 → 01/03/2024 bằng 2 ngày, tính cả hai đầu bằng 3. 01/03/2024 trừ 1 ngày trả 29/02/2024. Từ chối 31/04/2026.
+
+FR-16-D01–D05: phạm vi năm 0001–9999 theo lịch Gregory; kết quả ra ngoài phạm vi báo lỗi. Đảo chiều có tính cả hai ngày giữ dấu âm (−2 thành −3).
 
 ### FR-17 · Đăng ký nhận thông tin hàng ngày qua telegram
 Cài đặt thông tin được gửi:
@@ -166,6 +182,8 @@ Cài đặt thông tin được gửi:
 Cài đặt thời gian nhận tin nhắn:
 - Lặp lại Hằng ngày/ thứ trong tuần/
 - Giờ nhận
+
+**Đợt triển khai — chốt 08/12/2026:** FR-17 cần tài khoản, máy chủ gửi theo lịch, bot Telegram, nguồn tin/thời tiết/lịch âm và dữ liệu FR-02/FR-03, nên được tách khỏi đợt 3 sang spec riêng sau đợt tài khoản. Trước đó, mục sidebar FR-17 vẫn mở popup “chưa được phát triển”. Ví dụ nghiệm thu của FR-17 sẽ bổ sung khi lập spec đó.
 
 ## 4. Dữ liệu chính
 
@@ -192,7 +210,8 @@ Cài đặt thời gian nhận tin nhắn:
 |---|---|---|
 | 1 | Khung danh mục và thư viện SVG cục bộ (phần công khai FR-01, FR-06) | Người dùng tìm được icon cũ ngay khi mở lại |
 | 2 | Editor SVG; mẫu UI; entity và regex (FR-07 đến FR-11, chia theo luồng) | Có thể mang mã hoặc tài nguyên ra dùng trong dự án khác |
-| 3 | Các tiện ích độc lập (FR-04, FR-05, FR-12 đến FR-17) | Từng công cụ chạy được từ URL riêng |
+| 3 | Các tiện ích độc lập (FR-04, FR-05, FR-12 đến FR-16) | Từng công cụ chạy được từ URL riêng |
 | 4 | Tài khoản; đồng bộ bộ SVG; ghi chú; nhắc nhở (phần còn lại FR-01, FR-06; FR-02, FR-03) | Dữ liệu riêng đúng chủ sở hữu, khôi phục được trên thiết bị khác |
+| 5 | Thông tin hàng ngày qua Telegram (FR-17), sau đợt 4 | Người dùng nhận tin theo lịch đã cài đặt |
 
 Mỗi đợt có thể phát hành riêng. Trước đợt 4 cần chốt kênh thông báo khi web đóng, hạn mức lưu SVG theo tài khoản và phương thức khôi phục tài khoản.
