@@ -1,33 +1,18 @@
 <a class="skip-link" href="#main-content">Đến nội dung chính</a>
 <nb-layout>
-  <nb-layout-header fixed>
-    <button nbButton ghost type="button"
-      aria-label="Mở hoặc thu gọn thanh điều hướng"
-      aria-controls="app-navigation"
-      [attr.aria-expanded]="expanded()"
-      (click)="toggleSidebar()">
-      <span aria-hidden="true">☰</span>
-    </button>
-    <a class="brand" routerLink="/">Personal Toolbox</a>
-  </nb-layout-header>
-
-  <nb-sidebar id="app-navigation" [state]="expanded() ? 'expanded' : 'compacted'" [responsive]="false">
-    <nav aria-label="Điều hướng chính">
-      <a class="navigation-link" routerLink="/" routerLinkActive="navigation-link--active"
-        [routerLinkActiveOptions]="{ exact: true }" ariaCurrentWhenActive="page"
-        aria-label="Trang chủ" title="Trang chủ">
-        <span class="navigation-symbol" aria-hidden="true">⌂</span>
-        @if (expanded()) { <span>Trang chủ</span> }
-      </a>
-      <a class="navigation-link" routerLink="/tools/svg-library" routerLinkActive="navigation-link--active"
-        ariaCurrentWhenActive="page" aria-label="Thư viện SVG" title="Thư viện SVG">
-        <span class="navigation-symbol" aria-hidden="true">◇</span>
-        @if (expanded()) { <span>Thư viện SVG</span> }
-      </a>
-    </nav>
-  </nb-sidebar>
-
-  <nb-layout-column>
-    <main id="main-content" tabindex="-1"><router-outlet /></main>
-  </nb-layout-column>
+ <nb-layout-header fixed><div class="app-header">
+  <button nbButton ghost type="button" aria-label="Mở hoặc thu gọn thanh điều hướng" aria-controls="app-navigation" [attr.aria-expanded]="expanded()" (click)="toggleSidebar()"><span aria-hidden="true">☰</span></button>
+  <a class="brand" routerLink="/">Personal Toolbox</a><app-header-tool-search />
+ </div></nb-layout-header>
+ <nb-sidebar id="app-navigation" [state]="expanded()?'expanded':'compacted'" [responsive]="false">
+ <nav aria-label="Điều hướng chính">
+ @for(group of groups;track group.id){<section [attr.aria-label]="group.label"><h2 class="navigation-group" [class.visually-hidden]="!expanded()">{{group.label}}</h2>
+ @for(tool of group.tools;track tool.id){
+ @if(tool.availability==='ready'){
+ <a class="navigation-link" [routerLink]="tool.route" routerLinkActive="navigation-link--active" [routerLinkActiveOptions]="{paths:'exact',queryParams:'ignored',matrixParams:'ignored',fragment:'ignored'}" ariaCurrentWhenActive="page" [attr.aria-label]="tool.name" [title]="tool.name"><span class="navigation-symbol" aria-hidden="true">◇</span>@if(expanded()){<span>{{tool.name}}</span>}</a>
+ }@else{
+ <button class="navigation-link unavailable-link" type="button" [attr.aria-label]="tool.name+' — Chưa phát triển'" [title]="tool.name+' — Chưa phát triển'" (click)="unavailable(tool)"><span class="navigation-symbol" aria-hidden="true">○</span>@if(expanded()){<span>{{tool.name}}<small>Chưa phát triển @if(tool.access==='authenticated'){ · Yêu cầu đăng nhập}</small></span>}</button>
+ }} </section>}
+ </nav></nb-sidebar>
+ <nb-layout-column><main id="main-content" tabindex="-1"><router-outlet /></main></nb-layout-column>
 </nb-layout>

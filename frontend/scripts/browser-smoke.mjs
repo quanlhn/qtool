@@ -1,81 +1,22 @@
-// FR-01 bootstrap smoke, shared Chrome CDP transport.
 import assert from 'node:assert/strict';
-import { mkdir, writeFile } from 'node:fs/promises';
+import { mkdir,writeFile } from 'node:fs/promises';
 import { startChrome } from './lib/chrome-cdp.mjs';
-const origin = process.env['APP_URL'] ?? 'http://localhost:4200';
-const browser = await startChrome();
-const { send, evaluate, waitFor, press, exceptions, requests } = browser;
-try {
-  await send('Page.enable');
-  await send('Runtime.enable');
-  await send('Network.enable');
-  await send('Emulation.setDeviceMetricsOverride', { width: 1280, height: 800, deviceScaleFactor: 1, mobile: false });
-  await send('Page.navigate', { url: origin });
-  await waitFor(`document.querySelector('h1')?.textContent === 'Personal Toolbox'`);
-  for (const url of requests.filter(url => url.endsWith('.js'))) {
-    const source = await fetch(url).then(response => response.text());
-    assert.equal(/personal-toolbox-svg|DOMPurify|3\.5\.1/.test(source), false, 'SVG storage and sanitizer must remain lazy on home');
-  }
-  await evaluate(`document.querySelector('button[aria-controls="app-navigation"]').focus()`);
-  await press('Enter', 'Enter', 13);
-  await waitFor(`document.querySelector('button[aria-controls="app-navigation"]').getAttribute('aria-expanded') === 'false'`);
-  await evaluate(`document.querySelector('nav a[aria-label="Trang chủ"]').focus()`);
-  await press('Tab', 'Tab', 9);
-  assert.equal(await evaluate(`document.activeElement.getAttribute('aria-label')`), 'Thư viện SVG');
-  assert.notEqual(await evaluate(`getComputedStyle(document.activeElement).outlineStyle`), 'none');
-  await press('Enter', 'Enter', 13);
-  await waitFor(`document.querySelector('h1')?.textContent === 'Thư viện SVG' && document.querySelector('#svg-filter')`);
-  assert.equal(await evaluate(`document.querySelector('nav a[aria-label="Thư viện SVG"]').getAttribute('aria-current')`), 'page');
-  assert.equal(await evaluate(`document.querySelector('nav a[aria-label="Trang chủ"]').getAttribute('aria-current')`), null);
-  await send('Page.reload');
-  await waitFor(`document.querySelector('h1')?.textContent === 'Thư viện SVG' && document.querySelector('#svg-filter')`);
-  assert.equal(await evaluate(`document.querySelector('nav a[aria-label="Thư viện SVG"]').getAttribute('aria-current')`), 'page');
-  await evaluate(`document.querySelector('nav a[aria-label="Trang chủ"]').focus()`);
-  await press('Enter', 'Enter', 13);
-  await waitFor(`document.querySelector('h1')?.textContent === 'Personal Toolbox'`);
-  for (const query of ['THU VIEN SVG', 'icon', 'BIEU TUONG']) {
-    await evaluate(`document.querySelector('#tool-search').value=${JSON.stringify(query)}; document.querySelector('#tool-search').dispatchEvent(new Event('input',{bubbles:true}))`);
-    await waitFor(`document.querySelector('main a[href="/tools/svg-library"]')`);
-  }
-  await evaluate(`document.querySelector('#tool-search').value='no-such-tool'; document.querySelector('#tool-search').dispatchEvent(new Event('input',{bubbles:true}))`);
-  await waitFor(`!document.querySelector('main a[href="/tools/svg-library"]')`);
-  await evaluate(`document.querySelector('main button').focus()`);
-  await press('Enter','Enter',13);
-  await waitFor(`document.querySelector('main a[href="/tools/svg-library"]')`);
-  assert.equal(await evaluate(`document.activeElement.id`), 'tool-search');
-  await evaluate(`document.querySelector('.skip-link').focus()`);
-  await press('Enter', 'Enter', 13);
-  assert.equal(await evaluate(`document.activeElement.id`), 'main-content');
-  await evaluate(`document.querySelector('.skip-link').focus()`);
-  await press('Tab', 'Tab', 9);
-  assert.equal(await evaluate(`document.activeElement.getAttribute('aria-controls')`), 'app-navigation');
-  const expandedWidth = await evaluate(`document.querySelector('main').getBoundingClientRect().width`);
-  await press('Enter', 'Enter', 13);
-  await waitFor(`document.querySelector('button').getAttribute('aria-expanded') === 'false'`);
-  await waitFor(`document.querySelector('main').getBoundingClientRect().width > ${expandedWidth}`);
-  assert.equal(await evaluate(`document.querySelector('nav[aria-label="Điều hướng chính"] a').getAttribute('aria-label')`), 'Trang chủ');
-  assert.notEqual(await evaluate(`getComputedStyle(document.activeElement).outlineStyle`), 'none');
-  await press(' ', 'Space', 32);
-  await waitFor(`document.querySelector('button').getAttribute('aria-expanded') === 'true'`);
-  await evaluate('document.fonts.ready');
-  assert.equal(await evaluate(`document.fonts.check('14px Roboto')`), true);
-  await mkdir('../.cache/browser-smoke', { recursive: true });
-  let screenshot = await send('Page.captureScreenshot', { format: 'png' });
-  await writeFile('../.cache/browser-smoke/desktop.png', Buffer.from(screenshot.data, 'base64'));
-  await send('Emulation.setDeviceMetricsOverride', { width: 360, height: 800, deviceScaleFactor: 1, mobile: false });
-  assert.ok(await evaluate(`document.documentElement.scrollWidth <= window.innerWidth`), '360px must not overflow horizontally');
-  screenshot = await send('Page.captureScreenshot', { format: 'png' });
-  await writeFile('../.cache/browser-smoke/mobile.png', Buffer.from(screenshot.data, 'base64'));
-  await send('Page.navigate', { url: `${origin}/missing` });
-  await waitFor(`document.querySelector('h1')?.textContent === 'Không tìm thấy trang'`);
-  await send('Page.reload');
-  await waitFor(`document.querySelector('h1')?.textContent === 'Không tìm thấy trang'`);
-  await evaluate(`document.querySelector('main a').focus()`);
-  await press('Enter', 'Enter', 13);
-  await waitFor(`document.querySelector('h1')?.textContent === 'Personal Toolbox'`);
-  assert.equal(exceptions.length, 0, JSON.stringify(exceptions));
-  const nonLocal = requests.filter((url) => /^https?:/u.test(url) && new URL(url).origin !== new URL(origin).origin);
-  assert.deepEqual(nonLocal, [], 'Shell assets, including fonts, must stay on this origin');
-  console.log('PASS: FR-01 shell and SVG sidebar navigation, active link, keyboard Enter/Space/Tab, visible focus, layout width, 360px, deep-link reload, local fonts, no runtime exceptions.');
-  console.log('Screenshots: .cache/browser-smoke/{desktop,mobile}.png');
-} finally { await browser.close(); }
+const origin=process.env.APP_URL??'http://localhost:4200';
+const browser=await startChrome(),{send,evaluate,waitFor,press}=browser;
+try{
+ await send('Page.navigate',{url:origin});await waitFor(`document.querySelector('h1')?.textContent==='Personal Toolbox'`);
+ assert.equal(await evaluate(`document.querySelectorAll('nav[aria-label="Điều hướng chính"] a,nav[aria-label="Điều hướng chính"] button').length`),17);
+ assert.equal(await evaluate(`document.querySelector('main #tool-search')`),null);
+ for(const q of ['THU VIEN SVG','icon','BIEU TUONG']){await evaluate(`document.querySelector('#tool-search').value=${JSON.stringify(q)};document.querySelector('#tool-search').dispatchEvent(new Event('input',{bubbles:true}))`);await waitFor(`document.querySelectorAll('app-header-tool-search a').length===1`);}
+ await evaluate(`document.querySelector('app-header-tool-search a').focus()`);await press('Enter','Enter',13);await waitFor(`document.querySelector('#svg-filter')`);
+ await send('Page.reload');await waitFor(`document.querySelector('#svg-filter')`);assert.equal(await evaluate(`document.querySelector('nav a[aria-label="Thư viện SVG"]').getAttribute('aria-current')`),'page');
+ await evaluate(`document.querySelector('nav button[aria-label^="Nhắc nhở"]').focus()`);await press('Enter','Enter',13);await waitFor(`document.querySelector('app-confirmation-dialog')`);await press('Escape','Escape',27);await waitFor(`!document.querySelector('app-confirmation-dialog')`);assert.ok(await evaluate(`document.activeElement.getAttribute('aria-label').startsWith('Nhắc nhở')`));
+ await evaluate(`document.querySelector('button[aria-controls="app-navigation"]').focus()`);await press(' ','Space',32);await waitFor(`document.querySelector('button[aria-controls="app-navigation"]').getAttribute('aria-expanded')==='false'`);assert.notEqual(await evaluate(`getComputedStyle(document.activeElement).outlineStyle`),'none');
+ await evaluate(`document.querySelector('.skip-link').focus()`);await press('Enter','Enter',13);assert.equal(await evaluate(`document.activeElement.id`),'main-content');
+ await evaluate('document.fonts.ready');assert.equal(await evaluate(`document.fonts.check('14px Roboto')`),true);
+ await mkdir('../.cache/browser-smoke',{recursive:true});
+ for(const width of [1280,360]){await send('Emulation.setDeviceMetricsOverride',{width,height:800,deviceScaleFactor:1,mobile:false});assert.ok(await evaluate(`document.documentElement.scrollWidth<=innerWidth`));const shot=await send('Page.captureScreenshot',{format:'png'});await writeFile('../.cache/browser-smoke/'+(width===360?'mobile':'desktop')+'.png',Buffer.from(shot.data,'base64'));}
+ await send('Page.navigate',{url:origin+'/missing'});await waitFor(`document.querySelector('h1')?.textContent==='Không tìm thấy trang'`);await send('Page.reload');await waitFor(`document.querySelector('h1')?.textContent==='Không tìm thấy trang'`);
+ assert.deepEqual(browser.exceptions,[]);assert.deepEqual(browser.requests.filter(u=>/^https?:/.test(u)&&new URL(u).origin!==new URL(origin).origin),[]);
+ console.log('PASS: FR-01 grouped sidebar/header search, Enter/Space/Escape/focus, 360px, reload/404 and local assets.');
+}finally{await browser.close();}

@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, ElementRef, OnDestroy, Pipe, PipeTr
 import { SvgItemMetadata } from '../models/svg-library.models';
 import { SvgThumbnailComponent } from './svg-thumbnail.component';
 import { NbButtonModule } from '@nebular/theme';
+import { RouterLink } from '@angular/router';
 
 @Pipe({ name: 'svgBytes', pure: true })
 export class SvgBytesPipe implements PipeTransform {
@@ -9,11 +10,12 @@ export class SvgBytesPipe implements PipeTransform {
 }
 @Component({
   selector: 'app-svg-grid',
-  imports: [SvgThumbnailComponent, SvgBytesPipe, NbButtonModule],
+  imports: [SvgThumbnailComponent, SvgBytesPipe, NbButtonModule, RouterLink],
   template: `<div class="grid">@for (card of cards(); track card.item.id) {
     <article #cardElement [attr.data-item-id]="card.item.id">
       <app-svg-thumbnail [itemId]="card.item.id" [name]="card.item.originalName" [active]="card.active" />
       <p class="name">{{ card.item.originalName }}</p><p>{{ card.item.sizeBytes | svgBytes }}</p>
+      <a [routerLink]="'/tools/svg-editor'" [queryParams]="{item:card.item.id}" [attr.aria-label]="'Chỉnh sửa '+card.item.originalName">Chỉnh sửa</a>
       <button nbButton type="button" [disabled]="mutationBusy()" [attr.data-remove-id]="card.item.id" [attr.aria-label]="'Bỏ ' + card.item.originalName" (click)="removeRequested.emit(card.item.id)">Bỏ mục</button>
     </article>
   }</div>`,

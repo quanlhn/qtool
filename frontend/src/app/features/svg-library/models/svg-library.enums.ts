@@ -9,6 +9,7 @@ export enum SvgErrorCode {
   Preview = 'preview-failed', FileRead = 'file-read-failed', Quota = 'quota-exceeded',
   Unavailable = 'storage-unavailable', Read = 'read-failed', Aborted = 'write-aborted',
   Blocked = 'upgrade-blocked', InvalidName = 'invalid-collection-name',
+  SourceCorrupt = 'source-corrupt', SourceRead = 'source-read-failed',
 }
 export class SvgLibraryError extends Error {
   constructor(readonly code: SvgErrorCode) { super(code); this.name = 'SvgLibraryError'; }
@@ -28,4 +29,6 @@ export const SVG_MESSAGES: Readonly<Record<SvgErrorCode, string>> = {
   [SvgErrorCode.Aborted]: 'Không lưu được thay đổi. Hãy thử lại.',
   [SvgErrorCode.Blocked]: 'Hãy đóng tab Personal Toolbox khác rồi thử lại.',
   [SvgErrorCode.InvalidName]: 'Tên bộ không được để trống.',
+  [SvgErrorCode.SourceCorrupt]: 'Dữ liệu SVG nguồn không đầy đủ. Hãy chọn lại tệp từ thiết bị.',
+  [SvgErrorCode.SourceRead]: 'Không đọc được SVG nguồn. Hãy thử lại.',
 };

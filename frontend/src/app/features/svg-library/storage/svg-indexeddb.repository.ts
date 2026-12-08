@@ -1,6 +1,6 @@
 import { COLLECTION_ID, LibrarySnapshot, PreparedSvgItem, SvgCollection, SvgItemMetadata, SvgOriginal, SvgThumbnail } from '../models/svg-library.models';
 import { SvgErrorCode, SvgLibraryError } from '../models/svg-library.enums';
-import { StorageDiagnostics, StorageHooks, SvgLibraryIndexRepository, SvgOriginalReader, SvgStoreName } from './svg-storage.tokens';
+import { SourceReadResult, StorageDiagnostics, StorageHooks, SvgLibraryIndexRepository, SvgOriginalReader, SvgStoreName } from './svg-storage.tokens';
 
 const STORES: SvgStoreName[] = ['collections', 'itemMetadata', 'thumbnails', 'originals'];
 const NO_DIAGNOSTICS: StorageDiagnostics = { read: () => undefined, committed: () => undefined };
@@ -200,5 +200,21 @@ export class SvgIndexedDbRepository implements SvgLibraryIndexRepository, SvgOri
         set(request.result as SvgOriginal);
       };
     });
+  }
+
+  async readSource(itemId:string):Promise<SourceReadResult>{
+    let corrupt=false;
+    try{return await this.transaction<SourceReadResult>(['itemMetadata','originals'],'readonly',(tx,set)=>{
+      const meta=tx.objectStore('itemMetadata').get(itemId), original=tx.objectStore('originals').get(itemId);
+      original.onsuccess=()=>{
+        const metadata=meta.result as SvgItemMetadata|undefined, value=original.result as SvgOriginal|undefined;
+        this.diagnostics.read('itemMetadata',metadata?1:0);this.diagnostics.read('originals',value?1:0);
+        if(!metadata&&!value){set({status:'missing'});return;}
+        if(!metadata||!value||metadata.id!==itemId||value.itemId!==itemId||metadata.collectionId!==COLLECTION_ID||typeof metadata.originalName!=='string'||!(value.blob instanceof Blob)||!Number.isInteger(metadata.sizeBytes)||metadata.sizeBytes<=0||metadata.sizeBytes!==value.blob.size){corrupt=true;tx.abort();return;}
+        set({status:'found',source:{itemId,metadata,original:value}});
+      };
+    });}catch(error){if(corrupt)throw new SvgLibraryError(SvgErrorCode.SourceCorrupt);
+      if(error instanceof SvgLibraryError&&[SvgErrorCode.Blocked,SvgErrorCode.Unavailable].includes(error.code))throw error;
+      throw new SvgLibraryError(SvgErrorCode.SourceRead);}
   }
 }

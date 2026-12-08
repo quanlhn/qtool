@@ -15,7 +15,8 @@ const server = createServer(async (req, res) => {
     try { if (!(await stat(file)).isFile()) file = resolve(root, 'index.html'); }
     catch { file = resolve(root, 'index.html'); }
     const body = await readFile(file);
-    res.writeHead(200, { 'Content-Type': types[extname(file)] ?? 'application/octet-stream', 'Cache-Control': 'no-cache' });
+    const hashedJs = /[.-][A-Za-z0-9_-]{8,}\.js$/.test(file);
+    res.writeHead(200, { 'Content-Type': types[extname(file)] ?? 'application/octet-stream', 'Cache-Control': hashedJs ? 'public, max-age=31536000, immutable' : 'no-cache' });
     res.end(body);
   } catch { res.writeHead(404).end(); }
 });

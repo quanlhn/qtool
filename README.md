@@ -2,6 +2,8 @@
 
 Personal Toolbox dùng Angular/Nebular và Spring Boot/PostgreSQL. Trang chủ có danh mục/tìm kiếm công cụ (FR-01); Thư viện SVG cục bộ tại `/tools/svg-library` hỗ trợ nhập, lọc, khôi phục, đổi tên bộ và bỏ mục (FR-06). Tài khoản, đồng bộ và push chưa triển khai.
 
+Sidebar có17 chức năng chia4 nhóm; chức năng chưa phát triển mở thông báo và giữ nguyên trang. Ô tìm chức năng nằm bên phải header chung. Có thêm Chỉnh SVG đơn giản, Mẫu HTML/CSS, Ký tự HTML, Thư viện regex và Regex tester (FR-07–FR-11). SVG mở từ thư viện bằng nút Chỉnh sửa, lưu bản chỉnh thành mục mới. Regex chạy trong worker có thể hủy, dữ liệu ở lại trình duyệt.
+
 ## Điều kiện
 
 - Node.js 22.12 trở lên trong nhánh22 (đã dùng22.17.1), npm10.
@@ -24,6 +26,8 @@ npm test -- --watch=false
 ```
 
 Dữ liệu SVG lưu trong IndexedDB theo origin và browser profile; giữ nguyên host/port khi mở lại. Không cần backend để dùng thư viện. Production/deep link và các lệnh Chrome/fixtures/đo hiệu năng được hướng dẫn tại [frontend/README.md](frontend/README.md); kết quả và giới hạn nghiệm thu tại [validation.md](specs/002-local-svg-library/validation.md).
+
+Hướng dẫn và bằng chứng cho nhóm công cụ mới: [quickstart003](specs/003-grouped-sidebar-tools/quickstart.md), [validation003](specs/003-grouped-sidebar-tools/validation.md).
 
 ## Backend
 

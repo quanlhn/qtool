@@ -12,6 +12,9 @@ export interface SvgLibraryIndexRepository {
   removeItem(collectionId: string, itemId: string): Promise<void>;
 }
 export interface SvgOriginalReader { readOriginal(itemId: string): Promise<SvgOriginal> }
+export type SourceReadResult = {readonly status:'missing'} | {readonly status:'found';readonly source:{readonly itemId:string;readonly metadata:SvgItemMetadata;readonly original:SvgOriginal}};
+export interface SvgEditorSourceReader {readSource(itemId:string):Promise<SourceReadResult>}
+export const SVG_EDITOR_SOURCE_READER=new InjectionToken<SvgEditorSourceReader>('SVG editor source reader');
 export type SvgStoreName = 'collections' | 'itemMetadata' | 'thumbnails' | 'originals';
 export interface StorageDiagnostics {
   read(store: SvgStoreName, count: number): void;

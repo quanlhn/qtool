@@ -2,6 +2,12 @@
 
 Angular21 standalone/TypeScript strict, Nebular17, Roboto được đóng gói cục bộ. Trang chủ tìm công cụ theo tên/từ khóa không dấu (FR-01). Thư viện SVG tại `/tools/svg-library` hỗ trợ nhập, tìm tên, khôi phục sau reload, đổi tên bộ và bỏ mục theo ID (FR-06). Tài khoản chưa triển khai.
 
+Ô tìm chức năng ở bên phải header trên mọi trang; sidebar17 mục/4 nhóm có7 trang hoạt động và10 nút thông báo chưa phát triển. Các trang mới: `/tools/svg-editor`, `/tools/html-css-samples`, `/tools/html-entities`, `/tools/regex-library`, `/tools/regex-tester`. Editor nhận `?item=<ID cục bộ>` từ card thư viện, giữ bản gốc, xuất hoặc lưu mục mới. Không truyền nội dung SVG/regex lên URL hoặc API.
+
+`npm run test:tools:browser` chạy Chrome với profile riêng tại APP_URL (mặc định production `http://127.0.0.1:14200`). Suite kiểm tra sidebar/header bằng chuột và bàn phím, worker timeout/Dừng/offline, clipboard, mẫu UI và editor download/reopen/source integrity. Đặt APP_URL=`http://127.0.0.1:14201` trên browser-test build để có thêm native save-abort/read-retry/counters. Đầu ra ở `.cache/grouped-tools/`; xem [validation003](../specs/003-grouped-sidebar-tools/validation.md). Kiểm thử tự động không thay thế gate kiểm tra bằng tay.
+
+Worker tải khi Chạy lần đầu. Sau khi asset đã tải/còn trong cache, tester có thể chạy lại khi offline; static server cache JS có hash và revalidate HTML. Không fallback chạy regex trên main thread. Không hứa first-load offline/PWA. Browser không hỗ trợ Worker/clipboard sẽ báo rõ hoặc cho chọn mã thủ công.
+
 ```powershell
 npm ci
 npm start

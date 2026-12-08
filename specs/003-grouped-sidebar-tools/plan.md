@@ -3,7 +3,7 @@
 **Branch**: `main` (Git thực tế; không tạo/chuyển nhánh) | **Date**: 2026-12-08 | **Spec**: [spec.md](spec.md)
 **Input**: `specs/003-grouped-sidebar-tools/spec.md`; bổ sung trực tiếp: ô tìm chức năng bên phải header chung.
 **Feature context**: setup-plan trả `BRANCH=003-grouped-sidebar-tools` từ feature directory, không phải tên nhánh Git.
-**Status**: Phase0 research và Phase1 design hoàn tất; chưa triển khai, chưa tạo tasks.md.
+**Status**: Đã triển khai mã, tạo tasks.md và kiểm chứng tự động; xem [validation.md](validation.md) cho kết quả thực tế và các gate manual/hardware còn mở. Các phần mô tả cấu trúc bên dưới là thiết kế đầu vào, tên file thực tế được ghi trong README/source.
 
 ## Summary
 

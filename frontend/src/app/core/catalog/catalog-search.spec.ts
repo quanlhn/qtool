@@ -1,16 +1,13 @@
 import { normalizeCatalogText, searchCatalog } from './catalog-search';
-import { TOOL_CATALOG, ToolAccess, ToolGroup } from './tool-catalog';
-
-describe('FR-01-P01/P02/P03 catalog', () => {
-  it('normalizes Vietnamese accents, đ and case', () => {
-    expect(normalizeCatalogText('ĐỒ DÙNG')).toBe('do dung');
-  });
-  it('searches names and individual keywords from the shared catalog', () => {
-    for (const query of ['', 'THU VIEN SVG', 'icon', 'BIEU TUONG']) {
-      expect(searchCatalog(TOOL_CATALOG, query)).toEqual(TOOL_CATALOG);
-    }
-    expect(TOOL_CATALOG).toHaveLength(1);
-    expect(TOOL_CATALOG[0]).toMatchObject({ id: 'svg-library', group: ToolGroup.Design, access: ToolAccess.Public, route: '/tools/svg-library' });
-    expect(searchCatalog(TOOL_CATALOG, '[')).toEqual([]);
-  });
+import { TOOL_CATALOG, READY_TOOLS, ToolAccess, ToolGroup } from './tool-catalog';
+describe('FR-01 grouped catalog/header',()=>{
+ it('normalizes Vietnamese, keeps seventeen unique functions and only searches routes that exist',()=>{
+  expect(normalizeCatalogText('ĐỒ DÙNG')).toBe('do dung');
+  expect(TOOL_CATALOG).toHaveLength(17);expect(new Set(TOOL_CATALOG.map(t=>t.fr)).size).toBe(17);
+  expect(new Set(TOOL_CATALOG.map(t=>t.group)).size).toBe(4);
+  for(const q of ['THU VIEN SVG','icon','BIEU TUONG'])expect(searchCatalog(READY_TOOLS,q).some(t=>t.id==='svg-library')).toBe(true);
+  expect(searchCatalog(READY_TOOLS,'[')).toEqual([]);
+  expect(READY_TOOLS.find(t=>t.id==='svg-library')).toMatchObject({access:ToolAccess.Public,group:ToolGroup.Design,route:'/tools/svg-library'});
+  expect(TOOL_CATALOG.filter(t=>t.availability==='unavailable').every(t=>!('route' in t))).toBe(true);
+ });
 });

@@ -1,6 +1,6 @@
 # Quickstart Validation — Sidebar/header và FR-07–FR-11
 
-**Trạng thái**: thiết kế003, chưa triển khai. Lệnh scaffold/002 dưới đây đã có; các trang003 và `test:tools:browser` chỉ hoạt động sau implement. Xem [contracts](contracts/navigation.md), [data-model](data-model.md) và [testing](testing.md). Không coi hướng dẫn là bằng chứng đã PASS.
+**Trạng thái**: mã003 đã triển khai. Các trang và `test:tools:browser` đã có; kết quả thực tế/giới hạn gate ở [validation.md](validation.md). Xem [contracts](contracts/navigation.md), [data-model](data-model.md) và [testing](testing.md). Không coi hướng dẫn là bằng chứng đã PASS.
 
 ## 1. Điều kiện và chạy ứng dụng
 
@@ -32,7 +32,7 @@ $env:APP_URL = 'http://127.0.0.1:14200'
 npm run test:browser
 ~~~
 
-Smoke phải được cập nhật cho header/menu003; kỳ vọng input tìm riêng ở home sẽ được thay. Script **dự kiến, chưa có**: `npm run test:tools:browser` → scripts/tools-browser.mjs (US1–US6). Không chạy script chưa tạo rồi báo feature hoạt động.
+Smoke đã cập nhật cho header/menu003; home không còn input tìm chức năng riêng. Script `npm run test:tools:browser` → scripts/tools-browser.mjs đã có, kiểm tra US1–US6 trên Chrome với profile riêng.
 
 Native storage/fault suite dùng browser-test entry riêng:
 
@@ -48,11 +48,10 @@ Terminal mới từ frontend:
 ~~~powershell
 $env:APP_URL = 'http://127.0.0.1:14201'
 npm run test:svg:browser
-# Sau implement mới có:
-# npm run test:tools:browser
+npm run test:tools:browser
 ~~~
 
-Browser-test có bridge/fault seams; không dùng làm production hoặc timing. Trước serve production dùng terminal mới không có DIST_DIR/PORT hoặc gỡ các biến đó. Worker asset phải được phục vụ cùng origin, đúng MIME JavaScript; không dùng file:// để kiểm chứng. Implement sẽ thêm fresh/immutable cache cho JS có hash ở static server, HTML vẫn revalidate. Trước kiểm tra tester offline, chạy thành công một lần để worker module đã tải/còn trong cache; mở route đơn thuần chưa bảo đảm asset này có. Kiểm tra cả chạy lại sau Dừng/quá hạn khi offline. Không tải thêm browser.
+Browser-test có bridge/fault seams; không dùng làm production hoặc timing. Trước serve production dùng terminal mới không có DIST_DIR/PORT hoặc gỡ các biến đó. Worker asset phải được phục vụ cùng origin, đúng MIME JavaScript; không dùng file:// để kiểm chứng. Static server đã cache JS có hash bằng fresh/immutable policy, HTML vẫn revalidate. Trước kiểm tra tester offline, chạy thành công một lần để worker module đã tải/còn trong cache; mở route đơn thuần chưa bảo đảm asset này có. Không tải thêm browser.
 
 ## 3. Luồng nghiệm thu đích
 
@@ -71,4 +70,4 @@ Dùng production build đóng băng; terminal frontend với APP_URL production 
 
 Sau implement, validation.md của003 ghi lệnh/exit codes, build hash, browser/máy, từng30 AC/8 SC, ảnh desktop/360px, manual và warnings/NOT RUN. Report cục bộ ở `.cache/grouped-tools/`; report500/performance có thể giữ `.cache/svg-library/` và liên kết bằng build hash. Không tuyên bố các gate002 đạt nếu thiếu máy/manual. Không chạy backend khi không đổi API.
 
-Bước tiếp theo của tài liệu thiết kế này là `$speckit-tasks`.
+Task triển khai và gate còn mở ở [tasks.md](tasks.md); chỉ tick task khi có bằng chứng tương ứng. Có thể dùng `$speckit-converge` để rà tiếp sau khi bổ sung các kiểm tra thủ công/hardware còn thiếu.

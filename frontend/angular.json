@@ -1,7 +1,10 @@
 {
   "$schema": "./node_modules/@angular/cli/lib/config/schema.json",
   "version": 1,
-  "cli": { "analytics": false, "packageManager": "npm" },
+  "cli": {
+    "analytics": false,
+    "packageManager": "npm"
+  },
   "newProjectRoot": "projects",
   "projects": {
     "personal-toolbox": {
@@ -10,7 +13,10 @@
       "sourceRoot": "src",
       "prefix": "app",
       "schematics": {
-        "@schematics/angular:component": { "style": "scss", "changeDetection": "OnPush" }
+        "@schematics/angular:component": {
+          "style": "scss",
+          "changeDetection": "OnPush"
+        }
       },
       "architect": {
         "build": {
@@ -20,34 +26,68 @@
             "index": "src/index.html",
             "tsConfig": "tsconfig.app.json",
             "inlineStyleLanguage": "scss",
-            "assets": [{ "glob": "**/*", "input": "public" }],
-            "styles": ["src/styles.scss"]
+            "assets": [
+              {
+                "glob": "**/*",
+                "input": "public"
+              }
+            ],
+            "styles": [
+              "src/styles.scss"
+            ],
+            "webWorkerTsConfig": "tsconfig.worker.json"
           },
           "configurations": {
             "production": {
               "budgets": [
-                { "type": "initial", "maximumWarning": "1.1MB", "maximumError": "1.5MB" },
-                { "type": "anyComponentStyle", "maximumWarning": "4kB", "maximumError": "8kB" }
+                {
+                  "type": "initial",
+                  "maximumWarning": "1.1MB",
+                  "maximumError": "1.5MB"
+                },
+                {
+                  "type": "anyComponentStyle",
+                  "maximumWarning": "4kB",
+                  "maximumError": "8kB"
+                }
               ],
               "outputHashing": "all"
             },
-            "development": { "optimization": false, "extractLicenses": false, "sourceMap": true },
-            "browser-test": { "browser": "src/testing/main.browser-test.ts", "optimization": false, "extractLicenses": false, "sourceMap": true, "outputPath": "dist/browser-test" }
+            "development": {
+              "optimization": false,
+              "extractLicenses": false,
+              "sourceMap": true
+            },
+            "browser-test": {
+              "browser": "src/testing/main.browser-test.ts",
+              "optimization": false,
+              "extractLicenses": false,
+              "sourceMap": true,
+              "outputPath": "dist/browser-test"
+            }
           },
           "defaultConfiguration": "production"
         },
         "serve": {
           "builder": "@angular/build:dev-server",
           "configurations": {
-            "production": { "buildTarget": "personal-toolbox:build:production" },
-            "development": { "buildTarget": "personal-toolbox:build:development" },
-            "browser-test": { "buildTarget": "personal-toolbox:build:browser-test" }
+            "production": {
+              "buildTarget": "personal-toolbox:build:production"
+            },
+            "development": {
+              "buildTarget": "personal-toolbox:build:development"
+            },
+            "browser-test": {
+              "buildTarget": "personal-toolbox:build:browser-test"
+            }
           },
           "defaultConfiguration": "development"
         },
         "test": {
           "builder": "@angular/build:unit-test",
-          "options": { "tsConfig": "tsconfig.spec.json" }
+          "options": {
+            "tsConfig": "tsconfig.spec.json"
+          }
         }
       }
     }

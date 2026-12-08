@@ -2,7 +2,7 @@ import { importProvidersFrom } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideNoopAnimations } from '@angular/platform-browser/animations';
 import { Router, provideRouter } from '@angular/router';
-import { NbSidebarModule, NbThemeModule } from '@nebular/theme';
+import { NbDialogModule, NbSidebarModule, NbThemeModule } from '@nebular/theme';
 import { AppComponent } from './app.component';
 import { routes } from './app.routes';
 
@@ -14,7 +14,7 @@ describe('FR-01 public shell foundation', () => {
       providers: [
         provideRouter(routes),
         provideNoopAnimations(),
-        importProvidersFrom(NbThemeModule.forRoot({ name: 'default' }), NbSidebarModule.forRoot()),
+        importProvidersFrom(NbThemeModule.forRoot({ name: 'default' }), NbSidebarModule.forRoot(), NbDialogModule.forRoot()),
       ],
     }).compileComponents();
   });
@@ -31,7 +31,10 @@ describe('FR-01 public shell foundation', () => {
     toggle?.click();
     await fixture.whenStable();
     expect(toggle?.getAttribute('aria-expanded')).toBe('false');
-    expect(root.querySelector('nav[aria-label="Điều hướng chính"] a')?.getAttribute('aria-label')).toBe('Trang chủ');
+    expect(root.querySelector('nav a[aria-label="Trang chủ"]')?.getAttribute('href')).toBe('/');
+    expect(root.querySelectorAll('nav[aria-label="Điều hướng chính"] a, nav[aria-label="Điều hướng chính"] button')).toHaveLength(17);
+    expect(root.querySelector('nb-layout-header #tool-search')).not.toBeNull();
+    expect(root.querySelector('main #tool-search')).toBeNull();
     const svgLink = root.querySelector<HTMLAnchorElement>('nav a[aria-label="Thư viện SVG"]');
     expect(svgLink?.getAttribute('href')).toBe('/tools/svg-library');
     expect(svgLink?.getAttribute('title')).toBe('Thư viện SVG');

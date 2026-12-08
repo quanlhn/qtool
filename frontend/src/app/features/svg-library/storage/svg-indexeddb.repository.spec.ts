@@ -20,6 +20,16 @@ describe('FR-06 IndexedDB transaction boundary', () => {
     repo = new SvgIndexedDbRepository(factory, 'test-svg', { read: (store) => reads.push(store), committed: () => commits++ }, hooks);
   });
   afterEach(() => repo.close());
+  it('FR-06-E02 distinguishes missing source from read failures without initializing a collection', async () => {
+    expect(await repo.readSource('missing')).toEqual({status:'missing'});
+    expect((await repo.loadSnapshot()).collection).toBeNull();
+    hooks.beforeRead=()=>{throw new Error('read');};
+    await expect(repo.readSource('missing')).rejects.toMatchObject({code:SvgErrorCode.SourceRead});
+    delete hooks.beforeRead;
+    await repo.ensureDefaultCollection(); await repo.commitItem(item('a'));
+    // jsdom Blobs lose data on fake structured clone; native Chrome verifies real source bytes.
+    await expect(repo.readSource('a')).rejects.toMatchObject({code:SvgErrorCode.SourceCorrupt});
+  });
   it('FR-06-L08 trims names, rejects blank names and cascades removal by ID without original reads', async () => {
     await repo.ensureDefaultCollection(); await repo.commitItem(item('a')); await repo.commitItem(item('b'));
     await expect(repo.renameCollection(COLLECTION_ID, '   ')).rejects.toMatchObject({ code: SvgErrorCode.InvalidName });

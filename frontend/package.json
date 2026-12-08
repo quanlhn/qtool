@@ -15,7 +15,8 @@
     "fixtures:svg": "node scripts/generate-svg-fixtures.mjs",
     "serve:dist": "node scripts/serve-dist.mjs",
     "test:svg:browser": "node scripts/svg-library-browser.mjs",
-    "measure:svg": "node scripts/measure-svg-library.mjs"
+    "measure:svg": "node scripts/measure-svg-library.mjs",
+    "test:tools:browser": "node scripts/tools-browser.mjs"
   },
   "dependencies": {
     "@angular/animations": "21.2.0",

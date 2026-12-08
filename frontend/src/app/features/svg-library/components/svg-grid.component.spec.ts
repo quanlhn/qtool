@@ -1,6 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { Component, input, importProvidersFrom } from '@angular/core';
 import { NbThemeModule } from '@nebular/theme';
+import { provideRouter } from '@angular/router';
 import { SvgGridComponent } from './svg-grid.component';
 import { SvgThumbnailComponent } from './svg-thumbnail.component';
 import { COLLECTION_ID } from '../models/svg-library.models';
@@ -15,7 +16,7 @@ describe('FR-06 shared viewport observer', () => {
     const observe = vi.fn(), disconnect = vi.fn(), unobserve = vi.fn();
     const constructor = vi.fn(function(fn: IntersectionObserverCallback) { callback = fn; return { observe, disconnect, unobserve }; });
     vi.stubGlobal('IntersectionObserver', constructor);
-    TestBed.configureTestingModule({ providers: [importProvidersFrom(NbThemeModule.forRoot({ name: 'default' }))] });
+    TestBed.configureTestingModule({ providers: [provideRouter([]),importProvidersFrom(NbThemeModule.forRoot({ name: 'default' }))] });
     TestBed.overrideComponent(SvgGridComponent, { remove: { imports: [SvgThumbnailComponent] }, add: { imports: [ThumbnailStub] } });
     const fixture = TestBed.createComponent(SvgGridComponent);
     fixture.componentRef.setInput('items', [{ id: 'a', collectionId: COLLECTION_ID, originalName: 'arrow.svg', normalizedName: 'arrow.svg', sizeBytes: 5, createdAt: 1, policyVersion: 1, thumbnailVersion: 1 }]);
