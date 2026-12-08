@@ -1,5 +1,5 @@
 # SRS | Personal Toolbox
-Bản 0.1 • 07/12/2026 • Đặc tả để duyệt và chia tính năng trong Spec Kit
+Bản 0.2 • 08/12/2026 • Đặc tả để duyệt và chia tính năng trong Spec Kit
 
 ## 1. Mục tiêu và phạm vi
 
@@ -22,7 +22,24 @@ Trang chủ chia công cụ thành bốn nhóm: Thiết kế, Lập trình, Th�
 
 ### FR-01 · Trang chủ và tài khoản
 
-Sidebar có liên kết đến các chức năng đã có trang hoạt động; khi thêm chức năng có trang riêng phải cập nhật sidebar cùng thay đổi. Liên kết giữ tên truy cập khi thu gọn và đánh dấu trang hiện tại. Nghiệm thu công khai: Tab/Enter mở Thư viện SVG từ sidebar tới `/tools/svg-library`, reload vẫn đánh dấu đúng mục.
+**Sidebar đầy đủ — yêu cầu 08/12/2026, FR-01-N01–N06:** sidebar hiển thị đúng17 mục tương ứng FR-01–FR-17 theo4 nhóm dưới đây. FR-01 là mục Trang chủ, phần tài khoản vẫn theo đợt riêng; FR-04 là một mục Bấm giờ và báo thức. Không thêm Trang chủ thành mục thứ18.
+
+| Nhóm | Chức năng theo thứ tự |
+|---|---|
+| Thiết kế | Thư viện SVG (FR-06), Chỉnh SVG đơn giản (FR-07), Mẫu HTML/CSS (FR-08) |
+| Lập trình | Ký tự HTML (FR-09), Thư viện regex (FR-10), Regex tester (FR-11), Ảnh sang Base64 (FR-13), Sinh địa chỉ mẫu (FR-14), Máy tính (FR-15) |
+| Thời gian | Bấm giờ và báo thức (FR-04), Tra epoch (FR-12), Tính ngày (FR-16) |
+| Cá nhân | Trang chủ (FR-01), Nhắc nhở (FR-02), Ghi chú (FR-03), BMI (FR-05), Thông tin hàng ngày qua Telegram (FR-17) |
+
+Mục có trang hoạt động là liên kết đúng URL và đánh dấu trang hiện tại; khi thêm trang phải cập nhật trạng thái sidebar cùng thay đổi. Mục chưa phát triển có nhãn và thao tác mở popup “<Tên chức năng> chưa được phát triển”, không chuyển trang/đăng nhập, không đổi URL, lịch sử, mục đang chọn hoặc mất nháp. Popup có Đóng/Escape, giữ focus bên trong và trả focus về mục gọi sau khi đóng. Tên/nhóm/quyền/trạng thái nhất quán với danh mục chung; mục chưa có nếu xuất hiện ở trang chủ/tìm kiếm cũng mở popup thay vì liên kết giả.
+
+Sidebar thu gọn vẫn có tên truy cập/nhóm/trạng thái; menu dài cuộn được tới mục cuối. Nghiệm thu: Tab/Enter mở Thư viện SVG tới `/tools/svg-library`, reload vẫn đánh dấu đúng mục; chọn Nhắc nhở chưa có khi editor đang có nháp chỉ mở popup, đóng popup giữ nguyên nháp và URL. Sau đợt FR-07–FR-11 có7 mục hoạt động (FR-01 công khai, FR-06–FR-11) và10 mục popup; điều này không có nghĩa tài khoản đã phát triển.
+
+Trong feature003, trang chủ/tìm kiếm chỉ liệt kê7 mục có trang hoạt động từ cùng danh mục; cả17 mục vẫn xuất hiện ở sidebar. Quy tắc popup áp dụng cho mọi mục chưa phát triển được hiển thị, không tạo liên kết giả.
+
+**Làm rõ thao tác chuột/bàn phím — FR-01-N03/N05:** mỗi mục sidebar đang hoạt động mở được bằng click chuột hoặc bằng bàn phím (Tab để đưa focus tới mục, Enter để mở). Kiểm tra riêng cả hai cách ở sidebar mở rộng và thu gọn, cùng đến đúng URL/đánh dấu mục hiện tại; hỗ trợ bàn phím không thay thế thao tác chuột. Mục chưa phát triển mở cùng popup bằng click chuột hoặc Enter/Space, không chuyển trang.
+
+**Vị trí tìm chức năng — FR-01-N07:** ô tìm nằm bên phải header chung trên mọi trang; tìm tên/từ khóa không dấu và chỉ trả công cụ đã có trang. Gõ không tự điều hướng; chọn kết quả bằng click chuột hoặc bàn phím mới mở trang và vẫn cảnh báo rời nháp nếu cần. Có nhãn, không khớp/xóa tìm kiếm/focus rõ; query không nằm trong URL/log. Ở360px có thể xuống hàng trong header nhưng vẫn căn phải, không chỉ thay bằng icon, không tràn ngang. Không nhân đôi ô tìm chức năng trong phần nội dung Trang chủ; bộ lọc riêng của từng công cụ vẫn độc lập. Nghiệm thu: thử tìm từ cả7 trang hoạt động, desktop/360px, nhập không mất trang/nháp và chọn kết quả mở đúng công cụ.
 
 Tìm theo tên hoặc từ khóa, không phân biệt hoa thường và dấu tiếng Việt. Trạng thái rỗng cho phép xóa bộ lọc. Hiển thị nhãn yêu cầu đăng nhập trên Ghi chú và Nhắc nhở. Hỗ trợ đăng ký, đăng nhập, đăng xuất và báo lỗi khi thông tin không hợp lệ. Sau đăng xuất phải xóa dữ liệu riêng khỏi giao diện và cache phiên.
 
@@ -56,6 +73,8 @@ Nhập cân nặng kg và chiều cao cm, cả hai phải là số dương. Hi�
 
 Chọn nhiều tệp hoặc kéo thả vào bộ sưu tập. Mỗi mục có ID riêng, tên gốc, hình xem trước và kích thước. Hiển thị tiến độ và tổng số thành công/lỗi sau khi nhập. Hai tệp cùng tên được giữ riêng. Tệp hỏng báo lỗi theo tên, các tệp hợp lệ trong phạm vi hỗ trợ vẫn được thêm. Cho đổi tên bộ, bỏ từng mục, tìm theo một phần tên không phân biệt hoa thường và mở mục trong editor.
 
+**Kết nối editor — FR-06-E01–E03:** dưới mỗi card có nút Chỉnh sửa với tên truy cập gồm tên tệp, chọn nguồn bằng ID. Mở editor với đúng SVG đã chọn làm tài liệu ban đầu; URL chỉ mang ID cục bộ, không chứa nội dung SVG. Reload mở lại nguồn nếu còn; thiếu nguồn/lỗi đọc có thông báo riêng, không tự lấy SVG khác. Chỉ đọc đầy đủ mục được chọn sau thao tác này. Nghiệm thu: hai arrow.svg khác ID/hình đều mở đúng bản tương ứng; lưu bản chỉnh tạo ID mới, giữ nguyên nguồn và quy tắc lưu nguyên tử hiện có.
+
 **Phạm vi nhập cục bộ bản đầu — chốt 08/12/2026:** dùng profile SVG tĩnh v1: hình/path, nhóm, thuộc tính transform, defs/symbol/use, gradient/pattern, clipping/masking, text/filter tĩnh và kiểu tĩnh nằm trong tập hỗ trợ. Use an toàn chỉ được tham chiếu fragment tồn tại trong cùng tệp, không có chu trình; tham chiếu ngoài hoặc chu trình bị từ chối trước preview/lưu. Chi tiết profile được đối chiếu tại specs/002-local-svg-library/spec.md và contracts/svg-safety.md của feature. SVG an toàn ngoài profile, như CSS transform hoặc PNG nhúng, báo “chưa hỗ trợ”, phân biệt với tệp không hợp lệ và SVG không an toàn; mọi tệp bị từ chối đều không preview/lưu. Script, sự kiện và tài nguyên ngoài luôn bị từ chối trước preview/lưu, ưu tiên lý do nguy hiểm khi đồng thời ngoài profile. Tệp được chấp nhận giữ nguyên byte, không tự sửa để ép vào profile. Phạm vi này áp dụng luồng nhập cục bộ đầu tiên, không tự quyết định phạm vi editor/đồng bộ ở spec sau.
 
 Khi mở lại bộ, ưu tiên tải chỉ mục tên và ảnh thu nhỏ trong vùng nhìn thấy. Chỉ đọc SVG đầy đủ khi xem chi tiết, sửa hoặc tải xuống. Nếu hết dung lượng cục bộ, báo rõ mục nào chưa lưu. Chọn Lưu vào tài khoản phải giữ bộ cục bộ đến khi máy chủ xác nhận thành công. Thử lại sau mất kết nối phải tiếp tục hoặc tái sử dụng mục đã nhận.
@@ -72,11 +91,15 @@ Mở từ máy hoặc thư viện. Chọn phần tử hình học hỗ trợ, đ
 
 **Nghiệm thu:** đổi màu một path trong icon hai màu; path còn lại giữ nguyên. Hoàn tác khôi phục màu. Tệp xuất mở lại cho cùng kết quả. Bản gốc trong thư viện còn nguyên.
 
+**Phạm vi editor đợt đầu — FR-07-E01–E09:** mở SVG tĩnh v1 đã chốt cho thư viện; chỉ chỉnh trực tiếp path/rect/circle/ellipse/line/polyline/polygon qua danh sách phần tử có nhãn. Fill/stroke hỗ trợ màu đơn/none; nét không âm, kích thước dương nhập theo px, khóa tỷ lệ bật ban đầu. Cấu trúc an toàn khác được giữ/preview, không tự sửa gradient, transform, text, filter hoặc nội dung symbol/use để ép vào phần chỉnh. Đổi một thuộc tính phải giữ ý nghĩa các thuộc tính khác; bản nguồn giữ nguyên bytes. Có hoàn tác lần lượt tới trạng thái ban đầu, chưa yêu cầu redo. Tệp lỗi/không an toàn/chưa hỗ trợ được phân biệt trước preview/lưu. Lưu thành mục mới là cục bộ, lỗi giữ bản chỉnh/cho thử lại; có cảnh báo rời tài liệu chưa xuất/lưu, không hứa khôi phục nháp qua reload. Nghiệm thu bổ sung: ảnh200×100 đổi rộng400 khi khóa cho cao200; bỏ khóa đặt400×150; đổi nét của hình có gradient không làm mất gradient; abort lưu không sinh mục thiếu original/preview.
+
 ### FR-08 · Mẫu HTML/CSS
 
 Danh mục ban đầu có Button, Input và Table. Mỗi mẫu có biến thể, preview và hai vùng mã có nút sao chép riêng. Button có primary/outline/disabled. Input có mặc định, lỗi và disabled. Table có bảng cơ bản, tiêu đề nhóm dùng colspan và ô dữ liệu gộp dọc dùng rowspan. Bản đầu cung cấp mẫu gộp có sẵn. Mã xuất dùng HTML/CSS thuần, selector giới hạn trong lớp của mẫu.
 
 **Nghiệm thu:** chọn bảng có tiêu đề gộp hai cột, sao chép HTML và CSS sang trang HTML trống. Số hàng, vị trí ô gộp và kiểu hiển thị phải khớp preview. Khi clipboard bị chặn, cho chọn mã thủ công.
+
+Phạm vi nghiệm thu đầu gồm9 biến thể:3 Button,3 Input,3 Table (cơ bản, colspan2 ở tiêu đề, rowspan2 ở dữ liệu). Copy từng vùng chỉ báo thành công khi thực hiện được; lỗi giữ mã/có chọn bằng tay. Không có trình thiết kế bảng tự do (FR-08-T01–T03).
 
 ### FR-09 · Ký tự HTML
 
@@ -84,17 +107,25 @@ Mỗi dòng có hình hiển thị, tên/mô tả, entity có tên khi có và m
 
 **Nghiệm thu:** tìm “nbsp” thấy khoảng trắng không ngắt dòng, mã &#160; và nút copy entity. Dán vào trình soạn mã phải nhận đúng chuỗi sáu ký tự `&nbsp;`.
 
+Bộ đầu có ít nhất nbsp, amp, lt, gt, quot, apos, copy, reg, trade, euro, hellip, ndash, mdash, bull, times, divide; tìm tên không phân biệt hoa thường, tìm được ký tự/mã như160 hoặc `&#160;`. Copy entity có tên/mã số là thao tác riêng, trả chuỗi nguồn chưa giải mã; có fallback chọn thủ công khi copy bị chặn (FR-09-H01–H03).
+
 ### FR-10 · Thư viện regex
 
 Mỗi mẫu có mục đích, pattern, flags, ví dụ khớp/không khớp, phạm vi áp dụng, Copy và Thử ngay. Danh mục đầu gồm mã hex màu, IPv4, chuỗi số và định dạng ngày. Mẫu kiểm tra định dạng ngày cần nói rõ phạm vi kiểm tra ngày hợp lệ.
 
 **Nghiệm thu:** từ mẫu màu hex, bấm Thử ngay mở tester với đúng pattern, flags và văn bản mẫu. Màu #12abEF khớp; #12xzEF không khớp.
 
+Phạm vi mẫu đầu (FR-10-R01–R03): hex nhận `#` +3/6 chữ số hex; IPv4 gồm4 số0–255, không cho số0 đứng đầu số nhiều chữ số; chuỗi số là1 hay nhiều chữ số0–9 không dấu/thập phân; ngày chỉ kiểm tra DD/MM/YYYY với ngày01–31/tháng01–12/năm4 chữ số, không xác nhận ngày lịch/năm nhuận (31/02/2026 có thể khớp cấu trúc). Mặc định khớp toàn chuỗi, không flags. Thử ngay chuyển nguyên pattern/flags/ví dụ đúng; nếu tester có nháp trong phiên thì cho chọn giữ hoặc thay trước khi mất nội dung.
+
 ### FR-11 · Regex tester
 
 Dùng cú pháp JavaScript. Nhập pattern, flags và văn bản vào ba trường riêng; hiển thị số kết quả, vị trí bắt đầu/kết thúc và capture groups. Theo cờ g để trả một hoặc nhiều kết quả. Vị trí tính từ 0, điểm cuối không gồm trong match. Hiển thị lỗi cú pháp và trạng thái không khớp riêng. Chạy trong worker có thể hủy khi quá thời gian.
 
 **Nghiệm thu:** pattern (ab), cờ g, text “ab ab” trả hai khoảng [0,2) và [3,5), mỗi kết quả có nhóm 1 bằng “ab”. Match độ dài 0 không gây vòng lặp. Pattern sai báo lỗi mà vẫn giữ text.
+
+Quy tắc bổ sung (FR-11-X01–X04): pattern nhập không có dấu `/` bao ngoài; vị trí theo đơn vị JavaScript UTF-16. Capture groups có số/tên khi có, phân biệt group không tham gia với chuỗi rỗng. Có Chạy/Dừng; ngân sách thực thi mặc định1 giây, quá hạn hủy và có trạng thái trong2 giây từ Chạy ở môi trường nghiệm thu, giữ đầu vào và cho chạy lại. Chạy mới/sửa đầu vào/rời trang không được nhận kết quả cũ như của đầu vào mới; kết quả bị hủy không coi là đầy đủ. Nghiệm thu thêm: `(?:)`/g trên `ab` cho3 match [0,0),[1,1),[2,2); flags sai báo gần trường, không xóa text; sau quá hạn vẫn chạy biểu thức hợp lệ tiếp theo. Nội dung/pattern/text không nằm trong URL, network hoặc log.
+
+Điều kiện offline của tester là trang và tài nguyên xử lý cần thiết đã tải/còn trên thiết bị; không hứa lần chạy đầu offline khi tài nguyên xử lý chưa có. Đây là xử lý cục bộ, không chuyển biểu thức sang máy chủ khi mất mạng.
 
 ### FR-12 · Tra epoch
 

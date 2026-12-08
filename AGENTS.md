@@ -28,6 +28,9 @@ Khung ban đầu chưa triển khai tài khoản, push hay công cụ; xem specs
 - Mỗi khi thêm chức năng có trang riêng, cập nhật sidebar trong
   `frontend/src/app/layout/app-layout.component.html` cùng thay đổi: đúng tên/route,
   trạng thái đang chọn và tên truy cập khi thu gọn; kiểm tra điều hướng bằng bàn phím.
+  Sidebar theo FR-01-N01–N06 có17 mục/4 nhóm trong SRS: mục chưa phát triển là nút mở popup,
+  không chuyển trang/đổi URL/mất nháp; chỉ mục có trang hoạt động mới là liên kết. Giữ
+  metadata/trạng thái nhất quán với home/search, quản lý focus popup và cuộn menu tới mục cuối.
 - Giữ dữ liệu tiện ích cục bộ theo hiến chương. Chỉ đồng bộ SVG khi người dùng chọn lưu.
 - Backend xác thực và kiểm tra quyền sở hữu cho mọi thao tác tài khoản; không dùng userId
   từ localStorage làm căn cứ cấp quyền. Kiểm tra truy cập chéo hai tài khoản bằng API.
