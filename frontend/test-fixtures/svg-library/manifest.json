@@ -1,0 +1,3112 @@
+{
+  "seed": 7919,
+  "validCount": 500,
+  "averageSizeBytes": 10240,
+  "entries": [
+    {
+      "path": "valid/icon-000.svg",
+      "name": "icon-000.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-001.svg",
+      "name": "icon-001.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-002.svg",
+      "name": "icon-002.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-003.svg",
+      "name": "icon-003.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-004.svg",
+      "name": "icon-004.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-005.svg",
+      "name": "icon-005.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-006.svg",
+      "name": "icon-006.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-007.svg",
+      "name": "icon-007.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-008.svg",
+      "name": "icon-008.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-009.svg",
+      "name": "icon-009.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-010.svg",
+      "name": "icon-010.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-011.svg",
+      "name": "icon-011.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-012.svg",
+      "name": "icon-012.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-013.svg",
+      "name": "icon-013.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-014.svg",
+      "name": "icon-014.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-015.svg",
+      "name": "icon-015.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-016.svg",
+      "name": "icon-016.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-017.svg",
+      "name": "icon-017.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-018.svg",
+      "name": "icon-018.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-019.svg",
+      "name": "icon-019.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-020.svg",
+      "name": "icon-020.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-021.svg",
+      "name": "icon-021.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-022.svg",
+      "name": "icon-022.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-023.svg",
+      "name": "icon-023.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-024.svg",
+      "name": "icon-024.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-025.svg",
+      "name": "icon-025.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-026.svg",
+      "name": "icon-026.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-027.svg",
+      "name": "icon-027.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-028.svg",
+      "name": "icon-028.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-029.svg",
+      "name": "icon-029.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-030.svg",
+      "name": "icon-030.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-031.svg",
+      "name": "icon-031.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-032.svg",
+      "name": "icon-032.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-033.svg",
+      "name": "icon-033.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-034.svg",
+      "name": "icon-034.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-035.svg",
+      "name": "icon-035.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-036.svg",
+      "name": "icon-036.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "duplicate-a/arrow.svg",
+      "name": "arrow.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-038.svg",
+      "name": "icon-038.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-039.svg",
+      "name": "icon-039.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-040.svg",
+      "name": "icon-040.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-041.svg",
+      "name": "icon-041.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-042.svg",
+      "name": "icon-042.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-043.svg",
+      "name": "icon-043.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-044.svg",
+      "name": "icon-044.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-045.svg",
+      "name": "icon-045.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-046.svg",
+      "name": "icon-046.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-047.svg",
+      "name": "icon-047.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-048.svg",
+      "name": "icon-048.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-049.svg",
+      "name": "icon-049.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-050.svg",
+      "name": "icon-050.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-051.svg",
+      "name": "icon-051.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-052.svg",
+      "name": "icon-052.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-053.svg",
+      "name": "icon-053.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-054.svg",
+      "name": "icon-054.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-055.svg",
+      "name": "icon-055.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-056.svg",
+      "name": "icon-056.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-057.svg",
+      "name": "icon-057.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-058.svg",
+      "name": "icon-058.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-059.svg",
+      "name": "icon-059.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-060.svg",
+      "name": "icon-060.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-061.svg",
+      "name": "icon-061.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-062.svg",
+      "name": "icon-062.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-063.svg",
+      "name": "icon-063.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-064.svg",
+      "name": "icon-064.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-065.svg",
+      "name": "icon-065.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-066.svg",
+      "name": "icon-066.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-067.svg",
+      "name": "icon-067.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-068.svg",
+      "name": "icon-068.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-069.svg",
+      "name": "icon-069.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-070.svg",
+      "name": "icon-070.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-071.svg",
+      "name": "icon-071.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-072.svg",
+      "name": "icon-072.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-073.svg",
+      "name": "icon-073.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-074.svg",
+      "name": "icon-074.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-075.svg",
+      "name": "icon-075.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-076.svg",
+      "name": "icon-076.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-077.svg",
+      "name": "icon-077.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-078.svg",
+      "name": "icon-078.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-079.svg",
+      "name": "icon-079.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-080.svg",
+      "name": "icon-080.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-081.svg",
+      "name": "icon-081.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-082.svg",
+      "name": "icon-082.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-083.svg",
+      "name": "icon-083.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-084.svg",
+      "name": "icon-084.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-085.svg",
+      "name": "icon-085.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-086.svg",
+      "name": "icon-086.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-087.svg",
+      "name": "icon-087.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-088.svg",
+      "name": "icon-088.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-089.svg",
+      "name": "icon-089.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-090.svg",
+      "name": "icon-090.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-091.svg",
+      "name": "icon-091.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-092.svg",
+      "name": "icon-092.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-093.svg",
+      "name": "icon-093.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-094.svg",
+      "name": "icon-094.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-095.svg",
+      "name": "icon-095.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-096.svg",
+      "name": "icon-096.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-097.svg",
+      "name": "icon-097.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-098.svg",
+      "name": "icon-098.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-099.svg",
+      "name": "icon-099.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-100.svg",
+      "name": "icon-100.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-101.svg",
+      "name": "icon-101.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-102.svg",
+      "name": "icon-102.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-103.svg",
+      "name": "icon-103.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-104.svg",
+      "name": "icon-104.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-105.svg",
+      "name": "icon-105.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-106.svg",
+      "name": "icon-106.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-107.svg",
+      "name": "icon-107.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-108.svg",
+      "name": "icon-108.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-109.svg",
+      "name": "icon-109.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-110.svg",
+      "name": "icon-110.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-111.svg",
+      "name": "icon-111.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-112.svg",
+      "name": "icon-112.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-113.svg",
+      "name": "icon-113.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-114.svg",
+      "name": "icon-114.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-115.svg",
+      "name": "icon-115.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-116.svg",
+      "name": "icon-116.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-117.svg",
+      "name": "icon-117.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-118.svg",
+      "name": "icon-118.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-119.svg",
+      "name": "icon-119.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-120.svg",
+      "name": "icon-120.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-121.svg",
+      "name": "icon-121.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-122.svg",
+      "name": "icon-122.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-123.svg",
+      "name": "icon-123.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-124.svg",
+      "name": "icon-124.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-125.svg",
+      "name": "icon-125.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-126.svg",
+      "name": "icon-126.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-127.svg",
+      "name": "icon-127.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-128.svg",
+      "name": "icon-128.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-129.svg",
+      "name": "icon-129.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-130.svg",
+      "name": "icon-130.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-131.svg",
+      "name": "icon-131.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-132.svg",
+      "name": "icon-132.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-133.svg",
+      "name": "icon-133.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-134.svg",
+      "name": "icon-134.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-135.svg",
+      "name": "icon-135.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-136.svg",
+      "name": "icon-136.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-137.svg",
+      "name": "icon-137.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-138.svg",
+      "name": "icon-138.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-139.svg",
+      "name": "icon-139.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-140.svg",
+      "name": "icon-140.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-141.svg",
+      "name": "icon-141.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-142.svg",
+      "name": "icon-142.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-143.svg",
+      "name": "icon-143.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-144.svg",
+      "name": "icon-144.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-145.svg",
+      "name": "icon-145.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-146.svg",
+      "name": "icon-146.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-147.svg",
+      "name": "icon-147.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-148.svg",
+      "name": "icon-148.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-149.svg",
+      "name": "icon-149.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-150.svg",
+      "name": "icon-150.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-151.svg",
+      "name": "icon-151.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-152.svg",
+      "name": "icon-152.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-153.svg",
+      "name": "icon-153.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-154.svg",
+      "name": "icon-154.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-155.svg",
+      "name": "icon-155.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-156.svg",
+      "name": "icon-156.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-157.svg",
+      "name": "icon-157.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-158.svg",
+      "name": "icon-158.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-159.svg",
+      "name": "icon-159.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-160.svg",
+      "name": "icon-160.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-161.svg",
+      "name": "icon-161.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-162.svg",
+      "name": "icon-162.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-163.svg",
+      "name": "icon-163.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-164.svg",
+      "name": "icon-164.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-165.svg",
+      "name": "icon-165.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-166.svg",
+      "name": "icon-166.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-167.svg",
+      "name": "icon-167.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-168.svg",
+      "name": "icon-168.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-169.svg",
+      "name": "icon-169.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-170.svg",
+      "name": "icon-170.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-171.svg",
+      "name": "icon-171.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-172.svg",
+      "name": "icon-172.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-173.svg",
+      "name": "icon-173.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-174.svg",
+      "name": "icon-174.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-175.svg",
+      "name": "icon-175.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-176.svg",
+      "name": "icon-176.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-177.svg",
+      "name": "icon-177.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-178.svg",
+      "name": "icon-178.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-179.svg",
+      "name": "icon-179.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-180.svg",
+      "name": "icon-180.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-181.svg",
+      "name": "icon-181.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-182.svg",
+      "name": "icon-182.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-183.svg",
+      "name": "icon-183.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-184.svg",
+      "name": "icon-184.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-185.svg",
+      "name": "icon-185.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-186.svg",
+      "name": "icon-186.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-187.svg",
+      "name": "icon-187.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-188.svg",
+      "name": "icon-188.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-189.svg",
+      "name": "icon-189.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-190.svg",
+      "name": "icon-190.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-191.svg",
+      "name": "icon-191.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-192.svg",
+      "name": "icon-192.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-193.svg",
+      "name": "icon-193.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-194.svg",
+      "name": "icon-194.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-195.svg",
+      "name": "icon-195.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-196.svg",
+      "name": "icon-196.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-197.svg",
+      "name": "icon-197.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-198.svg",
+      "name": "icon-198.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-199.svg",
+      "name": "icon-199.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-200.svg",
+      "name": "icon-200.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-201.svg",
+      "name": "icon-201.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-202.svg",
+      "name": "icon-202.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-203.svg",
+      "name": "icon-203.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-204.svg",
+      "name": "icon-204.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-205.svg",
+      "name": "icon-205.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-206.svg",
+      "name": "icon-206.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-207.svg",
+      "name": "icon-207.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-208.svg",
+      "name": "icon-208.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-209.svg",
+      "name": "icon-209.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-210.svg",
+      "name": "icon-210.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-211.svg",
+      "name": "icon-211.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-212.svg",
+      "name": "icon-212.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-213.svg",
+      "name": "icon-213.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-214.svg",
+      "name": "icon-214.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-215.svg",
+      "name": "icon-215.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-216.svg",
+      "name": "icon-216.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-217.svg",
+      "name": "icon-217.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-218.svg",
+      "name": "icon-218.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-219.svg",
+      "name": "icon-219.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-220.svg",
+      "name": "icon-220.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-221.svg",
+      "name": "icon-221.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-222.svg",
+      "name": "icon-222.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-223.svg",
+      "name": "icon-223.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-224.svg",
+      "name": "icon-224.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-225.svg",
+      "name": "icon-225.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-226.svg",
+      "name": "icon-226.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-227.svg",
+      "name": "icon-227.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-228.svg",
+      "name": "icon-228.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-229.svg",
+      "name": "icon-229.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-230.svg",
+      "name": "icon-230.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-231.svg",
+      "name": "icon-231.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-232.svg",
+      "name": "icon-232.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-233.svg",
+      "name": "icon-233.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-234.svg",
+      "name": "icon-234.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-235.svg",
+      "name": "icon-235.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-236.svg",
+      "name": "icon-236.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-237.svg",
+      "name": "icon-237.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-238.svg",
+      "name": "icon-238.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-239.svg",
+      "name": "icon-239.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-240.svg",
+      "name": "icon-240.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-241.svg",
+      "name": "icon-241.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-242.svg",
+      "name": "icon-242.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-243.svg",
+      "name": "icon-243.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-244.svg",
+      "name": "icon-244.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-245.svg",
+      "name": "icon-245.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-246.svg",
+      "name": "icon-246.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-247.svg",
+      "name": "icon-247.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-248.svg",
+      "name": "icon-248.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-249.svg",
+      "name": "icon-249.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-250.svg",
+      "name": "icon-250.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-251.svg",
+      "name": "icon-251.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-252.svg",
+      "name": "icon-252.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-253.svg",
+      "name": "icon-253.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-254.svg",
+      "name": "icon-254.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-255.svg",
+      "name": "icon-255.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-256.svg",
+      "name": "icon-256.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-257.svg",
+      "name": "icon-257.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-258.svg",
+      "name": "icon-258.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-259.svg",
+      "name": "icon-259.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-260.svg",
+      "name": "icon-260.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-261.svg",
+      "name": "icon-261.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-262.svg",
+      "name": "icon-262.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-263.svg",
+      "name": "icon-263.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-264.svg",
+      "name": "icon-264.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-265.svg",
+      "name": "icon-265.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-266.svg",
+      "name": "icon-266.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-267.svg",
+      "name": "icon-267.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-268.svg",
+      "name": "icon-268.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-269.svg",
+      "name": "icon-269.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-270.svg",
+      "name": "icon-270.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-271.svg",
+      "name": "icon-271.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-272.svg",
+      "name": "icon-272.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-273.svg",
+      "name": "icon-273.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-274.svg",
+      "name": "icon-274.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-275.svg",
+      "name": "icon-275.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-276.svg",
+      "name": "icon-276.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-277.svg",
+      "name": "icon-277.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-278.svg",
+      "name": "icon-278.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-279.svg",
+      "name": "icon-279.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-280.svg",
+      "name": "icon-280.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-281.svg",
+      "name": "icon-281.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-282.svg",
+      "name": "icon-282.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-283.svg",
+      "name": "icon-283.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-284.svg",
+      "name": "icon-284.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-285.svg",
+      "name": "icon-285.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-286.svg",
+      "name": "icon-286.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-287.svg",
+      "name": "icon-287.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-288.svg",
+      "name": "icon-288.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-289.svg",
+      "name": "icon-289.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-290.svg",
+      "name": "icon-290.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-291.svg",
+      "name": "icon-291.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-292.svg",
+      "name": "icon-292.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-293.svg",
+      "name": "icon-293.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-294.svg",
+      "name": "icon-294.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-295.svg",
+      "name": "icon-295.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-296.svg",
+      "name": "icon-296.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-297.svg",
+      "name": "icon-297.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-298.svg",
+      "name": "icon-298.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-299.svg",
+      "name": "icon-299.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-300.svg",
+      "name": "icon-300.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-301.svg",
+      "name": "icon-301.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-302.svg",
+      "name": "icon-302.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-303.svg",
+      "name": "icon-303.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-304.svg",
+      "name": "icon-304.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-305.svg",
+      "name": "icon-305.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-306.svg",
+      "name": "icon-306.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-307.svg",
+      "name": "icon-307.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-308.svg",
+      "name": "icon-308.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-309.svg",
+      "name": "icon-309.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-310.svg",
+      "name": "icon-310.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-311.svg",
+      "name": "icon-311.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-312.svg",
+      "name": "icon-312.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-313.svg",
+      "name": "icon-313.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-314.svg",
+      "name": "icon-314.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-315.svg",
+      "name": "icon-315.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-316.svg",
+      "name": "icon-316.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-317.svg",
+      "name": "icon-317.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-318.svg",
+      "name": "icon-318.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-319.svg",
+      "name": "icon-319.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-320.svg",
+      "name": "icon-320.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-321.svg",
+      "name": "icon-321.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-322.svg",
+      "name": "icon-322.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-323.svg",
+      "name": "icon-323.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-324.svg",
+      "name": "icon-324.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-325.svg",
+      "name": "icon-325.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-326.svg",
+      "name": "icon-326.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-327.svg",
+      "name": "icon-327.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-328.svg",
+      "name": "icon-328.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-329.svg",
+      "name": "icon-329.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-330.svg",
+      "name": "icon-330.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-331.svg",
+      "name": "icon-331.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-332.svg",
+      "name": "icon-332.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-333.svg",
+      "name": "icon-333.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-334.svg",
+      "name": "icon-334.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-335.svg",
+      "name": "icon-335.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-336.svg",
+      "name": "icon-336.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-337.svg",
+      "name": "icon-337.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-338.svg",
+      "name": "icon-338.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-339.svg",
+      "name": "icon-339.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-340.svg",
+      "name": "icon-340.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-341.svg",
+      "name": "icon-341.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-342.svg",
+      "name": "icon-342.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-343.svg",
+      "name": "icon-343.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-344.svg",
+      "name": "icon-344.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-345.svg",
+      "name": "icon-345.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-346.svg",
+      "name": "icon-346.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-347.svg",
+      "name": "icon-347.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-348.svg",
+      "name": "icon-348.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-349.svg",
+      "name": "icon-349.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-350.svg",
+      "name": "icon-350.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-351.svg",
+      "name": "icon-351.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-352.svg",
+      "name": "icon-352.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-353.svg",
+      "name": "icon-353.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-354.svg",
+      "name": "icon-354.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-355.svg",
+      "name": "icon-355.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-356.svg",
+      "name": "icon-356.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-357.svg",
+      "name": "icon-357.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-358.svg",
+      "name": "icon-358.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-359.svg",
+      "name": "icon-359.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-360.svg",
+      "name": "icon-360.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-361.svg",
+      "name": "icon-361.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-362.svg",
+      "name": "icon-362.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-363.svg",
+      "name": "icon-363.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-364.svg",
+      "name": "icon-364.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-365.svg",
+      "name": "icon-365.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-366.svg",
+      "name": "icon-366.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-367.svg",
+      "name": "icon-367.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-368.svg",
+      "name": "icon-368.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-369.svg",
+      "name": "icon-369.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-370.svg",
+      "name": "icon-370.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-371.svg",
+      "name": "icon-371.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-372.svg",
+      "name": "icon-372.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-373.svg",
+      "name": "icon-373.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-374.svg",
+      "name": "icon-374.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-375.svg",
+      "name": "icon-375.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-376.svg",
+      "name": "icon-376.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-377.svg",
+      "name": "icon-377.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-378.svg",
+      "name": "icon-378.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-379.svg",
+      "name": "icon-379.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-380.svg",
+      "name": "icon-380.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-381.svg",
+      "name": "icon-381.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-382.svg",
+      "name": "icon-382.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-383.svg",
+      "name": "icon-383.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-384.svg",
+      "name": "icon-384.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-385.svg",
+      "name": "icon-385.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-386.svg",
+      "name": "icon-386.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-387.svg",
+      "name": "icon-387.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-388.svg",
+      "name": "icon-388.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-389.svg",
+      "name": "icon-389.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-390.svg",
+      "name": "icon-390.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-391.svg",
+      "name": "icon-391.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-392.svg",
+      "name": "icon-392.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-393.svg",
+      "name": "icon-393.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-394.svg",
+      "name": "icon-394.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-395.svg",
+      "name": "icon-395.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-396.svg",
+      "name": "icon-396.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-397.svg",
+      "name": "icon-397.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-398.svg",
+      "name": "icon-398.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-399.svg",
+      "name": "icon-399.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-400.svg",
+      "name": "icon-400.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-401.svg",
+      "name": "icon-401.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-402.svg",
+      "name": "icon-402.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-403.svg",
+      "name": "icon-403.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-404.svg",
+      "name": "icon-404.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-405.svg",
+      "name": "icon-405.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-406.svg",
+      "name": "icon-406.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-407.svg",
+      "name": "icon-407.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-408.svg",
+      "name": "icon-408.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-409.svg",
+      "name": "icon-409.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-410.svg",
+      "name": "icon-410.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-411.svg",
+      "name": "icon-411.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-412.svg",
+      "name": "icon-412.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-413.svg",
+      "name": "icon-413.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-414.svg",
+      "name": "icon-414.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-415.svg",
+      "name": "icon-415.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-416.svg",
+      "name": "icon-416.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-417.svg",
+      "name": "icon-417.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-418.svg",
+      "name": "icon-418.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-419.svg",
+      "name": "icon-419.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-420.svg",
+      "name": "icon-420.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-421.svg",
+      "name": "icon-421.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-422.svg",
+      "name": "icon-422.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-423.svg",
+      "name": "icon-423.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-424.svg",
+      "name": "icon-424.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-425.svg",
+      "name": "icon-425.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-426.svg",
+      "name": "icon-426.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-427.svg",
+      "name": "icon-427.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-428.svg",
+      "name": "icon-428.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-429.svg",
+      "name": "icon-429.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-430.svg",
+      "name": "icon-430.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-431.svg",
+      "name": "icon-431.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-432.svg",
+      "name": "icon-432.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-433.svg",
+      "name": "icon-433.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-434.svg",
+      "name": "icon-434.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-435.svg",
+      "name": "icon-435.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-436.svg",
+      "name": "icon-436.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-437.svg",
+      "name": "icon-437.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-438.svg",
+      "name": "icon-438.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-439.svg",
+      "name": "icon-439.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-440.svg",
+      "name": "icon-440.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-441.svg",
+      "name": "icon-441.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-442.svg",
+      "name": "icon-442.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-443.svg",
+      "name": "icon-443.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-444.svg",
+      "name": "icon-444.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-445.svg",
+      "name": "icon-445.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-446.svg",
+      "name": "icon-446.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-447.svg",
+      "name": "icon-447.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-448.svg",
+      "name": "icon-448.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-449.svg",
+      "name": "icon-449.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-450.svg",
+      "name": "icon-450.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-451.svg",
+      "name": "icon-451.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-452.svg",
+      "name": "icon-452.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-453.svg",
+      "name": "icon-453.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-454.svg",
+      "name": "icon-454.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-455.svg",
+      "name": "icon-455.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-456.svg",
+      "name": "icon-456.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-457.svg",
+      "name": "icon-457.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-458.svg",
+      "name": "icon-458.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-459.svg",
+      "name": "icon-459.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-460.svg",
+      "name": "icon-460.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-461.svg",
+      "name": "icon-461.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-462.svg",
+      "name": "icon-462.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "duplicate-b/arrow.svg",
+      "name": "arrow.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-464.svg",
+      "name": "icon-464.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-465.svg",
+      "name": "icon-465.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-466.svg",
+      "name": "icon-466.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-467.svg",
+      "name": "icon-467.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-468.svg",
+      "name": "icon-468.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-469.svg",
+      "name": "icon-469.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-470.svg",
+      "name": "icon-470.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-471.svg",
+      "name": "icon-471.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-472.svg",
+      "name": "icon-472.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-473.svg",
+      "name": "icon-473.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-474.svg",
+      "name": "icon-474.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-475.svg",
+      "name": "icon-475.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-476.svg",
+      "name": "icon-476.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-477.svg",
+      "name": "icon-477.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-478.svg",
+      "name": "icon-478.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-479.svg",
+      "name": "icon-479.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-480.svg",
+      "name": "icon-480.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-481.svg",
+      "name": "icon-481.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-482.svg",
+      "name": "icon-482.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-483.svg",
+      "name": "icon-483.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-484.svg",
+      "name": "icon-484.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-485.svg",
+      "name": "icon-485.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-486.svg",
+      "name": "icon-486.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-487.svg",
+      "name": "icon-487.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-488.svg",
+      "name": "icon-488.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-489.svg",
+      "name": "icon-489.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-490.svg",
+      "name": "icon-490.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-491.svg",
+      "name": "icon-491.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-492.svg",
+      "name": "icon-492.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-493.svg",
+      "name": "icon-493.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-494.svg",
+      "name": "icon-494.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-495.svg",
+      "name": "icon-495.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-496.svg",
+      "name": "icon-496.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-497.svg",
+      "name": "icon-497.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-498.svg",
+      "name": "icon-498.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "valid/icon-499.svg",
+      "name": "icon-499.svg",
+      "sizeBytes": 10240,
+      "expected": "saved"
+    },
+    {
+      "path": "invalid/broken.svg",
+      "name": "broken.svg",
+      "sizeBytes": 17,
+      "expected": "failed",
+      "errorCode": "invalid-svg"
+    },
+    {
+      "path": "security/script.svg",
+      "name": "script.svg",
+      "sizeBytes": 131,
+      "expected": "failed",
+      "errorCode": "unsafe-svg"
+    },
+    {
+      "path": "security/event.svg",
+      "name": "event.svg",
+      "sizeBytes": 142,
+      "expected": "failed",
+      "errorCode": "unsafe-svg"
+    },
+    {
+      "path": "security/external-use.svg",
+      "name": "external-use.svg",
+      "sizeBytes": 140,
+      "expected": "failed",
+      "errorCode": "unsafe-svg"
+    },
+    {
+      "path": "security/css-external.svg",
+      "name": "css-external.svg",
+      "sizeBytes": 174,
+      "expected": "failed",
+      "errorCode": "unsafe-svg"
+    },
+    {
+      "path": "security/css-escaped.svg",
+      "name": "css-escaped.svg",
+      "sizeBytes": 148,
+      "expected": "failed",
+      "errorCode": "unsafe-svg"
+    },
+    {
+      "path": "security/doctype.svg",
+      "name": "doctype.svg",
+      "sizeBytes": 171,
+      "expected": "failed",
+      "errorCode": "unsafe-svg"
+    },
+    {
+      "path": "security/foreign.svg",
+      "name": "foreign.svg",
+      "sizeBytes": 169,
+      "expected": "failed",
+      "errorCode": "unsafe-svg"
+    },
+    {
+      "path": "security/xml-base.svg",
+      "name": "xml-base.svg",
+      "sizeBytes": 151,
+      "expected": "failed",
+      "errorCode": "unsafe-svg"
+    },
+    {
+      "path": "security/animation.svg",
+      "name": "animation.svg",
+      "sizeBytes": 129,
+      "expected": "failed",
+      "errorCode": "unsafe-svg"
+    },
+    {
+      "path": "security/css-transform.svg",
+      "name": "css-transform.svg",
+      "sizeBytes": 141,
+      "expected": "failed",
+      "errorCode": "unsupported-svg"
+    },
+    {
+      "path": "security/embedded-png.svg",
+      "name": "embedded-png.svg",
+      "sizeBytes": 219,
+      "expected": "failed",
+      "errorCode": "unsupported-svg"
+    },
+    {
+      "path": "security/unsupported-with-script.svg",
+      "name": "unsupported-with-script.svg",
+      "sizeBytes": 156,
+      "expected": "failed",
+      "errorCode": "unsafe-svg"
+    },
+    {
+      "path": "security/css-variable.svg",
+      "name": "css-variable.svg",
+      "sizeBytes": 133,
+      "expected": "failed",
+      "errorCode": "unsupported-svg"
+    },
+    {
+      "path": "security/cycle.svg",
+      "name": "cycle.svg",
+      "sizeBytes": 148,
+      "expected": "failed",
+      "errorCode": "unsafe-svg"
+    }
+  ]
+}

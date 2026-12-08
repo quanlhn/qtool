@@ -49,6 +49,8 @@ Mỗi operation có method, path, operationId, mục đích, tham số, request 
 
 Layout ứng dụng gồm **sidebar bên trái có thể mở rộng/thu gọn** và **main-content bên phải**. Layout sở hữu sidebar và phần tử main chứa router-outlet. Khi thu gọn sidebar, main-content sử dụng phần chiều rộng được giải phóng; các nút điều hướng vẫn có tên truy cập bằng bàn phím hoặc trình đọc màn hình.
 
+Mỗi khi thêm chức năng có trang riêng, **cập nhật sidebar trong `frontend/src/app/layout/app-layout.component.html` cùng thay đổi**. Liên kết phải dùng đúng tên và route của chức năng, có trạng thái đang chọn (`routerLinkActive`/`aria-current`), giữ tên truy cập và tooltip khi thu gọn. Kiểm tra Tab/Enter, focus và cả sidebar mở rộng/thu gọn; chỉ thêm liên kết khi route đã hoạt động.
+
 Mọi component trang được render trực tiếp trong main-content dùng cùng `app-tool-page`. Khung trang sở hữu các class, tiêu đề h1, vùng action, margin và padding. Component chức năng chỉ truyền tiêu đề và nội dung. Ví dụ một trang Angular:
 
 ```html

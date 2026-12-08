@@ -19,19 +19,23 @@ describe('FR-01 public shell foundation', () => {
     }).compileComponents();
   });
 
-  it('opens the public empty catalog and keeps navigation named when compacted', async () => {
+  it('opens the public catalog and keeps navigation named when compacted', async () => {
     const fixture = TestBed.createComponent(AppComponent);
     await TestBed.inject(Router).navigateByUrl('/');
     await fixture.whenStable();
     const root = fixture.nativeElement as HTMLElement;
     expect(root.querySelector('h1')?.textContent).toBe('Personal Toolbox');
-    expect(root.textContent).toContain('Chưa có công cụ');
+    expect(root.querySelector('main a')?.getAttribute('href')).toBe('/tools/svg-library');
     const toggle = root.querySelector<HTMLButtonElement>('button[aria-controls="app-navigation"]');
     expect(toggle?.getAttribute('aria-expanded')).toBe('true');
     toggle?.click();
     await fixture.whenStable();
     expect(toggle?.getAttribute('aria-expanded')).toBe('false');
     expect(root.querySelector('nav[aria-label="Điều hướng chính"] a')?.getAttribute('aria-label')).toBe('Trang chủ');
+    const svgLink = root.querySelector<HTMLAnchorElement>('nav a[aria-label="Thư viện SVG"]');
+    expect(svgLink?.getAttribute('href')).toBe('/tools/svg-library');
+    expect(svgLink?.getAttribute('title')).toBe('Thư viện SVG');
+    expect(svgLink?.getAttribute('aria-current')).toBeNull();
   });
 
   it('opens an unknown deep link inside the common page frame', async () => {

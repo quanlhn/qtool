@@ -1,84 +1,48 @@
-// Exercise FR-01's bootstrap shell in a real installed Chrome, without browser downloads.
+// FR-01 bootstrap smoke, shared Chrome CDP transport.
 import assert from 'node:assert/strict';
-import { spawn } from 'node:child_process';
-import { mkdir, mkdtemp, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
-import path from 'node:path';
-
+import { mkdir, writeFile } from 'node:fs/promises';
+import { startChrome } from './lib/chrome-cdp.mjs';
 const origin = process.env['APP_URL'] ?? 'http://localhost:4200';
-const chromePath = process.env['CHROME_PATH'] ?? (process.platform === 'win32'
-  ? 'C:/Program Files/Google/Chrome/Application/chrome.exe' : 'google-chrome');
-const profile = await mkdtemp(path.join(tmpdir(), 'toolbox-browser-'));
-const chrome = spawn(chromePath, [
-  '--headless', '--disable-gpu', '--no-first-run', '--no-default-browser-check',
-  '--remote-debugging-port=0', `--user-data-dir=${profile}`, 'about:blank',
-], { windowsHide: true, stdio: ['ignore', 'ignore', 'pipe'] });
-let socket;
+const browser = await startChrome();
+const { send, evaluate, waitFor, press, exceptions, requests } = browser;
 try {
-  const browserUrl = await new Promise((resolve, reject) => {
-    let output = '';
-    const timeout = setTimeout(() => reject(new Error('Chrome did not start in 20s')), 20000);
-    chrome.once('error', (error) => { clearTimeout(timeout); reject(error); });
-    chrome.stderr.on('data', (chunk) => {
-      output += chunk;
-      const match = /DevTools listening on (ws:\/\/[^\s]+)/u.exec(output);
-      if (match) { clearTimeout(timeout); resolve(match[1]); }
-    });
-  });
-  const endpoint = new URL(browserUrl);
-  const target = await fetch(`http://${endpoint.host}/json/new?about:blank`, { method: 'PUT' })
-    .then((response) => response.json());
-  socket = new WebSocket(target.webSocketDebuggerUrl);
-  await new Promise((resolve, reject) => {
-    socket.addEventListener('open', resolve, { once: true });
-    socket.addEventListener('error', reject, { once: true });
-  });
-  let sequence = 0;
-  const pending = new Map();
-  const exceptions = [];
-  const requests = [];
-  socket.addEventListener('message', ({ data }) => {
-    const message = JSON.parse(data);
-    if (message.method === 'Runtime.exceptionThrown') exceptions.push(message.params.exceptionDetails);
-    if (message.method === 'Network.requestWillBeSent') requests.push(message.params.request.url);
-    const request = pending.get(message.id);
-    if (request) {
-      pending.delete(message.id);
-      clearTimeout(request.timeout);
-      if (message.error) request.reject(new Error(message.error.message));
-      else request.resolve(message.result);
-    }
-  });
-  const send = (method, params = {}) => new Promise((resolve, reject) => {
-    const id = ++sequence;
-    const timeout = setTimeout(() => { pending.delete(id); reject(new Error(`CDP timeout: ${method}`)); }, 15000);
-    pending.set(id, { resolve, reject, timeout });
-    socket.send(JSON.stringify({ id, method, params }));
-  });
-  const evaluate = async (expression) => {
-    const result = await send('Runtime.evaluate', { expression, returnByValue: true, awaitPromise: true });
-    if (result.exceptionDetails) throw new Error(JSON.stringify(result.exceptionDetails));
-    return result.result.value;
-  };
-  const waitFor = async (expression) => {
-    for (let attempt = 0; attempt < 100; attempt++) {
-      if (await evaluate(expression)) return;
-      await new Promise((resolve) => setTimeout(resolve, 100));
-    }
-    throw new Error(`Browser condition timed out: ${expression}; exceptions=${JSON.stringify(exceptions)}`);
-  };
-  const press = async (key, code, windowsVirtualKeyCode) => {
-    const text = key === 'Enter' ? '\r' : key === ' ' ? ' ' : undefined;
-    await send('Input.dispatchKeyEvent', { type: 'keyDown', key, code, windowsVirtualKeyCode, text, unmodifiedText: text });
-    await send('Input.dispatchKeyEvent', { type: 'keyUp', key, code, windowsVirtualKeyCode });
-  };
   await send('Page.enable');
   await send('Runtime.enable');
   await send('Network.enable');
   await send('Emulation.setDeviceMetricsOverride', { width: 1280, height: 800, deviceScaleFactor: 1, mobile: false });
   await send('Page.navigate', { url: origin });
   await waitFor(`document.querySelector('h1')?.textContent === 'Personal Toolbox'`);
-  assert.ok(await evaluate(`document.body.textContent.includes('Chưa có công cụ')`));
+  for (const url of requests.filter(url => url.endsWith('.js'))) {
+    const source = await fetch(url).then(response => response.text());
+    assert.equal(/personal-toolbox-svg|DOMPurify|3\.5\.1/.test(source), false, 'SVG storage and sanitizer must remain lazy on home');
+  }
+  await evaluate(`document.querySelector('button[aria-controls="app-navigation"]').focus()`);
+  await press('Enter', 'Enter', 13);
+  await waitFor(`document.querySelector('button[aria-controls="app-navigation"]').getAttribute('aria-expanded') === 'false'`);
+  await evaluate(`document.querySelector('nav a[aria-label="Trang chủ"]').focus()`);
+  await press('Tab', 'Tab', 9);
+  assert.equal(await evaluate(`document.activeElement.getAttribute('aria-label')`), 'Thư viện SVG');
+  assert.notEqual(await evaluate(`getComputedStyle(document.activeElement).outlineStyle`), 'none');
+  await press('Enter', 'Enter', 13);
+  await waitFor(`document.querySelector('h1')?.textContent === 'Thư viện SVG' && document.querySelector('#svg-filter')`);
+  assert.equal(await evaluate(`document.querySelector('nav a[aria-label="Thư viện SVG"]').getAttribute('aria-current')`), 'page');
+  assert.equal(await evaluate(`document.querySelector('nav a[aria-label="Trang chủ"]').getAttribute('aria-current')`), null);
+  await send('Page.reload');
+  await waitFor(`document.querySelector('h1')?.textContent === 'Thư viện SVG' && document.querySelector('#svg-filter')`);
+  assert.equal(await evaluate(`document.querySelector('nav a[aria-label="Thư viện SVG"]').getAttribute('aria-current')`), 'page');
+  await evaluate(`document.querySelector('nav a[aria-label="Trang chủ"]').focus()`);
+  await press('Enter', 'Enter', 13);
+  await waitFor(`document.querySelector('h1')?.textContent === 'Personal Toolbox'`);
+  for (const query of ['THU VIEN SVG', 'icon', 'BIEU TUONG']) {
+    await evaluate(`document.querySelector('#tool-search').value=${JSON.stringify(query)}; document.querySelector('#tool-search').dispatchEvent(new Event('input',{bubbles:true}))`);
+    await waitFor(`document.querySelector('main a[href="/tools/svg-library"]')`);
+  }
+  await evaluate(`document.querySelector('#tool-search').value='no-such-tool'; document.querySelector('#tool-search').dispatchEvent(new Event('input',{bubbles:true}))`);
+  await waitFor(`!document.querySelector('main a[href="/tools/svg-library"]')`);
+  await evaluate(`document.querySelector('main button').focus()`);
+  await press('Enter','Enter',13);
+  await waitFor(`document.querySelector('main a[href="/tools/svg-library"]')`);
+  assert.equal(await evaluate(`document.activeElement.id`), 'tool-search');
   await evaluate(`document.querySelector('.skip-link').focus()`);
   await press('Enter', 'Enter', 13);
   assert.equal(await evaluate(`document.activeElement.id`), 'main-content');
@@ -112,9 +76,6 @@ try {
   assert.equal(exceptions.length, 0, JSON.stringify(exceptions));
   const nonLocal = requests.filter((url) => /^https?:/u.test(url) && new URL(url).origin !== new URL(origin).origin);
   assert.deepEqual(nonLocal, [], 'Shell assets, including fonts, must stay on this origin');
-  console.log('PASS: FR-01 shell, keyboard Enter/Space/Tab, visible focus, layout width, 360px, deep-link reload, local fonts, no runtime exceptions.');
+  console.log('PASS: FR-01 shell and SVG sidebar navigation, active link, keyboard Enter/Space/Tab, visible focus, layout width, 360px, deep-link reload, local fonts, no runtime exceptions.');
   console.log('Screenshots: .cache/browser-smoke/{desktop,mobile}.png');
-} finally {
-  socket?.close();
-  chrome.kill();
-}
+} finally { await browser.close(); }

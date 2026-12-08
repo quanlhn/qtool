@@ -1,6 +1,6 @@
 # Frontend
 
-Angular21 standalone/TypeScript strict, Nebular17, Roboto được đóng gói cục bộ. Khung FR-01 ban đầu có trang chủ danh mục rỗng và trang404, chưa có công cụ/tài khoản.
+Angular21 standalone/TypeScript strict, Nebular17, Roboto được đóng gói cục bộ. Trang chủ tìm công cụ theo tên/từ khóa không dấu (FR-01). Thư viện SVG tại `/tools/svg-library` hỗ trợ nhập, tìm tên, khôi phục sau reload, đổi tên bộ và bỏ mục theo ID (FR-06). Tài khoản chưa triển khai.
 
 ```powershell
 npm ci
@@ -17,10 +17,28 @@ Dev server http://localhost:4200; `/api/**` proxy về8080. Chưa có HTTP reque
 
 ## Cấu trúc
 
-- `src/app/core/catalog/tool-catalog.ts`: nguồn metadata chung cho trang chủ/tìm kiếm của các đợt sau; các enum có giá trị tường minh.
+- `src/app/core/catalog/tool-catalog.ts`: nguồn metadata chung cho danh mục và tìm kiếm; `catalog-search.ts` chuẩn hóa tiếng Việt. Các enum có giá trị tường minh.
 - `src/app/layout/`: sidebar Nebular và main/router-outlet; mở/thu gọn bằng bàn phím.
 - `src/app/shared/`: app-tool-page (title, pageActions, nội dung), app-error-message (message, retryable, retry output).
 - `src/app/features/`: mỗi trang standalone; khai báo loadComponent trong app.routes.ts. Thư viện chuyên biệt chỉ import ở route công cụ tương ứng.
 - `src/styles.scss`: theme/typography Roboto14px/400, spacing, focus và breakpoint dùng chung. Vùng bảng/mã sau này dùng `.scroll-region` và tên truy cập phù hợp.
 
 Trước khi thêm package, kiểm tra Nebular và peerDependencies. Không dùng --force/--legacy-peer-deps để bỏ qua tương thích. Không gọi hàm tính lọc/sắp xếp/format trong template. Dữ liệu công cụ cục bộ không gửi API/telemetry.
+
+## Kiểm chứng Thư viện SVG
+
+Giữ nguyên host/port khi nhập và mở lại: dữ liệu IndexedDB thuộc từng origin và browser profile. Xóa dữ liệu website sẽ xóa bộ cục bộ. Không cần chạy backend. SVG được kiểm tra rồi chuyển thành PNG preview; original giữ nguyên bytes trong store riêng.
+
+```powershell
+npm run fixtures:svg
+node node_modules/@angular/cli/bin/ng.js build --configuration=browser-test
+$env:DIST_DIR = 'browser-test/browser'
+$env:PORT = '14201'
+npm run serve:dist
+```
+
+Terminal khác, từ `frontend/`: `npm run test:svg:browser` (mặc định `http://127.0.0.1:14201`). Suite dùng Chrome cài sẵn, profile/DB riêng, kiểm tra home/search, picker/drop500+1, bytes/PNG, rollback, reload, filter, offline, viewport, rename/remove/retry/focus và network. Đây là kiểm thử tự động; kiểm tra bằng tay vẫn là cổng riêng. Bản `browser-test` có fault bridge, chỉ dùng kiểm thử.
+
+Production: `npm run build`, mở terminal mới chạy `npm run serve:dist` (không đặt DIST_DIR, PORT mặc định14200), rồi terminal khác chạy `npm run measure:svg`. Script nhập500 SVG và đo5 lượt, ghi `.cache/svg-library/performance.json`. Chỉ chứng nhận SC-003/SC-004 trên máy4 lõi vật lý/8GB theo SRS. APP_URL/CHROME_PATH tùy chỉnh được cho các script Chrome.
+
+Trạng thái nghiệm thu và vấn đề còn chờ chốt: [validation.md](../specs/002-local-svg-library/validation.md). Không coi build thành công là đã hoàn tất MVP.

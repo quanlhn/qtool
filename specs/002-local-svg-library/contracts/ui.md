@@ -4,6 +4,7 @@
 
 - /: HomeComponent lazy hiện có, bổ sung ô tìm công cụ có label và nút xóa bộ lọc.
 - /tools/svg-library: route public loadComponent riêng, nằm trước wildcard; feature providers chỉ tạo khi mở route. Title Thư viện SVG | Personal Toolbox.
+- Sidebar có liên kết Thư viện SVG đến /tools/svg-library, đánh dấu trang đang mở, giữ aria-label/title khi thu gọn và mở được bằng Tab/Enter (FR-01-P03/P04, FR-06-L10; yêu cầu bổ sung sau Phase1–4).
 - Wildcard404 giữ nguyên. Hosting fallback URL frontend về index.html để reload/deep link hoạt động.
 - TOOL_CATALOG giữ nguồn duy nhất, thêm ToolDefinition svg-library theo data-model; cả default list/search dùng cùng object. Home chỉ import metadata, không import storage/sanitizer/feature component.
 - Quy tắc tìm công cụ normalize NFD + bỏ combining marks + đ/Đ→d + lowercase. Filter tên hoặc từng keyword; query trống hiển thị toàn bộ, không khớp có nút xóa.

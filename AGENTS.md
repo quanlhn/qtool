@@ -25,6 +25,9 @@ Khung ban đầu chưa triển khai tài khoản, push hay công cụ; xem specs
 - Gắn mọi thay đổi hành vi với FR trong spec, task và mô tả bàn giao. Thêm FR mới vào SRS
   nếu hành vi chưa có mã; cập nhật SRS và ví dụ nghiệm thu khi quyết định nghiệp vụ thay đổi.
 - Mỗi công cụ có URL trực tiếp và metadata trong danh mục chung; tải tính năng theo route.
+- Mỗi khi thêm chức năng có trang riêng, cập nhật sidebar trong
+  `frontend/src/app/layout/app-layout.component.html` cùng thay đổi: đúng tên/route,
+  trạng thái đang chọn và tên truy cập khi thu gọn; kiểm tra điều hướng bằng bàn phím.
 - Giữ dữ liệu tiện ích cục bộ theo hiến chương. Chỉ đồng bộ SVG khi người dùng chọn lưu.
 - Backend xác thực và kiểm tra quyền sở hữu cho mọi thao tác tài khoản; không dùng userId
   từ localStorage làm căn cứ cấp quyền. Kiểm tra truy cập chéo hai tài khoản bằng API.

@@ -1,0 +1,35 @@
+<app-tool-page title="Thư viện SVG">
+  <button pageActions nbButton status="primary" type="button" [disabled]="state.locked()" (click)="zone()?.openPicker()">Chọn tệp SVG</button>
+  @if (state.loadStatus() === 'loading') {
+    <p role="status">Đang mở bộ SVG…</p>
+  } @else if (!state.ready()) {
+    <app-error-message [message]="state.loadError()" [retryable]="true" (retry)="state.load()" />
+  } @else {
+    <p>{{ state.collection()?.name }} · <span data-item-count>{{ state.metadata().length }}</span> icon</p>
+    <form class="collection-form" (submit)="$event.preventDefault(); state.renameCollection()">
+      <label for="collection-name">Tên bộ SVG</label>
+      <input #name id="collection-name" nbInput [value]="state.collectionNameDraft()" [disabled]="state.locked()" [attr.aria-invalid]="state.nameError() ? 'true' : null" [attr.aria-describedby]="state.nameError() ? 'collection-name-error' : null" (input)="state.collectionNameDraft.set(name.value)" />
+      <button nbButton type="submit" [disabled]="state.locked()">Đổi tên bộ</button>
+      @if (state.nameError()) { <p id="collection-name-error" role="alert">{{ state.nameError() }}</p> }
+    </form>
+    @if (state.mutationStatus() === 'saving') { <p role="status">Đang lưu thay đổi…</p> }
+    @if (state.mutationError()) {
+      <app-error-message [message]="state.mutationError()" [retryable]="true" (retry)="retryMutation()" />
+    }
+    <app-svg-import-zone [busy]="state.locked()" (filesSelected)="state.importFiles($event)" />
+    <app-svg-import-results [batch]="state.batch()" />
+    <div class="filter">
+      <label for="svg-filter">Lọc theo tên tệp</label>
+      <input #filter id="svg-filter" nbInput type="search" [value]="state.query()" (input)="state.setQuery(filter.value)" />
+      <button nbButton type="button" (click)="state.setQuery(''); filter.focus()">Xóa bộ lọc</button>
+      <p role="status" data-filter-count>{{ state.visibleItems().length }} / {{ state.metadata().length }} icon</p>
+    </div>
+    <section data-collection-region tabindex="-1" aria-label="Bộ SVG">
+    @if (state.metadata().length) {
+      @if (state.visibleItems().length) {
+        <app-svg-grid [items]="state.visibleItems()" [mutationBusy]="state.locked()" (removeRequested)="remove($event)" (viewportChanged)="state.viewportItemIds.set($event)" />
+      } @else { <p data-filter-empty>Không có tệp khớp bộ lọc.</p> }
+    } @else { <p data-empty>Bộ SVG đang trống. Chọn tệp để bắt đầu.</p> }
+    </section>
+  }
+</app-tool-page>

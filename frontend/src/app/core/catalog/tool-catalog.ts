@@ -21,4 +21,12 @@ export interface ToolDefinition {
 }
 
 // Register each tool together with its lazy route when its feature is implemented.
-export const TOOL_CATALOG: readonly ToolDefinition[] = [];
+export const TOOL_CATALOG: readonly ToolDefinition[] = [{
+  id: 'svg-library', name: 'Thư viện SVG', description: 'Nhập, tìm và quản lý SVG cục bộ trên trình duyệt.',
+  keywords: ['svg', 'icon', 'biểu tượng'], group: ToolGroup.Design, access: ToolAccess.Public, route: '/tools/svg-library',
+}];
+
+export const TOOL_GROUP_LABELS: Readonly<Record<ToolGroup, string>> = {
+  [ToolGroup.Design]: 'Thiết kế', [ToolGroup.Development]: 'Lập trình',
+  [ToolGroup.Time]: 'Thời gian', [ToolGroup.Personal]: 'Cá nhân',
+};

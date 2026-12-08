@@ -1,0 +1,4 @@
+:host { display: block; min-width: 0; }
+app-svg-import-results, app-svg-grid { display: block; margin-top: 1.5rem; }
+.filter, .collection-form { margin-block: 1.5rem; display: flex; align-items: center; gap: .75rem; flex-wrap: wrap; }
+.filter input, .collection-form input { min-width: 0; max-width: 100%; }

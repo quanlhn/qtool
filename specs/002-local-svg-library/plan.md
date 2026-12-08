@@ -143,6 +143,7 @@ backend/ và docs/openapi.yaml không có thay đổi theo feature này. README 
 
 1. Picker/drop hội tụ readonly File[]; một lô/tab, entry có ID riêng, không key bằng tên.
 2. Xử lý tuần tự, đọc một tệp, validate XML/CSS/DOMPurify theo contract, decode và raster PNG; giữ File/Blob original nguyên byte.
+   Người dùng chốt A khi implement: DOMPurify bổ sung riêng use sau kiểm tra fragment nội bộ và chu trình; giữ SANITIZE_DOM và canonical equivalence, không mở rộng tag khác.
 3. Prepare records trước transaction; readwrite atomically add metadata+PNG+original và update bộ. Chỉ transaction complete mới tăng saved/hiện card committed.
 4. File/parse/preview/storage lỗi làm failed cho đúng entry; tiếp tục tệp khác, nhường event loop giữa tệp. Quota/read lỗi có thông điệp riêng; không log payload.
 5. Rời route/destroy ngừng khởi chạy tệp kế tiếp, revoke URL tạm; reload chỉ có committed items, không đợi beforeunload flush.

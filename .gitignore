@@ -9,6 +9,10 @@
 **/test-results/
 **/playwright-report/
 *.log
+*.tmp
+*.swp
+# Deterministic corpus is regenerated from scripts/generate-svg-fixtures.mjs.
+frontend/test-fixtures/svg-library/**/*.svg
 
 # Local configuration and credentials
 .env

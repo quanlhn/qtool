@@ -1,6 +1,6 @@
 # Personal Toolbox
 
-Khung dự án Angular/Nebular và Spring Boot/PostgreSQL. Lần khởi tạo này chuẩn bị phần công khai FR-01; chưa triển khai công cụ, tài khoản, đồng bộ hay push.
+Personal Toolbox dùng Angular/Nebular và Spring Boot/PostgreSQL. Trang chủ có danh mục/tìm kiếm công cụ (FR-01); Thư viện SVG cục bộ tại `/tools/svg-library` hỗ trợ nhập, lọc, khôi phục, đổi tên bộ và bỏ mục (FR-06). Tài khoản, đồng bộ và push chưa triển khai.
 
 ## Điều kiện
 
@@ -23,6 +23,8 @@ npm run build
 npm test -- --watch=false
 ```
 
+Dữ liệu SVG lưu trong IndexedDB theo origin và browser profile; giữ nguyên host/port khi mở lại. Không cần backend để dùng thư viện. Production/deep link và các lệnh Chrome/fixtures/đo hiệu năng được hướng dẫn tại [frontend/README.md](frontend/README.md); kết quả và giới hạn nghiệm thu tại [validation.md](specs/002-local-svg-library/validation.md).
+
 ## Backend
 
 ```powershell
@@ -36,7 +38,7 @@ Linux/macOS dùng `sh ./mvnw`. Backend chạy cổng8080, chưa có endpoint ngh
 ## Quy ước mở rộng
 
 - Đọc [CODING-PRINCIPLES](docs/CODING-PRINCIPLES.md), hiến chương và SRS trước mỗi tính năng.
-- Frontend: dùng app-tool-page, app-error-message, theme chung; đăng ký metadata danh mục cùng route lazy của công cụ. Chưa có công cụ thì giữ danh mục rỗng.
+- Frontend: dùng app-tool-page, app-error-message, theme chung; đăng ký metadata danh mục cùng route lazy của công cụ.
 - Backend: package theo tính năng, controller dùng DTO → service → repository, migration có phiên bản; cập nhật [OpenAPI](docs/openapi.yaml) khi thêm endpoint.
 - Chốt email/username và web notification/FCM trước tính năng tài khoản/nhắc nhở. Chưa có auth bootstrap hoặc JWT trong lần khởi tạo.
 - Production hosting cần fallback các route frontend về index.html và reverse proxy `/api` cùng origin; `proxy.conf.json` chỉ dành cho dev.

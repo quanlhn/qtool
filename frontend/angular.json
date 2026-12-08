@@ -31,7 +31,8 @@
               ],
               "outputHashing": "all"
             },
-            "development": { "optimization": false, "extractLicenses": false, "sourceMap": true }
+            "development": { "optimization": false, "extractLicenses": false, "sourceMap": true },
+            "browser-test": { "browser": "src/testing/main.browser-test.ts", "optimization": false, "extractLicenses": false, "sourceMap": true, "outputPath": "dist/browser-test" }
           },
           "defaultConfiguration": "production"
         },
@@ -39,7 +40,8 @@
           "builder": "@angular/build:dev-server",
           "configurations": {
             "production": { "buildTarget": "personal-toolbox:build:production" },
-            "development": { "buildTarget": "personal-toolbox:build:development" }
+            "development": { "buildTarget": "personal-toolbox:build:development" },
+            "browser-test": { "buildTarget": "personal-toolbox:build:browser-test" }
           },
           "defaultConfiguration": "development"
         },

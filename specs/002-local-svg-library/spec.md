@@ -10,6 +10,8 @@
 
 ### Session 2026-12-08
 
+- Q: DOMPurify mặc định loại use trong khi profile yêu cầu hỗ trợ; xử lý mâu thuẫn với lệnh cấm ADD_TAGS thế nào? → A: Chọn A — cho phép riêng use sau kiểm tra fragment nội bộ tồn tại và chu trình; chỉ thêm use vào sanitizer, giữ nguyên các cổng an toàn, so sánh cây và original bytes.
+
 - Q: Bản đầu nên nhận những loại SVG nào? → A: Chọn A — giữ profile SVG tĩnh v1 đã thiết kế; cấu trúc an toàn ngoài profile, như CSS transform hoặc PNG nhúng, báo “chưa hỗ trợ”, phân biệt với tệp không an toàn. Không tự sửa tệp để nhận vào.
 - Q: Mốc MVP đầu tiên cần hoàn thành những luồng nào? → A: Chọn B — MVP gồm cả US1 và US2: nhập, preview, lưu/lọc cục bộ, khôi phục bộ sau reload và kiểm chứng hiệu năng 500 icon đúng điều kiện SRS. Chỉ xong phần nhập US1 chưa được coi là hoàn thành MVP.
 
@@ -87,6 +89,8 @@ Khách đặt tên dễ nhớ cho bộ cục bộ và bỏ một mục không c�
 3. **US4/AC3 — FR-06**: **Given** đổi tên hoặc bỏ mục bị lỗi lưu, **When** nhận kết quả lỗi, **Then** không báo đã lưu, giữ tên đang nhập hoặc mục chưa bỏ để người dùng thử lại; bộ đã lưu trước đó không bị mất.
 
 ### Edge Cases
+
+- Điều hướng bổ sung theo yêu cầu người dùng: sidebar có Thư viện SVG tới `/tools/svg-library`, đánh dấu trang hiện tại và giữ tên truy cập khi thu gọn; Tab/Enter mở đúng công cụ (FR-01-P03/P04, FR-06-L10).
 
 - Hủy hộp chọn tệp hoặc thả lô rỗng không thay đổi bộ và không tạo kết quả thành công giả.
 - Tên tệp có Unicode, khoảng trắng hoặc chuỗi giống thẻ đánh dấu được hiển thị như tên văn bản; không bị thực thi hoặc dùng làm định danh.

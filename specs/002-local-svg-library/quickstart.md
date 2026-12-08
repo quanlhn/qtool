@@ -1,6 +1,6 @@
 # Quickstart: FR-01 công khai và Thư viện SVG cục bộ
 
-**Trạng thái**: Hướng dẫn cho checkout hiện tại và kiểm chứng sau implement. Bước plan chỉ tạo tài liệu; các script được ghi “dự kiến” chưa tồn tại, không báo đã chạy. Mô hình và contract ở [data-model.md](data-model.md), [contracts/](contracts/), protocol đầy đủ ở [testing.md](testing.md).
+**Trạng thái**: Mã Phase 1–6 và các script dưới đây đã có, gồm home/search và rename/remove; trạng thái nghiệm thu/bàn giao Phase 7 ở [validation.md](validation.md). Mô hình và contract ở [data-model.md](data-model.md), [contracts/](contracts/), protocol đầy đủ ở [testing.md](testing.md).
 
 Mốc MVP đã chốt là US1+US2, Phase1–4 tới T032 trong tasks.md: nhập → lọc → reload → tìm lại icon và đủ bằng chứng hiệu năng500 theo SRS. Chỉ xong phần nhập ở Phase3 hoặc chưa đo hiệu năng thì chưa coi MVP hoàn tất. Các luồng home/search US3 và rename/remove US4 dưới đây thuộc feature hoàn chỉnh.
 
@@ -16,7 +16,7 @@ npm ci
 npm start
 ~~~
 
-Mở http://localhost:4200. Khi4200 bận, dùng trực tiếp CLI để tránh PowerShell chuyển sai tham số npm:
+Mở http://localhost:4200 rồi tìm Thư viện SVG, hoặc mở http://localhost:4200/tools/svg-library trực tiếp. Khi4200 bận, dùng trực tiếp CLI để tránh PowerShell chuyển sai tham số npm:
 
 ~~~powershell
 node node_modules/@angular/cli/bin/ng.js serve --proxy-config proxy.conf.json --host 127.0.0.1 --port 14200
@@ -32,7 +32,7 @@ npm test -- --watch=false
 npm run test:browser
 ~~~
 
-test:browser hiện chỉ là smoke khung bootstrap; sau implement phải cập nhật kỳ vọng home có công cụ theo testing.md. Nếu dùng cổng khác:
+test:browser kiểm tra shell/sidebar, danh mục/search/clear, dependency SVG vẫn lazy trên home, deep link/reload, focus và360px. Nếu dùng cổng khác:
 
 ~~~powershell
 $env:APP_URL = 'http://127.0.0.1:14200'
@@ -41,24 +41,24 @@ npm run test:browser
 
 CHROME_PATH có thể đặt theo đường dẫn Chrome trên máy; script mặc định Windows theo scaffold. Linux/macOS dùng export APP_URL/CHROME_PATH. Không cần tải browser trong npm ci.
 
-## 2. Dependency / scripts sẽ được thêm ở implement
+## 2. Dependency / scripts hiện có
 
-Runtime, chỉ lazy route SVG: DOMPurify3.5.1, css-tree3.2.1. Dev: @types/css-tree3.2.0, fake-indexeddb6.2.9. Implement cài pin chính xác và commit package-lock.json, không --legacy-peer-deps; sau đó checkout mới vẫn chỉ cần npm ci.
+Runtime, chỉ lazy route SVG: DOMPurify3.5.1, css-tree3.2.1. Dev: @types/css-tree3.2.0, fake-indexeddb6.2.9 đã ghim trong package-lock.json; checkout mới dùng npm ci, không --legacy-peer-deps.
 
-Tên script/file dự kiến (chưa có ở bước plan):
+Các script đã được triển khai:
 
-| Lệnh dự kiến | Entry / mục đích |
+| Lệnh hiện có | Entry / mục đích |
 |---|---|
 | npm run fixtures:svg | scripts/generate-svg-fixtures.mjs, tạo deterministic corpus500+1/security + manifest trong test-fixtures/svg-library/. |
 | npm run test:svg:browser | scripts/svg-library-browser.mjs, E2E native IndexedDB/preview/picker/drop/reload/fault/network. |
 | npm run serve:dist | scripts/serve-dist.mjs, loopback14200, SPA fallback cho dist/personal-toolbox/browser. |
 | npm run measure:svg | scripts/measure-svg-library.mjs, production5 lượt + report; APP_URL trỏ static server, không dev server. |
 
-Browser correctness/fault cần cấu hình browser-test entry dự kiến trong angular.json:
+Browser correctness/fault dùng cấu hình browser-test riêng trong angular.json:
 ~~~powershell
 node node_modules/@angular/cli/bin/ng.js serve --configuration browser-test --host 127.0.0.1 --port 14201
 ~~~
-Sau khi implement cấu hình/script này, đặt APP_URL=http://127.0.0.1:14201 rồi chạy test:svg:browser. Mỗi run profile/DB test riêng; không chạm profile người dùng. Build browser-test không dùng làm bản production.
+Đặt APP_URL=http://127.0.0.1:14201 rồi chạy test:svg:browser. Hoặc build --configuration=browser-test, đặt DIST_DIR=browser-test/browser và PORT=14201 rồi chạy serve:dist để dùng static build. Mỗi run profile/DB test riêng; không chạm profile người dùng. Build browser-test không dùng làm bản production. Bỏ DIST_DIR khi phục vụ production.
 
 ## 3. Luồng nghiệm thu sau implement
 
