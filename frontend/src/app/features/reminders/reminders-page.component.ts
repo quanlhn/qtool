@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, ElementRef, Injector, afterNextRender, inject } from '@angular/core';
 import { NgTemplateOutlet } from '@angular/common';
-import { ActivatedRoute } from '@angular/router';
+import { ActivatedRoute, RouterLink } from '@angular/router';
 import { NbButtonModule, NbInputModule } from '@nebular/theme';
 import { ToolPageComponent } from '../../shared/tool-page.component';
 import { ErrorMessageComponent } from '../../shared/error-message.component';
@@ -11,10 +11,12 @@ import { Reminder } from './reminders.service';
 
 @Component({
   selector: 'app-reminders-page',
-  imports: [ToolPageComponent, ErrorMessageComponent, NbButtonModule, NbInputModule, NgTemplateOutlet],
+  imports: [ToolPageComponent, ErrorMessageComponent, NbButtonModule, NbInputModule, NgTemplateOutlet, RouterLink],
   providers: [RemindersManagement],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `<app-tool-page title="Nhắc nhở">
+  <a pageActions nbButton ghost size="small" routerLink="/settings/notifications">Cài đặt thông báo</a>
+  @if (state.channels()) { <p class="channels" data-channels>Kênh báo khi đến hạn: {{ state.channels() }}</p> }
   <form class="reminder-form" novalidate (submit)="$event.preventDefault(); save()" aria-labelledby="reminder-form-title">
     <h2 id="reminder-form-title">{{ state.editing() ? 'Sửa nhắc nhở' : 'Tạo nhắc nhở' }}</h2>
     <label for="reminder-title">Tiêu đề</label>

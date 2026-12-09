@@ -98,7 +98,7 @@ Các giá trị khoảng cách và cỡ tiêu đề trên là mặc định đ�
 
 ## 6. Firebase Push
 
-> Lịch triển khai (chốt 08/12/2026): đợt4 (feature005) báo nhắc nhở bằng hộp thông báo trong web khi trang mở; phần FCM dưới đây áp dụng từ đợt phát triển sau.
+> Lịch triển khai (chốt 08/12/2026): đợt4 (feature005) báo nhắc nhở bằng hộp thông báo trong web khi trang mở; từ đợt5 (feature006) phần FCM dưới đây được áp dụng, cùng kênh Telegram (bot, liên kết bằng mã một lần). Hướng dẫn cấu hình: `docs/NOTIFICATION-CHANNELS-SETUP.md`.
 
 Xin quyền khi người dùng chọn bật thông báo. Sau khi được cấp quyền, frontend đăng ký service worker, lấy FCM registration token và gửi tới API đã xác thực. Backend liên kết token với đúng tài khoản và trình duyệt. Thông tin xác thực để gửi qua Firebase chỉ nằm phía server. FCM registration token nhận diện nơi nhận thông báo, tách biệt với access token JWT dùng để đăng nhập.
 

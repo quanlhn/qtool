@@ -16,4 +16,8 @@ public interface NoteRepository extends JpaRepository<Note, UUID> {
         from Note n where n.ownerId = :ownerId and n.searchText like :pattern escape '!'
         order by n.updatedAt desc""")
     List<NoteDtos.NoteSummary> search(UUID ownerId, String pattern);
+
+    /** Titles only, created or edited in [from, to) (FR-17-T01). */
+    @Query("select n.title from Note n where n.ownerId = :ownerId and n.updatedAt >= :from and n.updatedAt < :to order by n.updatedAt desc")
+    List<String> titlesUpdatedBetween(UUID ownerId, java.time.Instant from, java.time.Instant to);
 }

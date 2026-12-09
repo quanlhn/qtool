@@ -1,8 +1,8 @@
 # Personal Toolbox
 
-Personal Toolbox dùng Angular/Nebular và Spring Boot/PostgreSQL. Trang chủ có danh mục/tìm kiếm công cụ (FR-01); Thư viện SVG cục bộ tại `/tools/svg-library` hỗ trợ nhập, lọc, khôi phục, đổi tên bộ và bỏ mục (FR-06). Đợt 4 thêm tài khoản username/mật khẩu, Ghi chú, Nhắc nhở có thông báo trong web và lưu bộ SVG vào tài khoản để mở trên thiết bị khác (FR-01, FR-02, FR-03, FR-06). Push FCM/Telegram để đợt sau.
+Personal Toolbox dùng Angular/Nebular và Spring Boot/PostgreSQL. Trang chủ có danh mục/tìm kiếm công cụ (FR-01); Thư viện SVG cục bộ tại `/tools/svg-library` hỗ trợ nhập, lọc, khôi phục, đổi tên bộ và bỏ mục (FR-06). Đợt 4 thêm tài khoản username/mật khẩu, Ghi chú, Nhắc nhở có thông báo trong web và lưu bộ SVG vào tài khoản để mở trên thiết bị khác (FR-01, FR-02, FR-03, FR-06). Đợt 5 (feature 006) thêm Cài đặt thông báo `/settings/notifications` (liên kết Telegram, bật push Firebase trên trình duyệt, chọn kênh cho Nhắc nhở) và Thông tin hàng ngày `/tools/daily-info` (lịch âm/dương, thời tiết, tin tức, nhắc/ghi chú hôm nay gửi theo lịch) (FR-02-R08–R09, FR-17, FR-COM-12–15).
 
-Sidebar có17 chức năng chia4 nhóm; chức năng chưa phát triển mở thông báo và giữ nguyên trang. Ô tìm chức năng nằm bên phải header chung. Có thêm Chỉnh SVG đơn giản, Mẫu HTML/CSS, Ký tự HTML, Thư viện regex và Regex tester (FR-07–FR-11). SVG mở từ thư viện bằng nút Chỉnh sửa, lưu bản chỉnh thành mục mới. Regex chạy trong worker có thể hủy, dữ liệu ở lại trình duyệt. Đợt3 thêm7 tiện ích cục bộ: Bấm giờ và báo thức, BMI, Tra epoch, Ảnh sang Base64, Sinh địa chỉ mẫu, Máy tính, Tính ngày (FR-04, FR-05, FR-12–FR-16). Sau đợt 4 sidebar có 16 trang hoạt động (Nhắc nhở, Ghi chú có nhãn "Yêu cầu đăng nhập") và 1 mục chưa phát triển: Thông tin hàng ngày qua Telegram.
+Sidebar có17 chức năng chia4 nhóm; chức năng chưa phát triển mở thông báo và giữ nguyên trang. Ô tìm chức năng nằm bên phải header chung. Có thêm Chỉnh SVG đơn giản, Mẫu HTML/CSS, Ký tự HTML, Thư viện regex và Regex tester (FR-07–FR-11). SVG mở từ thư viện bằng nút Chỉnh sửa, lưu bản chỉnh thành mục mới. Regex chạy trong worker có thể hủy, dữ liệu ở lại trình duyệt. Đợt3 thêm7 tiện ích cục bộ: Bấm giờ và báo thức, BMI, Tra epoch, Ảnh sang Base64, Sinh địa chỉ mẫu, Máy tính, Tính ngày (FR-04, FR-05, FR-12–FR-16). Từ đợt 5 cả 17 mục sidebar đều là trang hoạt động (Nhắc nhở, Ghi chú, Thông tin hàng ngày có nhãn "Yêu cầu đăng nhập").
 
 ## Điều kiện
 
@@ -37,14 +37,14 @@ cd backend
 ./mvnw.cmd spring-boot:test-run   # API :8080 + PostgreSQL nhúng (dữ liệu mất khi dừng)
 ```
 
-Linux/macOS dùng `sh ./mvnw`. Chạy với CSDL thật, biến `JWT_SECRET`, `COOKIE_SECURE`: xem [backend/README.md](backend/README.md). Hợp đồng API: [docs/openapi.yaml](docs/openapi.yaml). Hướng dẫn và kết quả đợt 4: [quickstart005](specs/005-accounts-sync/quickstart.md), [validation005](specs/005-accounts-sync/validation.md).
+Linux/macOS dùng `sh ./mvnw`. Chạy với CSDL thật, biến `JWT_SECRET`, `COOKIE_SECURE`: xem [backend/README.md](backend/README.md). Hợp đồng API: [docs/openapi.yaml](docs/openapi.yaml). Hướng dẫn và kết quả đợt 4: [quickstart005](specs/005-accounts-sync/quickstart.md), [validation005](specs/005-accounts-sync/validation.md). Đợt 5: cấu hình Telegram/Firebase ở [docs/NOTIFICATION-CHANNELS-SETUP.md](docs/NOTIFICATION-CHANNELS-SETUP.md) (thiếu biến thì kênh hiện "Máy chủ chưa cấu hình", phần còn lại vẫn chạy), [quickstart006](specs/006-daily-info-push/quickstart.md), [validation006](specs/006-daily-info-push/validation.md).
 
 ## Quy ước mở rộng
 
 - Đọc [CODING-PRINCIPLES](docs/CODING-PRINCIPLES.md), hiến chương và SRS trước mỗi tính năng.
 - Frontend: dùng app-tool-page, app-error-message, theme chung; đăng ký metadata danh mục cùng route lazy của công cụ.
 - Backend: package theo tính năng, controller dùng DTO → service → repository, migration có phiên bản; cập nhật [OpenAPI](docs/openapi.yaml) khi thêm endpoint.
-- Đã chốt: username + mật khẩu; thông báo trong web ở đợt 4, FCM/Telegram ở đợt sau. Phiên là JWT trong cookie HttpOnly `PT_SESSION` + CSRF `XSRF-TOKEN`.
+- Đã chốt: username + mật khẩu; thông báo trong web ở đợt 4, push FCM và Telegram ở đợt 5 (bổ sung, thông báo trong web vẫn luôn có). Phiên là JWT trong cookie HttpOnly `PT_SESSION` + CSRF `XSRF-TOKEN`.
 - Production hosting cần fallback các route frontend về index.html và reverse proxy `/api` cùng origin; `proxy.conf.json` chỉ dành cho dev.
 
 [Spec/plan/tasks](specs/001-project-bootstrap/spec.md) và [kết quả kiểm chứng](specs/001-project-bootstrap/validation.md).

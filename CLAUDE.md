@@ -39,7 +39,7 @@ The default profile excludes datasource/JPA/Flyway. The `postgres` profile enabl
 
 ## Architecture
 
-Current state (feature 005): username/password accounts, notes, reminders with in-web notifications and SVG collection sync run against the Spring Boot API (`docs/openapi.yaml`). Push (FCM/Telegram) is the next round. Local tools stay browser-only. The backend needs PostgreSQL (postgres profile or `spring-boot:test-run`); tests use zonky embedded PostgreSQL, no Docker.
+Current state (feature 006): username/password accounts, notes, reminders with in-web notifications and SVG collection sync run against the Spring Boot API (`docs/openapi.yaml`). Feature 006 adds Telegram and Firebase web push as optional extra channels (`/settings/notifications`; reminders can go to push, Telegram or both) and the scheduled daily digest `/tools/daily-info` (FR-17). Channel setup: `docs/NOTIFICATION-CHANNELS-SETUP.md`; a missing env var only disables that channel. Local tools stay browser-only. The backend needs PostgreSQL (postgres profile or `spring-boot:test-run`); tests use zonky embedded PostgreSQL, no Docker.
 
 ### Frontend (`frontend/src/app`)
 
@@ -55,7 +55,9 @@ Pinned dependencies: `@angular/cdk` stays at 21.0.0 because Nebular 17 relies on
 
 ### Backend (`backend/`)
 
-Package-per-feature under `com.personaltoolbox`, with controller (DTOs) → service → repository. Every endpoint change updates `docs/openapi.yaml` in the same change. Auth is an HS256 JWT in the HttpOnly cookie `PT_SESSION` (`JWT_SECRET`, `COOKIE_SECURE`) plus CSRF cookie `XSRF-TOKEN`/header `X-XSRF-TOKEN`; controllers take identity only from `@AuthenticationPrincipal Jwt` and every query filters by owner (other owners' data is 404). Integration tests extend `support/ApiTestSupport`. Frontend calls go through `core/api/api-client.service.ts`; session state is `core/auth/auth.management.ts`, private routes use `authGuard`. Decided: username (not email), in-web notifications this round.
+Package-per-feature under `com.personaltoolbox`, with controller (DTOs) → service → repository. Every endpoint change updates `docs/openapi.yaml` in the same change. Auth is an HS256 JWT in the HttpOnly cookie `PT_SESSION` (`JWT_SECRET`, `COOKIE_SECURE`) plus CSRF cookie `XSRF-TOKEN`/header `X-XSRF-TOKEN`; controllers take identity only from `@AuthenticationPrincipal Jwt` and every query filters by owner (other owners' data is 404). Integration tests extend `support/ApiTestSupport`. Frontend calls go through `core/api/api-client.service.ts`; session state is `core/auth/auth.management.ts`, private routes use `authGuard`. Decided: username (not email); in-web notifications are always on, push/Telegram are added on top.
+
+`channel/` holds channel settings, Telegram (`getUpdates` polling, one-time `/start <code>` links, single backend instance) and FCM HTTP v1 (`FIREBASE_CREDENTIALS` is a file path). `daily/` holds the digest (lunar calendar, Open-Meteo, RSS) and its scheduler. Reminder delivery is at most once: the scheduler commits the in-web notification with `delivery_pending`, then `ReminderDelivery` claims and sends. Tests replace all outside services with `support/FakeChannels.java`; never log bot/FCM tokens, link codes or message text. The frontend loads `firebase` only on the settings page; `public/push-sw.js` is the push service worker and logout unregisters this browser (`pt-push-token`).
 
 ### Specs
 

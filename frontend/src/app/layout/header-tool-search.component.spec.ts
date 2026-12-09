@@ -10,6 +10,6 @@ describe('FR-01-N07 header search',()=>{
   const router=TestBed.inject(Router),nav=vi.spyOn(router,'navigateByUrl');
   const input=fixture.nativeElement.querySelector('input') as HTMLInputElement;input.focus();input.value='BIEU TUONG';input.dispatchEvent(new Event('input'));await fixture.whenStable();
   expect(fixture.nativeElement.querySelectorAll('a')).toHaveLength(1);expect(fixture.nativeElement.querySelector('a').getAttribute('href')).toBe('/tools/svg-library');expect(nav).not.toHaveBeenCalled();
-  fixture.nativeElement.querySelector('button').click();await fixture.whenStable();expect(document.activeElement).toBe(input);expect(fixture.nativeElement.querySelectorAll('a')).toHaveLength(16);fixture.destroy();
+  fixture.nativeElement.querySelector('button').click();await fixture.whenStable();expect(document.activeElement).toBe(input);expect(fixture.nativeElement.querySelectorAll('a')).toHaveLength(17);fixture.destroy();
  });
 });

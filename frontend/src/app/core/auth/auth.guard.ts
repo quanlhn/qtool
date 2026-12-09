@@ -10,4 +10,4 @@ export const authGuard: CanActivateFn = async (_route, state) => {
 };
 
 /** Prefixes of pages that show account data; leaving them is required before logout clears the UI (FR-01-A06). */
-export const PRIVATE_PREFIXES = ['/tools/notes', '/tools/reminders', '/tools/svg-library/account'] as const;
+export const PRIVATE_PREFIXES = ['/tools/notes', '/tools/reminders', '/tools/svg-library/account', '/tools/daily-info', '/settings'] as const;

@@ -94,6 +94,14 @@ export const routes: Routes = [
     loadComponent:()=>import('./features/reminders/reminders-page.component').then(m=>m.RemindersPageComponent),
   },
   {
+    path:'tools/daily-info',title:'Thông tin hàng ngày | Personal Toolbox',canActivate:[authGuard],
+    loadComponent:()=>import('./features/daily-info/daily-info-page.component').then(m=>m.DailyInfoPageComponent),
+  },
+  {
+    path:'settings/notifications',title:'Cài đặt thông báo | Personal Toolbox',canActivate:[authGuard],
+    loadComponent:()=>import('./features/notification-settings/notification-settings-page.component').then(m=>m.NotificationSettingsPageComponent),
+  },
+  {
     path:'tools/svg-library/account/:collectionId',title:'Bộ SVG trong tài khoản | Personal Toolbox',canActivate:[authGuard],
     loadComponent:()=>import('./features/svg-library/account/svg-account-collection-page.component').then(m=>m.SvgAccountCollectionPageComponent),
   },

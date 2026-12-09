@@ -1,5 +1,6 @@
 import { Injectable, computed, inject, signal } from '@angular/core';
 import { ApiError } from '../../core/api/api-client.service';
+import { NotificationSettingsService } from '../notification-settings/notification-settings.service';
 import { Reminder, ReminderInput, ReminderStatus, RemindersService } from './reminders.service';
 
 export const STATUS_LABEL: Readonly<Record<ReminderStatus, string>> = { PENDING: 'Đang chờ', DUE: 'Đã đến hạn', COMPLETED: 'Hoàn tất' };
@@ -27,9 +28,14 @@ export class RemindersManagement {
   readonly fieldErrors = signal<Partial<Record<Field, string>>>({});
   readonly saving = signal(false);
   readonly actionError = signal('');
+  private readonly channelSettings = inject(NotificationSettingsService);
+  /** "Trong web + Telegram + Push" as configured (FR-02-R08); empty when it could not be loaded. */
+  readonly channels = signal('');
 
   async load(): Promise<void> {
     this.status.set('loading');
+    void this.channelSettings.get().then(s => this.channels.set(['Trong web', ...(s.reminderTelegram ? ['Telegram'] : []), ...(s.reminderPush ? ['Push'] : [])].join(' + ')))
+      .catch(() => this.channels.set(''));
     try { this.items.set(await this.reminders.list()); this.status.set('ready'); }
     catch (error) { this.error.set(message(error)); this.status.set('error'); }
   }

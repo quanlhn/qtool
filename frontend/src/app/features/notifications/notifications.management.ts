@@ -28,7 +28,10 @@ export class NotificationsManagement {
       const timer = setInterval(() => { if (document.visibilityState === 'visible') void this.refresh(); }, POLL_MS);
       const visible = () => { if (document.visibilityState === 'visible') void this.refresh(); };
       document.addEventListener('visibilitychange', visible);
-      onCleanup(() => { clearInterval(timer); document.removeEventListener('visibilitychange', visible); });
+      // push-sw.js posts {type:'push'} instead of a system notification while a tab is visible (FR-COM-13).
+      const pushed = (event: MessageEvent) => { if (event.data?.type === 'push') void this.refresh(); };
+      navigator.serviceWorker?.addEventListener('message', pushed);
+      onCleanup(() => { clearInterval(timer); document.removeEventListener('visibilitychange', visible); navigator.serviceWorker?.removeEventListener('message', pushed); });
     });
   }
 

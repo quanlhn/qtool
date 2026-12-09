@@ -3,6 +3,8 @@ import { ApiClient, ApiError } from '../api/api-client.service';
 
 export interface SessionUser { readonly userId: string; readonly username: string; readonly expiresAt: string }
 export interface Credentials { readonly username: string; readonly password: string }
+/** FCM token of this browser when push is on (feature 006, research R8). Identifies the browser, not the session. */
+export const PUSH_TOKEN_KEY = 'pt-push-token';
 export type AuthStatus = 'unknown' | 'authenticated' | 'guest' | 'error';
 export interface AuthState { readonly status: AuthStatus; readonly user?: SessionUser; readonly error?: string }
 
@@ -28,7 +30,14 @@ export class AuthManagement {
 
   async register(credentials: Credentials): Promise<void> { this.authenticated(await this.api.post<SessionUser>('/api/auth/register', credentials)); }
 
+  /** Unlinks this browser's push first so the next user of a shared browser never gets our pushes (constitution III). */
   async logout(): Promise<void> {
+    const token = localStorage.getItem(PUSH_TOKEN_KEY);
+    if (token) {
+      try { await this.api.post('/api/push/devices/unregister', { token }); }
+      catch (error) { if ((error as ApiError).kind !== 'unauthorized') throw error; }
+      localStorage.removeItem(PUSH_TOKEN_KEY);
+    }
     await this.api.post('/api/auth/logout');
     this.state.set({ status: 'guest' });
   }

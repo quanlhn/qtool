@@ -21,3 +21,41 @@ app:
     secure: ${COOKIE_SECURE:false}
   reminder:
     poll-ms: 15000
+  # Feature 006 channels. Empty values = channel "not configured"; the server still starts (FR-COM-15).
+  # Setup guide: docs/NOTIFICATION-CHANNELS-SETUP.md
+  telegram:
+    bot-token: ${TELEGRAM_BOT_TOKEN:}
+    bot-username: ${TELEGRAM_BOT_USERNAME:}
+    api-url: https://api.telegram.org
+    poll-ms: 3000
+  firebase:
+    # Path to the service-account JSON (server-only secret).
+    credentials: ${FIREBASE_CREDENTIALS:}
+    # Public web-app config handed to the browser by GET /api/push/config.
+    web-api-key: ${FIREBASE_WEB_API_KEY:}
+    web-app-id: ${FIREBASE_WEB_APP_ID:}
+    web-sender-id: ${FIREBASE_WEB_SENDER_ID:}
+    vapid-key: ${FIREBASE_VAPID_KEY:}
+  digest:
+    poll-ms: 30000
+  daily:
+    weather-url: https://api.open-meteo.com/v1/forecast
+    news:
+      vi:
+        LATEST: https://vnexpress.net/rss/tin-moi-nhat.rss
+        WORLD: https://vnexpress.net/rss/the-gioi.rss
+        BUSINESS: https://vnexpress.net/rss/kinh-doanh.rss
+        TECHNOLOGY: https://vnexpress.net/rss/so-hoa.rss
+        SCIENCE: https://vnexpress.net/rss/khoa-hoc.rss
+        HEALTH: https://vnexpress.net/rss/suc-khoe.rss
+        SPORTS: https://vnexpress.net/rss/the-thao.rss
+        ENTERTAINMENT: https://vnexpress.net/rss/giai-tri.rss
+      en:
+        LATEST: https://feeds.bbci.co.uk/news/rss.xml
+        WORLD: https://feeds.bbci.co.uk/news/world/rss.xml
+        BUSINESS: https://feeds.bbci.co.uk/news/business/rss.xml
+        TECHNOLOGY: https://feeds.bbci.co.uk/news/technology/rss.xml
+        SCIENCE: https://feeds.bbci.co.uk/news/science_and_environment/rss.xml
+        HEALTH: https://feeds.bbci.co.uk/news/health/rss.xml
+        SPORTS: https://feeds.bbci.co.uk/sport/rss.xml
+        ENTERTAINMENT: https://feeds.bbci.co.uk/news/entertainment_and_arts/rss.xml

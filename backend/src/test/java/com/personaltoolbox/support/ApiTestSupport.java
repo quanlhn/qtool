@@ -28,7 +28,11 @@ import org.springframework.test.web.servlet.request.MockMvcRequestBuilders;
 @SpringBootTest(properties = {
     "app.jwt.secret=test-secret-test-secret-test-secret-0123",
     "app.reminder.poll-ms=3600000",
-    "app.reminder.initial-delay-ms=3600000"})
+    "app.reminder.initial-delay-ms=3600000",
+    "app.telegram.poll-ms=3600000",
+    "app.telegram.initial-delay-ms=3600000",
+    "app.digest.poll-ms=3600000",
+    "app.digest.initial-delay-ms=3600000"})
 @AutoConfigureMockMvc
 @AutoConfigureEmbeddedDatabase(provider = AutoConfigureEmbeddedDatabase.DatabaseProvider.ZONKY)
 @Import(ApiTestSupport.ClockConfig.class)
@@ -43,10 +47,22 @@ public abstract class ApiTestSupport {
     static class ClockConfig {
         @Bean @Primary
         MutableClock testClock() { return new MutableClock(); }
+        @Bean @Primary FakeChannels.Telegram fakeTelegram() { return new FakeChannels.Telegram(); }
+        @Bean @Primary FakeChannels.Push fakePush() { return new FakeChannels.Push(); }
+        @Bean @Primary FakeChannels.News fakeNews() { return new FakeChannels.News(); }
+        @Bean @Primary FakeChannels.Weather fakeWeather() { return new FakeChannels.Weather(); }
     }
 
+    @Autowired protected FakeChannels.Telegram telegram;
+    @Autowired protected FakeChannels.Push push;
+    @Autowired protected FakeChannels.News news;
+    @Autowired protected FakeChannels.Weather weather;
+
     @AfterEach
-    void resetClock() { clock.reset(); }
+    void resetClock() {
+        clock.reset();
+        FakeChannels.reset(telegram, push, news, weather);
+    }
 
     /** A logged-in user; requests carry the session cookie and a matching CSRF cookie/header pair. */
     public record Session(Cookie cookie, String username, String userId) {}
@@ -69,6 +85,26 @@ public abstract class ApiTestSupport {
     protected ResultActions post(String path, Session s, Object body) throws Exception { return send(MockMvcRequestBuilders.post(java.net.URI.create(path)), s, body); }
     protected ResultActions put(String path, Session s, Object body) throws Exception { return send(MockMvcRequestBuilders.put(java.net.URI.create(path)), s, body); }
     protected ResultActions delete(String path, Session s) throws Exception { return send(MockMvcRequestBuilders.delete(java.net.URI.create(path)), s, null); }
+
+    @Autowired protected com.personaltoolbox.channel.TelegramPoller telegramPoller;
+    private static final java.util.concurrent.atomic.AtomicLong UPDATE_IDS = new java.util.concurrent.atomic.AtomicLong(1);
+
+    /** Simulates the user sending a message to the bot and the poller picking it up. */
+    protected void botReceives(long chatId, String text) {
+        telegram.pending.add(new com.personaltoolbox.channel.TelegramGateway.Update(UPDATE_IDS.getAndIncrement(), chatId, text));
+        telegramPoller.poll();
+    }
+
+    protected String linkCode(Session s) throws Exception {
+        String url = body(post("/api/notification-settings/telegram/link", s, null).andExpect(status().isOk())).get("url").asText();
+        return url.substring(url.indexOf("?start=") + 7);
+    }
+
+    /** Links Telegram chat {@code chatId} and registers push token {@code token} (null = skip) for the session. */
+    protected void linkChannels(Session s, Long chatId, String token) throws Exception {
+        if (chatId != null) botReceives(chatId, "/start " + linkCode(s));
+        if (token != null) post("/api/push/devices", s, Map.of("token", token)).andExpect(status().isNoContent());
+    }
 
     protected JsonNode read(MvcResult result) throws Exception {
         return json.readTree(result.getResponse().getContentAsByteArray());

@@ -2,6 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { ApiError } from '../../core/api/api-client.service';
 import { RemindersManagement, deviceTimeZone } from './reminders.management';
 import { Reminder, RemindersService } from './reminders.service';
+import { NotificationSettingsService } from '../notification-settings/notification-settings.service';
 
 const r = (id: string, status: Reminder['status'], dueAt: string, completedAt: string | null = null): Reminder =>
   ({ id, title: id, content: '', localDueAt: '2030-01-01T09:00', timeZone: 'UTC', dueAt, status, scheduleVersion: 0, completedAt });
@@ -10,7 +11,8 @@ describe('FR-02 reminders management', () => {
   let service: { [K in keyof RemindersService]: ReturnType<typeof vi.fn> };
   beforeEach(() => {
     service = { list: vi.fn(), create: vi.fn(), update: vi.fn(), complete: vi.fn(), delete: vi.fn() };
-    TestBed.configureTestingModule({ providers: [RemindersManagement, { provide: RemindersService, useValue: service }] });
+    TestBed.configureTestingModule({ providers: [RemindersManagement, { provide: RemindersService, useValue: service },
+      { provide: NotificationSettingsService, useValue: { get: vi.fn().mockResolvedValue({ reminderPush: true, reminderTelegram: false }) } }] });
   });
 
   it('R02: two sections — upcoming by due time, completed newest first', async () => {
@@ -20,6 +22,8 @@ describe('FR-02 reminders management', () => {
     await state.load();
     expect(state.upcoming().map(x => x.id)).toEqual(['a', 'b']);
     expect(state.completed().map(x => x.id)).toEqual(['done2', 'done1']);
+    await Promise.resolve();
+    expect(state.channels()).toBe('Trong web + Push'); // FR-02-R08
   });
 
   it('R01: defaults to the device time zone and maps server field errors to fields', async () => {

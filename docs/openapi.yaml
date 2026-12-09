@@ -8,7 +8,8 @@ info:
     bằng giá trị cookie `XSRF-TOKEN` (máy chủ đặt cookie này ở mọi phản hồi).
     Tài nguyên của tài khoản khác trả 404 như không tồn tại. Phản hồi của API
     riêng có `Cache-Control: no-store`. Feature005: FR-01-A01–A09, FR-02-R01–R07,
-    FR-03-G01–G06, FR-06-S01–S07, FR-COM-08–11.
+    FR-03-G01–G06, FR-06-S01–S07, FR-COM-08–11. Feature006: FR-02-R08–R09,
+    FR-17-D01–D06, FR-COM-12–15 (kênh Telegram/push, thông tin hàng ngày).
 servers:
   - url: /api
 tags:
@@ -17,6 +18,9 @@ tags:
   - name: reminders
   - name: notifications
   - name: svg
+  - name: notification-settings
+  - name: push
+  - name: daily-info
 paths:
   /auth/register:
     post:
@@ -337,6 +341,201 @@ paths:
         '204': {description: Đã đánh dấu.}
         '401': {$ref: '#/components/responses/Unauthorized'}
         '403': {$ref: '#/components/responses/CsrfError'}
+  /notification-settings:
+    get:
+      tags: [notification-settings]
+      operationId: getNotificationSettings
+      summary: Kênh cho Nhắc nhở và trạng thái Telegram/push của tôi (FR-02-R08, FR-COM-12/13)
+      security: [{cookieAuth: []}]
+      responses:
+        '200':
+          description: Cài đặt hiện tại (mặc định nếu chưa lưu).
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/NotificationSettings'}
+              example: {reminderPush: true, reminderTelegram: false, telegram: {configured: true, linked: false, botUsername: my_toolbox_bot}, push: {configured: true, deviceCount: 1}}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+    put:
+      tags: [notification-settings]
+      operationId: updateNotificationSettings
+      summary: Chọn kênh cho Nhắc nhở; kênh chưa liên kết bị từ chối tại trường (FR-02-R08)
+      security: [{cookieAuth: [], csrfHeader: []}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/NotificationSettingsInput'}
+            example: {reminderPush: true, reminderTelegram: true}
+      responses:
+        '200':
+          description: Đã lưu.
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/NotificationSettings'}
+        '400':
+          description: Kênh chưa liên kết.
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/ApiError'}
+              example: {code: VALIDATION_FAILED, message: Dữ liệu chưa hợp lệ., fieldErrors: [{field: reminderTelegram, message: Liên kết Telegram trước khi chọn kênh này.}]}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/CsrfError'}
+  /notification-settings/telegram/link:
+    post:
+      tags: [notification-settings]
+      operationId: createTelegramLink
+      summary: Tạo mã liên kết dùng một lần (10 phút) và đường dẫn mở bot (FR-COM-12)
+      description: Người dùng mở `url`, bấm Start; bot nhận `/start <mã>` và liên kết cuộc trò chuyện với tài khoản.
+      security: [{cookieAuth: [], csrfHeader: []}]
+      responses:
+        '200':
+          description: Mã mới (mã cũ chưa dùng bị thay).
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/TelegramLink'}
+              example: {url: 'https://t.me/my_toolbox_bot?start=Zx3k9Qp0aBcDeFgHiJkLmNoPqRsTuVwX', expiresAt: '2026-12-08T09:10:00Z'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/CsrfError'}
+        '409': {$ref: '#/components/responses/ChannelNotConfigured'}
+  /notification-settings/telegram:
+    delete:
+      tags: [notification-settings]
+      operationId: unlinkTelegram
+      summary: Hủy liên kết Telegram (FR-COM-12)
+      security: [{cookieAuth: [], csrfHeader: []}]
+      responses:
+        '204': {description: Đã hủy (hoặc chưa từng liên kết).}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/CsrfError'}
+  /notification-settings/test:
+    post:
+      tags: [notification-settings]
+      operationId: sendTestNotification
+      summary: Gửi tin thử tới Telegram và mọi trình duyệt push đã liên kết (FR-COM-15)
+      security: [{cookieAuth: [], csrfHeader: []}]
+      responses:
+        '200':
+          description: Kết quả từng kênh.
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/SendResults'}
+              example: {results: [{channel: TELEGRAM, status: SENT}, {channel: PUSH, status: NOT_LINKED}]}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/CsrfError'}
+  /push/config:
+    get:
+      tags: [push]
+      operationId: getPushConfig
+      summary: Cấu hình web app Firebase công khai cho trình duyệt (FR-COM-13/15)
+      description: Không chứa khóa tài khoản dịch vụ. Khi máy chủ chưa cấu hình, `configured=false` và các trường khác vắng.
+      security: [{cookieAuth: []}]
+      responses:
+        '200':
+          description: Cấu hình.
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/PushConfig'}
+              example: {configured: true, apiKey: AIzaSy-public-web-key, projectId: personal-toolbox-demo, messagingSenderId: '123456789012', appId: '1:123456789012:web:abcdef', vapidKey: BExampleVapidPublicKey}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+  /push/devices:
+    post:
+      tags: [push]
+      operationId: registerPushDevice
+      summary: Liên kết trình duyệt này (token FCM) với tài khoản; token đã thuộc tài khoản khác được chuyển sang (FR-COM-13)
+      security: [{cookieAuth: [], csrfHeader: []}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/PushDeviceInput'}
+            example: {token: 'fcm-registration-token'}
+      responses:
+        '204': {description: Đã liên kết.}
+        '400': {$ref: '#/components/responses/ValidationError'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/CsrfError'}
+        '409': {$ref: '#/components/responses/ChannelNotConfigured'}
+  /push/devices/unregister:
+    post:
+      tags: [push]
+      operationId: unregisterPushDevice
+      summary: Gỡ trình duyệt của chính tôi (tắt push, đăng xuất); token không có hoặc của người khác thì không đổi gì (FR-COM-13)
+      security: [{cookieAuth: [], csrfHeader: []}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/PushDeviceInput'}
+      responses:
+        '204': {description: Đã gỡ.}
+        '400': {$ref: '#/components/responses/ValidationError'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/CsrfError'}
+  /daily-info:
+    get:
+      tags: [daily-info]
+      operationId: getDailyInfo
+      summary: Cài đặt bản tin hằng ngày (FR-17-D01)
+      security: [{cookieAuth: []}]
+      parameters:
+        - name: timeZone
+          in: query
+          required: false
+          description: Múi giờ thiết bị, chỉ dùng làm mặc định khi tài khoản chưa lưu cài đặt.
+          schema: {type: string, example: Asia/Ho_Chi_Minh}
+      responses:
+        '200':
+          description: Cài đặt (mặc định tắt, Lịch + Thời tiết, hằng ngày 07:00).
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/DailyInfoSettings'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+    put:
+      tags: [daily-info]
+      operationId: updateDailyInfo
+      summary: Lưu cài đặt bản tin, trả lần gửi kế tiếp (FR-17-D02–D05)
+      security: [{cookieAuth: [], csrfHeader: []}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/DailyInfoInput'}
+            example: {enabled: true, includeNews: true, includeWeather: true, includeCalendar: true, includeToday: true, newsLanguage: vi, newsTopics: [WORLD, TECHNOLOGY], city: HA_NOI, daysOfWeek: [1, 2, 3, 4, 5], sendTime: '07:00', timeZone: Asia/Ho_Chi_Minh, viaPush: false, viaTelegram: true}
+      responses:
+        '200':
+          description: Đã lưu.
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/DailyInfoSettings'}
+              example: {enabled: true, includeNews: true, includeWeather: true, includeCalendar: true, includeToday: true, newsLanguage: vi, newsTopics: [WORLD, TECHNOLOGY], city: HA_NOI, daysOfWeek: [1, 2, 3, 4, 5], sendTime: '07:00', timeZone: Asia/Ho_Chi_Minh, viaPush: false, viaTelegram: true, nextRunAt: '2026-12-09T00:00:00Z'}
+        '400':
+          description: Lỗi theo trường `sections`, `newsLanguage`, `newsTopics`, `city`, `daysOfWeek`, `sendTime`, `timeZone`, `viaPush`, `viaTelegram`.
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/ApiError'}
+              example: {code: VALIDATION_FAILED, message: Dữ liệu chưa hợp lệ., fieldErrors: [{field: sections, message: Chọn ít nhất một nội dung.}]}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/CsrfError'}
+  /daily-info/send-now:
+    post:
+      tags: [daily-info]
+      operationId: sendDailyInfoNow
+      summary: Tạo và gửi bản tin ngay theo cài đặt đã lưu, không đổi lịch (FR-17-D06)
+      security: [{cookieAuth: [], csrfHeader: []}]
+      responses:
+        '200':
+          description: Nội dung và kết quả từng kênh đã chọn (rỗng khi chưa chọn kênh).
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [text, results]
+                properties:
+                  text: {type: string}
+                  results: {type: array, items: {$ref: '#/components/schemas/ChannelResult'}}
+              example: {text: "Thông tin hàng ngày – Thứ Ba, 17/02/2026\n\n📅 Lịch\nDương lịch: Thứ Ba, 17/02/2026\nÂm lịch: Mùng 1/1 năm Bính Ngọ", results: [{channel: TELEGRAM, status: SENT}]}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/CsrfError'}
   /svg-collections:
     get:
       tags: [svg]
@@ -560,14 +759,106 @@ components:
         application/json:
           schema: {$ref: '#/components/schemas/ApiError'}
           example: {code: QUOTA_EXCEEDED, message: Vượt hạn mức 2.000 mục / 50 MiB cho bộ SVG., fieldErrors: []}
+    ChannelNotConfigured:
+      description: Máy chủ chưa cấu hình kênh (Telegram hoặc Firebase), xem docs/NOTIFICATION-CHANNELS-SETUP.md.
+      content:
+        application/json:
+          schema: {$ref: '#/components/schemas/ApiError'}
+          example: {code: CHANNEL_NOT_CONFIGURED, message: Máy chủ chưa cấu hình Telegram., fieldErrors: []}
   schemas:
+    NotificationSettings:
+      type: object
+      required: [reminderPush, reminderTelegram, telegram, push]
+      properties:
+        reminderPush: {type: boolean}
+        reminderTelegram: {type: boolean}
+        telegram:
+          type: object
+          required: [configured, linked]
+          properties:
+            configured: {type: boolean}
+            linked: {type: boolean}
+            botUsername: {type: string, nullable: true}
+        push:
+          type: object
+          required: [configured, deviceCount]
+          properties:
+            configured: {type: boolean}
+            deviceCount: {type: integer, minimum: 0}
+    NotificationSettingsInput:
+      type: object
+      properties:
+        reminderPush: {type: boolean, description: 'Cần ít nhất một trình duyệt đã bật push'}
+        reminderTelegram: {type: boolean, description: 'Cần đã liên kết Telegram'}
+    TelegramLink:
+      type: object
+      required: [url, expiresAt]
+      properties:
+        url: {type: string, format: uri}
+        expiresAt: {type: string, format: date-time}
+    PushConfig:
+      type: object
+      required: [configured]
+      properties:
+        configured: {type: boolean}
+        apiKey: {type: string}
+        projectId: {type: string}
+        messagingSenderId: {type: string}
+        appId: {type: string}
+        vapidKey: {type: string}
+    PushDeviceInput:
+      type: object
+      required: [token]
+      properties:
+        token: {type: string, minLength: 1, maxLength: 512, description: Token FCM của trình duyệt}
+    ChannelResult:
+      type: object
+      required: [channel, status]
+      properties:
+        channel: {type: string, enum: [TELEGRAM, PUSH]}
+        status: {type: string, enum: [SENT, FAILED, NOT_LINKED, NOT_CONFIGURED]}
+    SendResults:
+      type: object
+      required: [results]
+      properties:
+        results: {type: array, items: {$ref: '#/components/schemas/ChannelResult'}}
+    DailyInfoInput:
+      type: object
+      properties:
+        enabled: {type: boolean}
+        includeNews: {type: boolean}
+        includeWeather: {type: boolean}
+        includeCalendar: {type: boolean}
+        includeToday: {type: boolean}
+        newsLanguage: {type: string, enum: [vi, en]}
+        newsTopics:
+          type: array
+          maxItems: 3
+          items: {type: string, enum: [LATEST, WORLD, BUSINESS, TECHNOLOGY, SCIENCE, HEALTH, SPORTS, ENTERTAINMENT]}
+        city: {type: string, enum: [HA_NOI, HO_CHI_MINH, DA_NANG, HAI_PHONG, CAN_THO, HUE, NHA_TRANG, DA_LAT, VINH, QUY_NHON]}
+        daysOfWeek:
+          type: array
+          minItems: 1
+          description: 1 = Thứ Hai … 7 = Chủ nhật
+          items: {type: integer, minimum: 1, maximum: 7}
+        sendTime: {type: string, pattern: '^([01][0-9]|2[0-3]):[0-5][0-9]$'}
+        timeZone: {type: string, description: Múi giờ IANA}
+        viaPush: {type: boolean}
+        viaTelegram: {type: boolean}
+    DailyInfoSettings:
+      allOf:
+        - {$ref: '#/components/schemas/DailyInfoInput'}
+        - type: object
+          properties:
+            nextRunAt: {type: string, format: date-time, nullable: true}
+            lastSentAt: {type: string, format: date-time, nullable: true}
     ApiError:
       type: object
       required: [code, message, fieldErrors]
       properties:
         code:
           type: string
-          enum: [VALIDATION_FAILED, USERNAME_TAKEN, INVALID_CREDENTIALS, UNAUTHENTICATED, CSRF_REJECTED, NOT_FOUND, VERSION_CONFLICT, ITEMS_MISSING, QUOTA_EXCEEDED, INTERNAL_ERROR]
+          enum: [VALIDATION_FAILED, USERNAME_TAKEN, INVALID_CREDENTIALS, UNAUTHENTICATED, CSRF_REJECTED, NOT_FOUND, VERSION_CONFLICT, ITEMS_MISSING, QUOTA_EXCEEDED, CHANNEL_NOT_CONFIGURED, INTERNAL_ERROR]
         message: {type: string}
         fieldErrors:
           type: array

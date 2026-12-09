@@ -3,7 +3,7 @@ import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { Router, UrlTree, provideRouter } from '@angular/router';
 import { ApiClient } from '../api/api-client.service';
-import { AuthManagement } from './auth.management';
+import { AuthManagement, PUSH_TOKEN_KEY } from './auth.management';
 import { authGuard } from './auth.guard';
 import { safeReturnUrl } from './return-url';
 
@@ -54,6 +54,23 @@ describe('FR-01-A04/A05/A07 session state', () => {
     http.expectOne('/api/auth/logout').flush(null, { status: 204, statusText: 'No Content' });
     await logout;
     expect(auth.user()).toBeUndefined();
+  });
+
+  it('FR-COM-13 (constitution III): logout unlinks this browser push before ending the session', async () => {
+    const auth = TestBed.inject(AuthManagement);
+    http.expectOne('/api/auth/me').flush(user);
+    await auth.ready();
+    localStorage.setItem(PUSH_TOKEN_KEY, 'fcm-token');
+    const logout = auth.logout();
+    const unregister = http.expectOne('/api/push/devices/unregister');
+    expect(unregister.request.body).toEqual({ token: 'fcm-token' });
+    http.expectNone('/api/auth/logout');
+    unregister.flush(null, { status: 204, statusText: 'No Content' });
+    await Promise.resolve(); await Promise.resolve();
+    http.expectOne('/api/auth/logout').flush(null, { status: 204, statusText: 'No Content' });
+    await logout;
+    expect(localStorage.getItem(PUSH_TOKEN_KEY)).toBeNull();
+    expect(auth.state()).toEqual({ status: 'guest' });
   });
 
   it('guard waits for the check and sends guests to login with the target', async () => {

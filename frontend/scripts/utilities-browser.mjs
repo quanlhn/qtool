@@ -40,8 +40,8 @@ const armInTwoMinutes=async()=>{
 
 try{
  await nav('/','Personal Toolbox');
- assert.equal(await evaluate(`document.querySelectorAll('nav[aria-label="Điều hướng chính"] a').length`),16);
- assert.equal(await evaluate(`document.querySelectorAll('nav[aria-label="Điều hướng chính"] button').length`),1);
+ assert.equal(await evaluate(`document.querySelectorAll('nav[aria-label="Điều hướng chính"] a').length`),17);
+ assert.equal(await evaluate(`document.querySelectorAll('nav[aria-label="Điều hướng chính"] button').length`),0);
  for(const compact of [false,true]){
   if(compact)await evaluate(`document.querySelector('button[aria-controls="app-navigation"]').click()`);
   for(const [path,title] of ROUTES){
@@ -49,8 +49,6 @@ try{
    await waitFor(`document.querySelector('h1')?.textContent===${q(title)}`);assert.equal(await evaluate('location.pathname'),path);
    assert.equal(await evaluate(`document.querySelector('nav a[aria-label=${q(title)}]').getAttribute('aria-current')`),'page');
   }
-  await evaluate(`document.querySelector('nav button[aria-label^="Thông tin hàng ngày"]').focus()`);await press(' ','Space',32);await waitFor(`document.querySelector('app-confirmation-dialog')`);
-  await press('Escape','Escape',27);await waitFor(`!document.querySelector('app-confirmation-dialog')`);assert.equal(await evaluate('location.pathname'),'/tools/date-calculator');
  }
  await evaluate(`document.querySelector('button[aria-controls="app-navigation"]').click()`);
  for(const [path,title] of ROUTES){
@@ -61,8 +59,8 @@ try{
  }
  await nav('/','Personal Toolbox');await input('#tool-search','');await evaluate(`document.querySelector('#tool-search').focus()`);
  await input('#tool-search','x-no-match');await waitFor(`document.querySelector('.search-results p')`);await evaluate(`document.querySelector('app-header-tool-search button').click()`);
- await waitFor(`document.querySelectorAll('app-header-tool-search a').length===16`);
- check('FR-COM-07/SC-008: 16 links + 1 popup, 7 routes by keyboard (expanded/compact), FR-17 popup, reload, 360px, header search 16');
+ await waitFor(`document.querySelectorAll('app-header-tool-search a').length===17`);
+ check('FR-COM-07/SC-008: 17 links + 0 popup, 7 routes by keyboard (expanded/compact), reload, 360px, header search 17');
 
  // US1 — stopwatch + alarm
  await nav('/tools/stopwatch-alarm','Bấm giờ và báo thức');
@@ -71,7 +69,6 @@ try{
  assert.match(paused,/^00:00:0[12]\.\d$/);
  await mainButton('Tiếp tục');await waitFor(`document.querySelector('[data-stopwatch-status]').dataset.status==='running'`);
  await evaluate(`document.querySelector('nav a[aria-label="BMI"]').click()`);await dialogButton('Ở lại');assert.equal(await evaluate('location.pathname'),'/tools/stopwatch-alarm');
- await evaluate(`document.querySelector('nav button[aria-label^="Thông tin hàng ngày"]').click()`);await waitFor(`document.querySelector('app-confirmation-dialog')`);await press('Escape','Escape',27);await waitFor(`!document.querySelector('app-confirmation-dialog')`);
  assert.equal(await evaluate(`document.querySelector('[data-stopwatch-status]').dataset.status`),'running');
  // beforeunload prompts need real user activation; a CDP key press provides it (element.click() via JS does not).
  await evaluate(`document.activeElement?.blur()`);await press('a','KeyA',65);
@@ -80,7 +77,7 @@ try{
  if(dialog){assert.equal(dialog.type,'beforeunload');await send('Page.handleJavaScriptDialog',{accept:false});assert.equal(await evaluate(`document.querySelector('[data-stopwatch-status]').dataset.status`),'running');await mainButton('Tạm dừng');await mainButton('Đặt lại');}
  else{report.notes.push('beforeunload prompt not raised by headless reload; reload warning left to manual check');await waitFor(`document.querySelector('[data-stopwatch-status]')?.dataset.status==='idle'`);}
  assert.equal(await text('[data-stopwatch-status]'),'00:00:00.0');
- check('US1/AC1/AC2/AC7: start/pause/resume/reset, paused time frozen, leave guard + FR-17 popup keep state'+(dialog?', reload warning':''));
+ check('US1/AC1/AC2/AC7: start/pause/resume/reset, paused time frozen, leave guard keeps state'+(dialog?', reload warning':''));
 
  assert.ok((await text('main')).includes('chỉ hoạt động khi trang này còn mở'));
  await armInTwoMinutes();await jumpToAlarm(500);const ringStart=Date.now();

@@ -1,5 +1,5 @@
 # SRS | Personal Toolbox
-Bản 0.2 • 08/12/2026 • Đặc tả để duyệt và chia tính năng trong Spec Kit
+Bản 0.3 • 08/12/2026 • Đặc tả để duyệt và chia tính năng trong Spec Kit
 
 ## 1. Mục tiêu và phạm vi
 
@@ -16,7 +16,7 @@ Trang chủ chia công cụ thành bốn nhóm: Thiết kế, Lập trình, Th�
 | Lưu bộ SVG vào tài khoản | Mời đăng nhập, giữ nguyên bộ đang mở | Có, sau khi chọn Lưu | Mở được trên thiết bị khác |
 | Ghi chú, nhắc nhở | Chuyển đến đăng nhập và nhớ URL đích | Chỉ truy cập dữ liệu của mình | Đồng bộ theo tài khoản |
 
-**Quy ước bản đầu:** đăng ký bằng username và mật khẩu (chốt 08/12/2026, feature005; không lưu email). Nhắc nhở dùng hộp thông báo trong web (chốt 08/12/2026); push FCM khi web đóng và Telegram thuộc đợt sau. Báo thức phát tín hiệu trên thiết bị đang mở trang. Editor sửa thuộc tính cơ bản. Các quy ước này có thể duyệt riêng khi lập spec từng tính năng.
+**Quy ước bản đầu:** đăng ký bằng username và mật khẩu (chốt 08/12/2026, feature005; không lưu email). Nhắc nhở dùng hộp thông báo trong web (chốt 08/12/2026); từ đợt5 (feature006) thêm push FCM và Telegram do người dùng chọn một hoặc cả hai, hộp thông báo trong web vẫn luôn bật. Báo thức phát tín hiệu trên thiết bị đang mở trang. Editor sửa thuộc tính cơ bản. Các quy ước này có thể duyệt riêng khi lập spec từng tính năng.
 
 ## 3. Yêu cầu và tiêu chí nghiệm thu
 
@@ -29,13 +29,13 @@ Trang chủ chia công cụ thành bốn nhóm: Thiết kế, Lập trình, Th�
 | Thiết kế | Thư viện SVG (FR-06), Chỉnh SVG đơn giản (FR-07), Mẫu HTML/CSS (FR-08) |
 | Lập trình | Ký tự HTML (FR-09), Thư viện regex (FR-10), Regex tester (FR-11), Ảnh sang Base64 (FR-13), Sinh địa chỉ mẫu (FR-14), Máy tính (FR-15) |
 | Thời gian | Bấm giờ và báo thức (FR-04), Tra epoch (FR-12), Tính ngày (FR-16) |
-| Cá nhân | Trang chủ (FR-01), Nhắc nhở (FR-02), Ghi chú (FR-03), BMI (FR-05), Thông tin hàng ngày qua Telegram (FR-17) |
+| Cá nhân | Trang chủ (FR-01), Nhắc nhở (FR-02), Ghi chú (FR-03), BMI (FR-05), Thông tin hàng ngày (FR-17) |
 
 Mục có trang hoạt động là liên kết đúng URL và đánh dấu trang hiện tại; khi thêm trang phải cập nhật trạng thái sidebar cùng thay đổi. Mục chưa phát triển có nhãn và thao tác mở popup “<Tên chức năng> chưa được phát triển”, không chuyển trang/đăng nhập, không đổi URL, lịch sử, mục đang chọn hoặc mất nháp. Popup có Đóng/Escape, giữ focus bên trong và trả focus về mục gọi sau khi đóng. Tên/nhóm/quyền/trạng thái nhất quán với danh mục chung; mục chưa có nếu xuất hiện ở trang chủ/tìm kiếm cũng mở popup thay vì liên kết giả.
 
 Sidebar thu gọn vẫn có tên truy cập/nhóm/trạng thái; menu dài cuộn được tới mục cuối. Nghiệm thu: Tab/Enter mở Thư viện SVG tới `/tools/svg-library`, reload vẫn đánh dấu đúng mục; chọn Nhắc nhở chưa có khi editor đang có nháp chỉ mở popup, đóng popup giữ nguyên nháp và URL. Sau đợt FR-07–FR-11 có7 mục hoạt động (FR-01 công khai, FR-06–FR-11) và10 mục popup; điều này không có nghĩa tài khoản đã phát triển.
 
-Sau đợt3 (feature004: FR-04, FR-05, FR-12–FR-16) có14 mục hoạt động và3 mục popup (Nhắc nhở FR-02, Ghi chú FR-03, Telegram FR-17); trang chủ/tìm kiếm liệt kê14 mục hoạt động. Sau đợt4 (feature005) có16 mục hoạt động (Nhắc nhở, Ghi chú có nhãn Yêu cầu đăng nhập) và1 mục popup (Telegram FR-17).
+Sau đợt3 (feature004: FR-04, FR-05, FR-12–FR-16) có14 mục hoạt động và3 mục popup (Nhắc nhở FR-02, Ghi chú FR-03, Telegram FR-17); trang chủ/tìm kiếm liệt kê14 mục hoạt động. Sau đợt4 (feature005) có16 mục hoạt động (Nhắc nhở, Ghi chú có nhãn Yêu cầu đăng nhập) và1 mục popup (Telegram FR-17). Sau đợt5 (feature006) có17 mục hoạt động, 0 mục popup; FR-17 đổi tên thành “Thông tin hàng ngày”, có nhãn Yêu cầu đăng nhập. Trang Cài đặt thông báo không phải mục sidebar (mở từ vùng tài khoản ở header, trang Nhắc nhở và Thông tin hàng ngày).
 
 Trong feature003, trang chủ/tìm kiếm chỉ liệt kê7 mục có trang hoạt động từ cùng danh mục; cả17 mục vẫn xuất hiện ở sidebar. Quy tắc popup áp dụng cho mọi mục chưa phát triển được hiển thị, không tạo liên kết giả.
 
@@ -53,9 +53,11 @@ Tìm theo tên hoặc từ khóa, không phân biệt hoa thường và dấu ti
 
 Nhập tiêu đề bắt buộc, nội dung tùy chọn, ngày giờ tương lai và múi giờ. Cho phép xem danh sách theo hạn, sửa hạn, đánh dấu hoàn tất và xóa. Máy chủ lưu thời điểm UTC cùng múi giờ gốc và tạo một thông báo cho mỗi lần đến hạn. Nhắc đã hoàn tất hoặc bị xóa trước hạn không được phát. Khi sửa hạn, lịch mới thay thế lịch cũ.
 
-**Nghiệm thu:** đặt lịch 09:00, đóng web lúc 08:55, mở lại 09:10 thấy một thông báo đến hạn. Tải lại và chạy lại tác vụ nền không sinh thông báo trùng. Âm thanh khi đóng web hoặc gửi qua email/Telegram là quyết định kênh bổ sung.
+**Nghiệm thu:** đặt lịch 09:00, đóng web lúc 08:55, mở lại 09:10 thấy một thông báo đến hạn. Tải lại và chạy lại tác vụ nền không sinh thông báo trùng. Âm thanh khi đóng web hoặc gửi qua email là quyết định kênh bổ sung; Telegram/push theo FR-02-R08–R09.
 
-**Phạm vi đợt4 — chốt 08/12/2026, FR-02-R01–R07 (feature005):** tối đa1.000 nhắc mỗi tài khoản, danh sách tách phần Hoàn tất; tiêu đề1–200 ký tự, nội dung tối đa2.000; ngày giờ phải ở tương lai và tồn tại trong múi giờ IANA đã chọn (mặc định múi giờ thiết bị). Thông báo trong web: tạo chậm nhất60 giây sau hạn khi máy chủ chạy, duy nhất theo nhắc + phiên bản lịch; hộp thông báo ở header cập nhật trong60 giây khi trang mở, hiển thị50 thông báo mới nhất, đánh dấu đã đọc. Xóa nhắc xóa thông báo của nó. Push khi web đóng thuộc đợt sau.
+**Phạm vi đợt4 — chốt 08/12/2026, FR-02-R01–R07 (feature005):** tối đa1.000 nhắc mỗi tài khoản, danh sách tách phần Hoàn tất; tiêu đề1–200 ký tự, nội dung tối đa2.000; ngày giờ phải ở tương lai và tồn tại trong múi giờ IANA đã chọn (mặc định múi giờ thiết bị). Thông báo trong web: tạo chậm nhất60 giây sau hạn khi máy chủ chạy, duy nhất theo nhắc + phiên bản lịch; hộp thông báo ở header cập nhật trong60 giây khi trang mở, hiển thị50 thông báo mới nhất, đánh dấu đã đọc. Xóa nhắc xóa thông báo của nó. Push khi web đóng: xem FR-02-R08–R09.
+
+**Kênh khi web đóng — chốt 08/12/2026, FR-02-R08–R09 (feature006):** Cài đặt thông báo chọn kênh cho Nhắc nhở: Push, Telegram, cả hai hoặc không (chỉ trong web); kênh chưa liên kết bị từ chối. Mỗi lần đến hạn vẫn tạo đúng một thông báo trong web và gửi tối đa một tin mỗi kênh đã chọn (push: mỗi trình duyệt đã bật) trong60 giây, gồm tiêu đề và giờ hạn theo múi giờ gốc; push mở `/tools/reminders/<id>`; khi có tab web đang hiển thị chỉ cập nhật hộp thông báo, không hiện thông báo hệ điều hành trùng. Hoàn tất/xóa trước hạn không gửi; lỗi kênh ngoài không thử lại, không ảnh hưởng thông báo trong web. Nghiệm thu: kênh “cả hai”, đóng web qua giờ hạn → 1 thông báo web, 1 tin Telegram, 1 push mỗi trình duyệt; chạy lại tác vụ nền không gửi lại.
 
 ### FR-03 · Ghi chú
 
@@ -181,7 +183,7 @@ Chế độ Khoảng cách trả ngày kết thúc trừ ngày bắt đầu theo
 
 FR-16-D01–D05: phạm vi năm 0001–9999 theo lịch Gregory; kết quả ra ngoài phạm vi báo lỗi. Đảo chiều có tính cả hai ngày giữ dấu âm (−2 thành −3).
 
-### FR-17 · Đăng ký nhận thông tin hàng ngày qua telegram
+### FR-17 · Thông tin hàng ngày (Telegram/push)
 Cài đặt thông tin được gửi:
 - Tiêu đề và link một bài báo mới (báo tiếng Việt hoặc tiếng Anh). Cài đặt chủ đề bài báo quan tâm 
 - Thời tiết
@@ -191,7 +193,13 @@ Cài đặt thời gian nhận tin nhắn:
 - Lặp lại Hằng ngày/ thứ trong tuần/
 - Giờ nhận
 
-**Đợt triển khai — chốt 08/12/2026:** FR-17 cần tài khoản, máy chủ gửi theo lịch, bot Telegram, nguồn tin/thời tiết/lịch âm và dữ liệu FR-02/FR-03, nên được tách khỏi đợt 3 sang spec riêng sau đợt tài khoản. Trước đó, mục sidebar FR-17 vẫn mở popup “chưa được phát triển”. Ví dụ nghiệm thu của FR-17 sẽ bổ sung khi lập spec đó.
+**Đợt triển khai — chốt 08/12/2026:** FR-17 cần tài khoản, máy chủ gửi theo lịch, bot Telegram, nguồn tin/thời tiết/lịch âm và dữ liệu FR-02/FR-03, nên được tách khỏi đợt 3 sang spec riêng sau đợt tài khoản (feature006).
+
+**Phạm vi đợt5 — chốt 08/12/2026, FR-17-D01–D06, N01, W01, C01, T01, F01 (feature006):** trang `/tools/daily-info` yêu cầu đăng nhập, một cài đặt mỗi tài khoản, mặc định tắt. Nội dung chọn ít nhất một nhóm: Tin tức (Tiếng Việt – VnExpress hoặc Tiếng Anh – BBC News; 1–3 chủ đề trong Mới nhất, Thế giới, Kinh doanh, Công nghệ, Khoa học, Sức khỏe, Thể thao, Giải trí; một bài mới nhất), Thời tiết (một thành phố trong danh sách cố định; trạng thái tiếng Việt, nhiệt độ thấp/cao °C, khả năng mưa %), Lịch (dương lịch; âm lịch Việt Nam UTC+7 có tháng nhuận; can chi ngày/tháng/năm; ngày hoàng đạo/hắc đạo theo 12 thần trực; giờ hoàng đạo; ngũ hành nạp âm của ngày; ngày kỵ Nguyệt kỵ 5/14/23, Tam nương 3/7/13/18/22/27 âm lịch), Hôm nay (tiêu đề + giờ nhắc chưa hoàn tất có hạn trong ngày, tiêu đề ghi chú tạo/sửa trong ngày, tối đa10 mỗi loại; không gửi nội dung). Lặp hằng ngày hoặc các thứ trong tuần (≥1), giờ HH:mm, múi giờ IANA (mặc định thiết bị); kênh Push/Telegram/cả hai, cần ít nhất một kênh đã liên kết. Gửi trong60 giây sau giờ hẹn, tối đa một lần mỗi lần theo lịch; máy chủ ngừng thì gửi bù nếu trễ ≤60 phút, trễ hơn bỏ lần đó; giờ không tồn tại do chuyển giờ lấy thời điểm hợp lệ kế tiếp. Nguồn lỗi ghi “chưa lấy được”, phần khác vẫn gửi. Tin Telegram ≤4.000 ký tự; push có tiêu đề + tóm tắt, mở trang Thông tin hàng ngày. Có Gửi thử ngay (trả nội dung + kết quả từng kênh, không đổi lịch).
+
+**Kênh dùng chung — FR-COM-12–15 (feature006):** liên kết Telegram bằng mã một lần hết hạn10 phút qua bot (`/start <mã>`), hủy liên kết, bot bị chặn thì tự gỡ. Push bật theo từng trình duyệt sau khi người dùng bấm và cho quyền; tắt hoặc đăng xuất gỡ liên kết trình duyệt đó; Firebase báo không hợp lệ thì ngừng gửi. Chỉ gửi ra ngoài tiêu đề/giờ hạn nhắc, nội dung bản tin và tin thử khi người dùng đã liên kết và chọn kênh; không gửi nội dung ghi chú/nhắc hay dữ liệu tiện ích cục bộ; log không chứa token, khóa, mã liên kết hay nội dung tin. Máy chủ chạy được khi thiếu cấu hình kênh (hiển thị “Máy chủ chưa cấu hình”); hướng dẫn cấu hình ở `docs/NOTIFICATION-CHANNELS-SETUP.md`.
+
+**Nghiệm thu:** lịch Thứ 2–Thứ 6 07:00 Asia/Ho_Chi_Minh gửi đúng5 bản tin trong7 ngày, chạy lại tác vụ nền không gửi thêm; trễ30 phút gửi bù1, trễ90 phút gửi0. Ngày17/02/2026 hiển thị “Thứ Ba, 17/02/2026”, âm lịch mùng1/1 năm Bính Ngọ. Bật bản tin không chọn nội dung hoặc kênh chưa liên kết báo lỗi tại trường. Mã liên kết hết hạn/đã dùng bị từ chối; sau đăng xuất trình duyệt đó không nhận push của tài khoản cũ.
 
 ## 4. Dữ liệu chính
 
@@ -199,7 +207,10 @@ Cài đặt thời gian nhận tin nhắn:
 |---|---|---|
 | Tài khoản | ID, username, thông tin xác thực | Username duy nhất (chữ thường); không trả thông tin xác thực qua API |
 | Ghi chú | ID, chủ sở hữu, tiêu đề, nội dung, phiên bản, thời điểm cập nhật | Kiểm tra phiên bản khi sửa |
-| Nhắc nhở | ID, chủ sở hữu, tiêu đề, hạn UTC, múi giờ, trạng thái, phiên bản lịch | Thông báo duy nhất theo ID và phiên bản lịch |
+| Nhắc nhở | ID, chủ sở hữu, tiêu đề, hạn UTC, múi giờ, trạng thái, phiên bản lịch | Thông báo duy nhất theo ID và phiên bản lịch; gửi kênh ngoài tối đa một lần mỗi thông báo |
+| Cài đặt thông báo | Chủ sở hữu, kênh nhắc nhở (push/Telegram), cuộc trò chuyện Telegram, mã liên kết + hạn | Mã dùng một lần, hết hạn10 phút; một cuộc trò chuyện thuộc một tài khoản |
+| Trình duyệt push | ID, chủ sở hữu, token nhận push | Token duy nhất; đổi tài khoản thì chuyển chủ, đăng xuất thì gỡ |
+| Cài đặt bản tin | Chủ sở hữu, bật/tắt, nhóm nội dung, chủ đề/ngôn ngữ, thành phố, thứ, giờ, múi giờ, kênh, lần gửi kế tiếp | Một mỗi tài khoản; mỗi lần theo lịch gửi tối đa một lần |
 | Bộ SVG | ID, chủ sở hữu hoặc khóa cục bộ, tên, thời điểm sửa | Chỉ đồng bộ khi người dùng chọn lưu; hạn mức mỗi tài khoản2.000 mục/50 MiB, mỗi mục1 MiB (chốt đợt4) |
 | Mục SVG | ID, ID bộ, tên, kích thước, tham chiếu SVG và preview | Tìm trên metadata, tên không phải khóa |
 | Mẫu UI / regex / entity | ID ổn định, nhóm, từ khóa, nội dung và ví dụ | Dữ liệu mẫu quản lý cùng phiên bản website |
@@ -220,6 +231,6 @@ Cài đặt thời gian nhận tin nhắn:
 | 2 | Editor SVG; mẫu UI; entity và regex (FR-07 đến FR-11, chia theo luồng) | Có thể mang mã hoặc tài nguyên ra dùng trong dự án khác |
 | 3 | Các tiện ích độc lập (FR-04, FR-05, FR-12 đến FR-16) | Từng công cụ chạy được từ URL riêng |
 | 4 | Tài khoản; đồng bộ bộ SVG; ghi chú; nhắc nhở (phần còn lại FR-01, FR-06; FR-02, FR-03) | Dữ liệu riêng đúng chủ sở hữu, khôi phục được trên thiết bị khác |
-| 5 | Thông tin hàng ngày qua Telegram (FR-17), sau đợt 4 | Người dùng nhận tin theo lịch đã cài đặt |
+| 5 | Thông tin hàng ngày (FR-17) và kênh push FCM/Telegram cho nhắc nhở (FR-02-R08–R09), sau đợt 4 | Người dùng nhận tin theo lịch đã cài đặt qua kênh đã chọn |
 
 Mỗi đợt có thể phát hành riêng. Trước đợt 4 cần chốt kênh thông báo khi web đóng, hạn mức lưu SVG theo tài khoản và phương thức khôi phục tài khoản. Đã chốt cho đợt4 (08/12/2026, feature005): thông báo trong web, push FCM khi web đóng làm ở đợt sau; hạn mức2.000 mục/50 MiB mỗi tài khoản; chưa có khôi phục tài khoản do chỉ dùng username.

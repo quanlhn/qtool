@@ -19,6 +19,7 @@ import { NotificationBellComponent } from '../features/notifications/notificatio
     }
     @case ('authenticated') {
       <app-notification-bell />
+      <a nbButton ghost size="small" routerLink="/settings/notifications">Cài đặt thông báo</a>
       <span class="username" data-username>{{ auth.user()?.username }}</span>
       <button nbButton size="small" type="button" [disabled]="busy()" (click)="logout()">Đăng xuất</button>
     }
