@@ -4,11 +4,13 @@ import com.personaltoolbox.channel.ChannelDtos;
 import com.personaltoolbox.channel.Delivery;
 import com.personaltoolbox.channel.PushGateway;
 import com.personaltoolbox.channel.TelegramGateway;
+import com.personaltoolbox.daily.CalendarSource;
 import com.personaltoolbox.daily.City;
 import com.personaltoolbox.daily.NewsSource;
 import com.personaltoolbox.daily.NewsTopic;
 import com.personaltoolbox.daily.WeatherSource;
 import java.time.Instant;
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.HashSet;
@@ -18,7 +20,7 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.concurrent.CopyOnWriteArrayList;
 
-/** In-memory stand-ins for Telegram, FCM, RSS and weather (research R7). Shared by the whole test context. */
+/** In-memory stand-ins for Telegram, FCM, RSS, weather and the lunar calendar API (research R7). Shared by the whole test context. */
 public final class FakeChannels {
     private FakeChannels() {}
 
@@ -110,7 +112,17 @@ public final class FakeChannels {
         }
     }
 
-    public static void reset(Telegram t, Push p, News n, Weather w) {
+    /** Empty by default, so digests use the local lunar algorithm unless a test sets a day. */
+    public static class Calendar implements CalendarSource {
+        public volatile Optional<Day> next = Optional.empty();
+
+        @Override
+        public Optional<Day> day(LocalDate date) {
+            return next;
+        }
+    }
+
+    public static void reset(Telegram t, Push p, News n, Weather w, Calendar c) {
         t.configured = true;
         t.sent.clear();
         t.pending.clear();
@@ -120,5 +132,6 @@ public final class FakeChannels {
         p.gone.clear();
         n.next = new News().next;
         w.next = new Weather().next;
+        c.next = Optional.empty();
     }
 }

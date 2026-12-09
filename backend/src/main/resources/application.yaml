@@ -40,6 +40,7 @@ app:
     poll-ms: 30000
   daily:
     weather-url: https://api.open-meteo.com/v1/forecast
+    calendar-url: https://liu.com.vn/api/ngay
     news:
       vi:
         LATEST: https://vnexpress.net/rss/tin-moi-nhat.rss

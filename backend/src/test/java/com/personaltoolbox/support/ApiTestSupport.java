@@ -80,6 +80,12 @@ public abstract class ApiTestSupport {
         FakeChannels.Weather fakeWeather() {
             return new FakeChannels.Weather();
         }
+
+        @Bean
+        @Primary
+        FakeChannels.Calendar fakeCalendar() {
+            return new FakeChannels.Calendar();
+        }
     }
 
     @Autowired
@@ -94,10 +100,13 @@ public abstract class ApiTestSupport {
     @Autowired
     protected FakeChannels.Weather weather;
 
+    @Autowired
+    protected FakeChannels.Calendar calendar;
+
     @AfterEach
     void resetClock() {
         clock.reset();
-        FakeChannels.reset(telegram, push, news, weather);
+        FakeChannels.reset(telegram, push, news, weather, calendar);
     }
 
     /** A logged-in user; requests carry the session cookie and a matching CSRF cookie/header pair. */

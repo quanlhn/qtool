@@ -25,8 +25,15 @@ public class DigestComposer {
     private final WeatherSource weather;
     private final ReminderRepository reminders;
     private final NoteRepository notes;
+    private final CalendarSource calendar;
 
-    DigestComposer(NewsSource news, WeatherSource weather, ReminderRepository reminders, NoteRepository notes) {
+    DigestComposer(
+            NewsSource news,
+            WeatherSource weather,
+            ReminderRepository reminders,
+            NoteRepository notes,
+            CalendarSource calendar) {
+        this.calendar = calendar;
         this.news = news;
         this.weather = weather;
         this.reminders = reminders;
@@ -43,28 +50,9 @@ public class DigestComposer {
         StringBuilder summary = new StringBuilder();
         if (d.isIncludeCalendar()) {
             LunarCalendar.DayInfo info = LunarCalendar.info(today);
-            String lunar = lunarLabel(info.lunar()) + " năm " + info.yearCanChi();
-            text.append("\n\n📅 Lịch\nDương lịch: ")
-                    .append(dayLabel)
-                    .append("\nÂm lịch: ")
-                    .append(lunar)
-                    .append("\nNgày ")
-                    .append(info.dayCanChi())
-                    .append(", tháng ")
-                    .append(info.monthCanChi())
-                    .append(", năm ")
-                    .append(info.yearCanChi())
-                    .append("\n")
-                    .append(info.auspicious() ? "Ngày hoàng đạo" : "Ngày hắc đạo")
-                    .append(" (")
-                    .append(info.dayGod())
-                    .append(")")
-                    .append("\nGiờ hoàng đạo: ")
-                    .append(String.join(", ", info.goodHours()))
-                    .append("\nNgũ hành: ")
-                    .append(info.napAm())
-                    .append("\nNgày kỵ: ")
-                    .append(info.taboos().isEmpty() ? "Không" : String.join(", ", info.taboos()));
+            String lunar = calendar.day(today)
+                    .map(day -> appendCalendar(text, dayLabel, day, info))
+                    .orElseGet(() -> appendLocalCalendar(text, dayLabel, info));
             summary.append("Âm lịch ").append(lunar).append(". ");
         }
         if (d.isIncludeWeather()) {
@@ -105,6 +93,96 @@ public class DigestComposer {
                 "Thông tin hàng ngày – " + DateTimeFormatter.ofPattern("dd/MM").format(today),
                 text.toString(),
                 shortSummary);
+    }
+
+    /** LIUGEMS day info; leap month and Nguyệt kỵ/Tam nương come from the local algorithm (the API has neither). */
+    private static String appendCalendar(
+            StringBuilder text, String dayLabel, CalendarSource.Day day, LunarCalendar.DayInfo local) {
+        boolean sameDay = local.lunar().day() == day.lunarDay() && local.lunar().month() == day.lunarMonth();
+        String lunar = lunarLabel(new LunarCalendar.LunarDate(
+                        day.lunarDay(),
+                        day.lunarMonth(),
+                        0,
+                        sameDay && local.lunar().leap()))
+                + " năm " + day.yearCanChi();
+        String god = day.hoangDao() != null
+                ? "Ngày hoàng đạo (" + day.hoangDao() + ")"
+                : day.hacDao() != null ? "Ngày hắc đạo (" + day.hacDao() + ")" : null;
+        text.append("\n\n📅 Lịch\nDương lịch: ")
+                .append(dayLabel)
+                .append("\nÂm lịch: ")
+                .append(lunar);
+        if (day.holiday() != null) text.append("\nNgày lễ: ").append(day.holiday());
+        text.append("\nNgày ")
+                .append(day.dayCanChi())
+                .append(", tháng ")
+                .append(day.monthCanChi())
+                .append(", năm ")
+                .append(day.yearCanChi());
+        line(text, null, joinNonNull(" – ", god, day.rating()));
+        line(
+                text,
+                null,
+                joinNonNull(
+                        ", ",
+                        day.truc() == null ? null : "Trực " + day.truc(),
+                        day.star() == null ? null : "sao " + day.star()));
+        line(text, "Giờ hoàng đạo: ", String.join(", ", day.goodHours()));
+        line(text, "Ngũ hành: ", day.napAm());
+        text.append("\nNgày kỵ: ")
+                .append(sameDay && !local.taboos().isEmpty() ? String.join(", ", local.taboos()) : "Không");
+        line(text, "Nên làm: ", String.join(", ", day.good()));
+        line(text, "Nên tránh: ", String.join(", ", day.avoid()));
+        line(
+                text,
+                null,
+                joinNonNull(
+                        ", ",
+                        day.wealthDirection() == null ? null : "Hướng tài: " + day.wealthDirection(),
+                        day.clashDirection() == null ? null : "hướng xung: " + day.clashDirection()));
+        line(text, "Tuổi hợp: ", String.join(", ", day.goodAges()));
+        line(text, "Tuổi kỵ: ", String.join(", ", day.badAges()));
+        text.append("\nNguồn: ")
+                .append(day.copyright() == null ? "LIUGEMS · liu.com.vn" : day.copyright())
+                .append(" (tham khảo theo quan niệm dân gian)");
+        return lunar;
+    }
+
+    private static String appendLocalCalendar(StringBuilder text, String dayLabel, LunarCalendar.DayInfo info) {
+        String lunar = lunarLabel(info.lunar()) + " năm " + info.yearCanChi();
+        text.append("\n\n📅 Lịch\nDương lịch: ")
+                .append(dayLabel)
+                .append("\nÂm lịch: ")
+                .append(lunar)
+                .append("\nNgày ")
+                .append(info.dayCanChi())
+                .append(", tháng ")
+                .append(info.monthCanChi())
+                .append(", năm ")
+                .append(info.yearCanChi())
+                .append("\n")
+                .append(info.auspicious() ? "Ngày hoàng đạo" : "Ngày hắc đạo")
+                .append(" (")
+                .append(info.dayGod())
+                .append(")")
+                .append("\nGiờ hoàng đạo: ")
+                .append(String.join(", ", info.goodHours()))
+                .append("\nNgũ hành: ")
+                .append(info.napAm())
+                .append("\nNgày kỵ: ")
+                .append(info.taboos().isEmpty() ? "Không" : String.join(", ", info.taboos()));
+        return lunar;
+    }
+
+    private static void line(StringBuilder text, String label, String value) {
+        if (value == null || value.isEmpty()) return;
+        text.append("\n");
+        if (label != null) text.append(label);
+        text.append(value);
+    }
+
+    private static String joinNonNull(String sep, String... parts) {
+        return java.util.Arrays.stream(parts).filter(p -> p != null).collect(java.util.stream.Collectors.joining(sep));
     }
 
     static String lunarLabel(LunarCalendar.LunarDate l) {

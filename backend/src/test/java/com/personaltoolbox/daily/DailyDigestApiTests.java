@@ -210,6 +210,36 @@ class DailyDigestApiTests extends ApiTestSupport {
                 .contains("Thời tiết Hà Nội\nchưa lấy được")
                 .contains("📰 Tin tức\nchưa lấy được")
                 .contains("Âm lịch:");
+
+        calendar.next = Optional.of(new CalendarSource.Day(
+                1,
+                1,
+                "Nhâm Tuất",
+                "Canh Dần",
+                "Bính Ngọ",
+                "Tư Mệnh",
+                null,
+                "Tốt",
+                "Thành",
+                "Thất hỏa Trư",
+                "Đại Hải Thủy",
+                List.of("Dần (3h–5h)", "Thìn (7h–9h)"),
+                List.of("Khai Trương"),
+                List.of("Du Lịch"),
+                "Tây",
+                "Bắc",
+                List.of("Dần"),
+                List.of("Tý"),
+                "Tết Nguyên đán",
+                "LIUGEMS · liu.com.vn"));
+        String liu = body(post("/api/daily-info/send-now", a, null)).get("text").asText();
+        assertThat(liu)
+                .contains("Âm lịch: Mùng 1/1 năm Bính Ngọ\nNgày lễ: Tết Nguyên đán")
+                .contains("Ngày hoàng đạo (Tư Mệnh) – Tốt\nTrực Thành, sao Thất hỏa Trư")
+                .contains("Giờ hoàng đạo: Dần (3h–5h), Thìn (7h–9h)")
+                .contains("Nên làm: Khai Trương\nNên tránh: Du Lịch")
+                .contains("Hướng tài: Tây, hướng xung: Bắc")
+                .contains("Nguồn: LIUGEMS · liu.com.vn");
     }
 
     @Test
