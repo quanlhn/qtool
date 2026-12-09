@@ -15,7 +15,8 @@ interface DailyDigestRepository extends JpaRepository<DailyDigest, UUID> {
     /** Moves the schedule only if nobody else did: exactly one caller wins each occurrence (research R5). */
     @Transactional
     @Modifying
-    @Query("update DailyDigest d set d.nextRunAt = :next where d.ownerId = :owner and d.enabled = true and d.nextRunAt = :old")
+    @Query(
+            "update DailyDigest d set d.nextRunAt = :next where d.ownerId = :owner and d.enabled = true and d.nextRunAt = :old")
     int claim(UUID owner, Instant old, Instant next);
 
     @Transactional

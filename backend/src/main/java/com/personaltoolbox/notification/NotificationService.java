@@ -23,12 +23,16 @@ public class NotificationService {
     @Transactional(readOnly = true)
     public NotificationDtos.NotificationInbox inbox(UUID owner) {
         return new NotificationDtos.NotificationInbox(
-            notifications.countByOwnerIdAndReadAtIsNull(owner), notifications.newest(owner, PageRequest.of(0, NEWEST)));
+                notifications.countByOwnerIdAndReadAtIsNull(owner),
+                notifications.newest(owner, PageRequest.of(0, NEWEST)));
     }
 
     @Transactional
     public void markRead(UUID owner, UUID id) {
-        notifications.findByIdAndOwnerId(id, owner).orElseThrow(ApiException::notFound).markRead(clock.instant());
+        notifications
+                .findByIdAndOwnerId(id, owner)
+                .orElseThrow(ApiException::notFound)
+                .markRead(clock.instant());
     }
 
     @Transactional

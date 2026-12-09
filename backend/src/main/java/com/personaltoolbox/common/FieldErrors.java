@@ -20,7 +20,8 @@ public final class FieldErrors {
 
     public void throwIfAny() {
         if (!errors.isEmpty()) {
-            throw new ApiException(HttpStatus.BAD_REQUEST, "VALIDATION_FAILED", "Dữ liệu chưa hợp lệ.", List.copyOf(errors), Map.of());
+            throw new ApiException(
+                    HttpStatus.BAD_REQUEST, "VALIDATION_FAILED", "Dữ liệu chưa hợp lệ.", List.copyOf(errors), Map.of());
         }
     }
 

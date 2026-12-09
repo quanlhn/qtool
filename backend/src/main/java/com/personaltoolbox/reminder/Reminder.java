@@ -15,27 +15,38 @@ import java.util.UUID;
 public class Reminder {
     @Id
     private UUID id;
+
     @Column(name = "owner_id", nullable = false)
     private UUID ownerId;
+
     @Column(nullable = false, length = 200)
     private String title;
+
     @Column(nullable = false, length = 2000)
     private String content;
+
     @Column(name = "local_due_at", nullable = false)
     private LocalDateTime localDueAt;
+
     @Column(name = "time_zone", nullable = false, length = 64)
     private String timeZone;
+
     @Column(name = "due_at", nullable = false)
     private Instant dueAt;
+
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 16)
     private ReminderStatus status;
+
     @Column(name = "schedule_version", nullable = false)
     private int scheduleVersion;
+
     @Column(name = "completed_at")
     private Instant completedAt;
+
     @Column(name = "created_at", nullable = false)
     private Instant createdAt;
+
     @Column(name = "updated_at", nullable = false)
     private Instant updatedAt;
 
@@ -71,13 +82,39 @@ public class Reminder {
         this.updatedAt = now;
     }
 
-    public UUID getId() { return id; }
-    public String getTitle() { return title; }
-    public String getContent() { return content; }
-    public LocalDateTime getLocalDueAt() { return localDueAt; }
-    public String getTimeZone() { return timeZone; }
-    public Instant getDueAt() { return dueAt; }
-    public ReminderStatus getStatus() { return status; }
-    public int getScheduleVersion() { return scheduleVersion; }
-    public Instant getCompletedAt() { return completedAt; }
+    public UUID getId() {
+        return id;
+    }
+
+    public String getTitle() {
+        return title;
+    }
+
+    public String getContent() {
+        return content;
+    }
+
+    public LocalDateTime getLocalDueAt() {
+        return localDueAt;
+    }
+
+    public String getTimeZone() {
+        return timeZone;
+    }
+
+    public Instant getDueAt() {
+        return dueAt;
+    }
+
+    public ReminderStatus getStatus() {
+        return status;
+    }
+
+    public int getScheduleVersion() {
+        return scheduleVersion;
+    }
+
+    public Instant getCompletedAt() {
+        return completedAt;
+    }
 }

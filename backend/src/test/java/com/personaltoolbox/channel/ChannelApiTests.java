@@ -28,9 +28,11 @@ class ChannelApiTests extends ApiTestSupport {
         assertThat(initial.at("/telegram/linked").asBoolean()).isFalse();
         assertThat(initial.at("/telegram/botUsername").asText()).isEqualTo("toolbox_test_bot");
 
-        JsonNode link = body(post("/api/notification-settings/telegram/link", a, null).andExpect(status().isOk()));
+        JsonNode link =
+                body(post("/api/notification-settings/telegram/link", a, null).andExpect(status().isOk()));
         assertThat(link.get("url").asText()).startsWith("https://t.me/toolbox_test_bot?start=");
-        String code = link.get("url").asText().substring(link.get("url").asText().indexOf("=") + 1);
+        String code =
+                link.get("url").asText().substring(link.get("url").asText().indexOf("=") + 1);
         botReceives(501, "/start " + code);
         assertThat(telegram.to(501).get(0).text()).contains("Đã liên kết").contains(a.username());
         assertThat(settings(a).at("/telegram/linked").asBoolean()).isTrue();
@@ -89,13 +91,17 @@ class ChannelApiTests extends ApiTestSupport {
     void reminderChannelsRequireLinkedChannels() throws Exception {
         Session a = register();
         put("/api/notification-settings", a, Map.of("reminderPush", true, "reminderTelegram", true))
-            .andExpect(status().isBadRequest())
-            .andExpect(jsonPath("$.fieldErrors[*].field").value(org.hamcrest.Matchers.containsInAnyOrder("reminderPush", "reminderTelegram")));
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.fieldErrors[*].field")
+                        .value(org.hamcrest.Matchers.containsInAnyOrder("reminderPush", "reminderTelegram")));
         linkChannels(a, 801L, "token-801");
         put("/api/notification-settings", a, Map.of("reminderPush", true, "reminderTelegram", true))
-            .andExpect(status().isOk()).andExpect(jsonPath("$.reminderPush").value(true)).andExpect(jsonPath("$.reminderTelegram").value(true));
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.reminderPush").value(true))
+                .andExpect(jsonPath("$.reminderTelegram").value(true));
         put("/api/notification-settings", a, Map.of("reminderPush", false, "reminderTelegram", false))
-            .andExpect(status().isOk()).andExpect(jsonPath("$.reminderPush").value(false));
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.reminderPush").value(false));
     }
 
     @Test
@@ -105,11 +111,15 @@ class ChannelApiTests extends ApiTestSupport {
         post("/api/push/devices", b, Map.of("token", "shared-browser")).andExpect(status().isNoContent());
         assertThat(settings(a).at("/push/deviceCount").asInt()).isZero();
         assertThat(settings(b).at("/push/deviceCount").asInt()).isEqualTo(1);
-        post("/api/push/devices/unregister", a, Map.of("token", "shared-browser")).andExpect(status().isNoContent());
+        post("/api/push/devices/unregister", a, Map.of("token", "shared-browser"))
+                .andExpect(status().isNoContent());
         assertThat(settings(b).at("/push/deviceCount").asInt()).isEqualTo(1); // A cannot remove B's browser
-        post("/api/push/devices/unregister", b, Map.of("token", "shared-browser")).andExpect(status().isNoContent());
+        post("/api/push/devices/unregister", b, Map.of("token", "shared-browser"))
+                .andExpect(status().isNoContent());
         assertThat(settings(b).at("/push/deviceCount").asInt()).isZero();
-        post("/api/push/devices", b, Map.of("token", " ")).andExpect(status().isBadRequest()).andExpect(jsonPath("$.fieldErrors[0].field").value("token"));
+        post("/api/push/devices", b, Map.of("token", " "))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.fieldErrors[0].field").value("token"));
         post("/api/push/devices", b, Map.of("token", "x".repeat(513))).andExpect(status().isBadRequest());
     }
 
@@ -121,9 +131,14 @@ class ChannelApiTests extends ApiTestSupport {
         JsonNode s = settings(a);
         assertThat(s.at("/telegram/configured").asBoolean()).isFalse();
         assertThat(s.at("/push/configured").asBoolean()).isFalse();
-        post("/api/notification-settings/telegram/link", a, null).andExpect(status().isConflict()).andExpect(jsonPath("$.code").value("CHANNEL_NOT_CONFIGURED"));
+        post("/api/notification-settings/telegram/link", a, null)
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.code").value("CHANNEL_NOT_CONFIGURED"));
         post("/api/push/devices", a, Map.of("token", "t")).andExpect(status().isConflict());
-        get("/api/push/config", a).andExpect(status().isOk()).andExpect(jsonPath("$.configured").value(false)).andExpect(jsonPath("$.apiKey").doesNotExist());
+        get("/api/push/config", a)
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.configured").value(false))
+                .andExpect(jsonPath("$.apiKey").doesNotExist());
         JsonNode results = body(post("/api/notification-settings/test", a, null).andExpect(status().isOk()));
         assertThat(results.at("/results/0/status").asText()).isEqualTo("NOT_CONFIGURED");
         assertThat(results.at("/results/1/status").asText()).isEqualTo("NOT_CONFIGURED");

@@ -39,10 +39,12 @@ public class SvgCollectionController {
     }
 
     @PutMapping("/{id}")
-    ResponseEntity<SvgDtos.CollectionView> put(@AuthenticationPrincipal Jwt jwt, @PathVariable UUID id, @RequestBody SvgDtos.CollectionInput body) {
+    ResponseEntity<SvgDtos.CollectionView> put(
+            @AuthenticationPrincipal Jwt jwt, @PathVariable UUID id, @RequestBody SvgDtos.CollectionInput body) {
         UUID owner = CurrentUser.id(jwt);
         boolean created = svg.put(owner, id, body);
-        return ResponseEntity.status(created ? HttpStatus.CREATED : HttpStatus.OK).body(svg.get(owner, id));
+        return ResponseEntity.status(created ? HttpStatus.CREATED : HttpStatus.OK)
+                .body(svg.get(owner, id));
     }
 
     @GetMapping("/{id}/items")
@@ -51,26 +53,41 @@ public class SvgCollectionController {
     }
 
     @PutMapping("/{id}/items/{itemId}")
-    ResponseEntity<SvgDtos.ItemView> putItem(@AuthenticationPrincipal Jwt jwt, @PathVariable UUID id, @PathVariable String itemId,
-                                             @RequestBody SvgDtos.ItemUpload body) {
+    ResponseEntity<SvgDtos.ItemView> putItem(
+            @AuthenticationPrincipal Jwt jwt,
+            @PathVariable UUID id,
+            @PathVariable String itemId,
+            @RequestBody SvgDtos.ItemUpload body) {
         boolean stored = svg.putItem(CurrentUser.id(jwt), id, itemId, body);
         return ResponseEntity.status(stored ? HttpStatus.CREATED : HttpStatus.OK)
-            .body(new SvgDtos.ItemView(itemId, body.name().strip(), body.sizeBytes(), body.sha256(), !stored && isCommitted(jwt, id, itemId)));
+                .body(new SvgDtos.ItemView(
+                        itemId,
+                        body.name().strip(),
+                        body.sizeBytes(),
+                        body.sha256(),
+                        !stored && isCommitted(jwt, id, itemId)));
     }
 
     /** Raw bytes as a download, never rendered by the browser from this origin (research R8). */
     @GetMapping("/{id}/items/{itemId}/content")
-    ResponseEntity<byte[]> content(@AuthenticationPrincipal Jwt jwt, @PathVariable UUID id, @PathVariable String itemId) {
+    ResponseEntity<byte[]> content(
+            @AuthenticationPrincipal Jwt jwt, @PathVariable UUID id, @PathVariable String itemId) {
         SvgDtos.Content content = svg.content(CurrentUser.id(jwt), id, itemId);
         return ResponseEntity.ok()
-            .contentType(MediaType.APPLICATION_OCTET_STREAM)
-            .header(HttpHeaders.CONTENT_DISPOSITION, ContentDisposition.attachment().filename(content.name(), StandardCharsets.UTF_8).build().toString())
-            .header("X-Content-Type-Options", "nosniff")
-            .body(content.bytes());
+                .contentType(MediaType.APPLICATION_OCTET_STREAM)
+                .header(
+                        HttpHeaders.CONTENT_DISPOSITION,
+                        ContentDisposition.attachment()
+                                .filename(content.name(), StandardCharsets.UTF_8)
+                                .build()
+                                .toString())
+                .header("X-Content-Type-Options", "nosniff")
+                .body(content.bytes());
     }
 
     @PostMapping("/{id}/commit")
-    SvgDtos.CollectionView commit(@AuthenticationPrincipal Jwt jwt, @PathVariable UUID id, @RequestBody SvgDtos.CommitInput body) {
+    SvgDtos.CollectionView commit(
+            @AuthenticationPrincipal Jwt jwt, @PathVariable UUID id, @RequestBody SvgDtos.CommitInput body) {
         return svg.commit(CurrentUser.id(jwt), id, body);
     }
 

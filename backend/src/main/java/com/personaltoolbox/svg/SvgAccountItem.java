@@ -20,22 +20,30 @@ public class SvgAccountItem {
     @Id
     @Column(name = "collection_id")
     private UUID collectionId;
+
     @Id
     @Column(length = 64)
     private String id;
+
     @Column(name = "owner_id", nullable = false)
     private UUID ownerId;
+
     @Column(nullable = false, length = 255)
     private String name;
+
     @Column(name = "size_bytes", nullable = false)
     private int sizeBytes;
+
     @Column(nullable = false, length = 64)
     private String sha256;
+
     @Basic(fetch = FetchType.LAZY)
     @Column(nullable = false)
     private byte[] content;
+
     @Column(nullable = false)
     private boolean committed;
+
     @Column(name = "created_at", nullable = false)
     private Instant createdAt;
 
@@ -56,8 +64,13 @@ public class SvgAccountItem {
         this.committed = false;
     }
 
-    String sha256() { return sha256; }
-    int sizeBytes() { return sizeBytes; }
+    String sha256() {
+        return sha256;
+    }
+
+    int sizeBytes() {
+        return sizeBytes;
+    }
 
     public static class Key implements Serializable {
         private UUID collectionId;

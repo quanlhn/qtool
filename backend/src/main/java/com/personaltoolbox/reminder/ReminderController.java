@@ -42,7 +42,8 @@ public class ReminderController {
     }
 
     @PutMapping("/{id}")
-    ReminderDtos.ReminderView update(@AuthenticationPrincipal Jwt jwt, @PathVariable UUID id, @RequestBody ReminderDtos.ReminderInput body) {
+    ReminderDtos.ReminderView update(
+            @AuthenticationPrincipal Jwt jwt, @PathVariable UUID id, @RequestBody ReminderDtos.ReminderInput body) {
         return reminders.update(CurrentUser.id(jwt), id, body);
     }
 

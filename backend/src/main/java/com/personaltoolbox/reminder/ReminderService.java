@@ -29,7 +29,9 @@ public class ReminderService {
 
     @Transactional(readOnly = true)
     public List<ReminderDtos.ReminderView> list(UUID owner) {
-        return reminders.findByOwnerIdOrderByDueAtAsc(owner).stream().map(ReminderDtos.ReminderView::of).toList();
+        return reminders.findByOwnerIdOrderByDueAtAsc(owner).stream()
+                .map(ReminderDtos.ReminderView::of)
+                .toList();
     }
 
     @Transactional(readOnly = true)
@@ -95,7 +97,8 @@ public class ReminderService {
             } else {
                 // Repeated hour at DST end: atZone takes the earlier offset (research R6).
                 due = local.atZone(zone).toInstant();
-                scheduleChanged |= !local.equals(reminder.getLocalDueAt()) || !zone.getId().equals(reminder.getTimeZone());
+                scheduleChanged |=
+                        !local.equals(reminder.getLocalDueAt()) || !zone.getId().equals(reminder.getTimeZone());
                 if (scheduleChanged && !due.isAfter(now)) errors.add("localDueAt", "Chọn thời điểm trong tương lai.");
             }
         }

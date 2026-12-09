@@ -22,7 +22,11 @@ public class ChannelSender {
     private final NotificationSettingsRepository settings;
     private final PushDeviceRepository devices;
 
-    ChannelSender(TelegramGateway telegram, PushGateway push, NotificationSettingsRepository settings, PushDeviceRepository devices) {
+    ChannelSender(
+            TelegramGateway telegram,
+            PushGateway push,
+            NotificationSettingsRepository settings,
+            PushDeviceRepository devices) {
         this.telegram = telegram;
         this.push = push;
         this.settings = settings;
@@ -34,7 +38,8 @@ public class ChannelSender {
     }
 
     public boolean telegramReady(UUID owner) {
-        return telegram.configured() && settings(owner).map(s -> s.getTelegramChatId() != null).orElse(false);
+        return telegram.configured()
+                && settings(owner).map(s -> s.getTelegramChatId() != null).orElse(false);
     }
 
     public boolean pushReady(UUID owner) {

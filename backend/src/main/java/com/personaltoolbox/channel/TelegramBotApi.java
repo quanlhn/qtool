@@ -26,8 +26,11 @@ class TelegramBotApi implements TelegramGateway {
     private final String username;
     private final RestClient http;
 
-    TelegramBotApi(@Value("${app.telegram.bot-token:}") String token, @Value("${app.telegram.bot-username:}") String username,
-                   @Value("${app.telegram.api-url:https://api.telegram.org}") String apiUrl, RestClient.Builder builder) {
+    TelegramBotApi(
+            @Value("${app.telegram.bot-token:}") String token,
+            @Value("${app.telegram.bot-username:}") String username,
+            @Value("${app.telegram.api-url:https://api.telegram.org}") String apiUrl,
+            RestClient.Builder builder) {
         this.token = token == null ? "" : token.strip();
         this.username = username == null ? "" : username.strip().replaceFirst("^@", "");
         var timeouts = new SimpleClientHttpRequestFactory();
@@ -50,12 +53,17 @@ class TelegramBotApi implements TelegramGateway {
     @Override
     public Delivery send(long chatId, String text) {
         try {
-            http.post().uri("/bot{token}/sendMessage", token).contentType(MediaType.APPLICATION_JSON)
-                .body(Map.of("chat_id", chatId, "text", text)).retrieve().toBodilessEntity();
+            http.post()
+                    .uri("/bot{token}/sendMessage", token)
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .body(Map.of("chat_id", chatId, "text", text))
+                    .retrieve()
+                    .toBodilessEntity();
             return Delivery.SENT;
         } catch (HttpClientErrorException e) {
             // 403: user blocked the bot; 400 "chat not found": chat deleted.
-            boolean gone = e.getStatusCode().value() == 403 || e.getResponseBodyAsString().contains("chat not found");
+            boolean gone = e.getStatusCode().value() == 403
+                    || e.getResponseBodyAsString().contains("chat not found");
             log.warn("Telegram sendMessage rejected: HTTP {}", e.getStatusCode().value());
             return gone ? Delivery.GONE : Delivery.FAILED;
         } catch (RestClientException e) {
@@ -67,14 +75,25 @@ class TelegramBotApi implements TelegramGateway {
     @Override
     public List<Update> updates(long offset) {
         try {
-            JsonNode body = http.get().uri("/bot{token}/getUpdates?offset={offset}&timeout=0&allowed_updates=[\"message\"]", token, offset)
-                .retrieve().body(JsonNode.class);
+            JsonNode body = http.get()
+                    .uri(
+                            "/bot{token}/getUpdates?offset={offset}&timeout=0&allowed_updates=[\"message\"]",
+                            token,
+                            offset)
+                    .retrieve()
+                    .body(JsonNode.class);
             List<Update> updates = new ArrayList<>();
-            if (body != null) for (JsonNode u : body.path("result")) {
-                JsonNode message = u.path("message");
-                Long chat = message.path("chat").has("id") ? message.path("chat").path("id").asLong() : null;
-                updates.add(new Update(u.path("update_id").asLong(), chat, message.path("text").asText("")));
-            }
+            if (body != null)
+                for (JsonNode u : body.path("result")) {
+                    JsonNode message = u.path("message");
+                    Long chat = message.path("chat").has("id")
+                            ? message.path("chat").path("id").asLong()
+                            : null;
+                    updates.add(new Update(
+                            u.path("update_id").asLong(),
+                            chat,
+                            message.path("text").asText("")));
+                }
             return updates;
         } catch (RestClientException e) {
             log.warn("Telegram getUpdates failed: {}", e.getClass().getSimpleName());

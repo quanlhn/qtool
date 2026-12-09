@@ -16,7 +16,8 @@ import org.springframework.stereotype.Component;
 public class DigestComposer {
     static final int TODAY_MAX = 10;
     static final int SUMMARY_MAX = 200;
-    private static final String[] WEEKDAYS = {"Thứ Hai", "Thứ Ba", "Thứ Tư", "Thứ Năm", "Thứ Sáu", "Thứ Bảy", "Chủ nhật"};
+    private static final String[] WEEKDAYS = {"Thứ Hai", "Thứ Ba", "Thứ Tư", "Thứ Năm", "Thứ Sáu", "Thứ Bảy", "Chủ nhật"
+    };
     private static final DateTimeFormatter DATE = DateTimeFormatter.ofPattern("dd/MM/yyyy", Locale.ROOT);
     private static final DateTimeFormatter HM = DateTimeFormatter.ofPattern("HH:mm", Locale.ROOT);
 
@@ -43,39 +44,67 @@ public class DigestComposer {
         if (d.isIncludeCalendar()) {
             LunarCalendar.DayInfo info = LunarCalendar.info(today);
             String lunar = lunarLabel(info.lunar()) + " năm " + info.yearCanChi();
-            text.append("\n\n📅 Lịch\nDương lịch: ").append(dayLabel)
-                .append("\nÂm lịch: ").append(lunar)
-                .append("\nNgày ").append(info.dayCanChi()).append(", tháng ").append(info.monthCanChi()).append(", năm ").append(info.yearCanChi())
-                .append("\n").append(info.auspicious() ? "Ngày hoàng đạo" : "Ngày hắc đạo").append(" (").append(info.dayGod()).append(")")
-                .append("\nGiờ hoàng đạo: ").append(String.join(", ", info.goodHours()))
-                .append("\nNgũ hành: ").append(info.napAm())
-                .append("\nNgày kỵ: ").append(info.taboos().isEmpty() ? "Không" : String.join(", ", info.taboos()));
+            text.append("\n\n📅 Lịch\nDương lịch: ")
+                    .append(dayLabel)
+                    .append("\nÂm lịch: ")
+                    .append(lunar)
+                    .append("\nNgày ")
+                    .append(info.dayCanChi())
+                    .append(", tháng ")
+                    .append(info.monthCanChi())
+                    .append(", năm ")
+                    .append(info.yearCanChi())
+                    .append("\n")
+                    .append(info.auspicious() ? "Ngày hoàng đạo" : "Ngày hắc đạo")
+                    .append(" (")
+                    .append(info.dayGod())
+                    .append(")")
+                    .append("\nGiờ hoàng đạo: ")
+                    .append(String.join(", ", info.goodHours()))
+                    .append("\nNgũ hành: ")
+                    .append(info.napAm())
+                    .append("\nNgày kỵ: ")
+                    .append(info.taboos().isEmpty() ? "Không" : String.join(", ", info.taboos()));
             summary.append("Âm lịch ").append(lunar).append(". ");
         }
         if (d.isIncludeWeather()) {
             String line = weather.today(d.getCity())
-                .map(f -> WeatherSource.describe(f.code()) + ", " + Math.round(f.min()) + "–" + Math.round(f.max()) + "°C"
-                    + (f.rainChance() == null ? "" : ", khả năng mưa " + f.rainChance() + "%"))
-                .orElse("chưa lấy được");
-            text.append("\n\n🌤 Thời tiết ").append(d.getCity().label).append("\n").append(line);
+                    .map(f -> WeatherSource.describe(f.code()) + ", " + Math.round(f.min()) + "–" + Math.round(f.max())
+                            + "°C" + (f.rainChance() == null ? "" : ", khả năng mưa " + f.rainChance() + "%"))
+                    .orElse("chưa lấy được");
+            text.append("\n\n🌤 Thời tiết ")
+                    .append(d.getCity().label)
+                    .append("\n")
+                    .append(line);
             summary.append(d.getCity().label).append(": ").append(line).append(". ");
         }
         if (d.isIncludeNews()) {
-            text.append("\n\n📰 Tin tức\n").append(news.newest(d.getNewsLanguage(), d.getNewsTopics())
-                .map(a -> a.title() + "\n" + a.link()).orElse("chưa lấy được"));
+            text.append("\n\n📰 Tin tức\n")
+                    .append(news.newest(d.getNewsLanguage(), d.getNewsTopics())
+                            .map(a -> a.title() + "\n" + a.link())
+                            .orElse("chưa lấy được"));
         }
         if (d.isIncludeToday()) {
-            Instant from = today.atStartOfDay(zone).toInstant(), to = today.plusDays(1).atStartOfDay(zone).toInstant();
+            Instant from = today.atStartOfDay(zone).toInstant(),
+                    to = today.plusDays(1).atStartOfDay(zone).toInstant();
             List<Reminder> due = reminders.dueBetween(d.getOwnerId(), from, to);
             List<String> edited = notes.titlesUpdatedBetween(d.getOwnerId(), from, to);
             text.append("\n\n📝 Hôm nay\nNhắc nhở:");
-            list(text, due.stream().map(r -> HM.format(r.getDueAt().atZone(zone)) + " " + r.getTitle()).toList());
+            list(
+                    text,
+                    due.stream()
+                            .map(r -> HM.format(r.getDueAt().atZone(zone)) + " " + r.getTitle())
+                            .toList());
             text.append("\nGhi chú:");
             list(text, edited);
         }
-        String shortSummary = summary.isEmpty() ? "Bản tin " + dayLabel : summary.toString().strip();
+        String shortSummary =
+                summary.isEmpty() ? "Bản tin " + dayLabel : summary.toString().strip();
         if (shortSummary.length() > SUMMARY_MAX) shortSummary = shortSummary.substring(0, SUMMARY_MAX - 1) + "…";
-        return new Digest("Thông tin hàng ngày – " + DateTimeFormatter.ofPattern("dd/MM").format(today), text.toString(), shortSummary);
+        return new Digest(
+                "Thông tin hàng ngày – " + DateTimeFormatter.ofPattern("dd/MM").format(today),
+                text.toString(),
+                shortSummary);
     }
 
     static String lunarLabel(LunarCalendar.LunarDate l) {
@@ -88,6 +117,7 @@ public class DigestComposer {
             return;
         }
         items.stream().limit(TODAY_MAX).forEach(i -> text.append("\n- ").append(i));
-        if (items.size() > TODAY_MAX) text.append("\n… và ").append(items.size() - TODAY_MAX).append(" mục khác");
+        if (items.size() > TODAY_MAX)
+            text.append("\n… và ").append(items.size() - TODAY_MAX).append(" mục khác");
     }
 }

@@ -15,22 +15,70 @@ public final class LunarCalendar {
 
     static final String[] CAN = {"Giáp", "Ất", "Bính", "Đinh", "Mậu", "Kỷ", "Canh", "Tân", "Nhâm", "Quý"};
     static final String[] CHI = {"Tý", "Sửu", "Dần", "Mão", "Thìn", "Tỵ", "Ngọ", "Mùi", "Thân", "Dậu", "Tuất", "Hợi"};
-    static final String[] GODS = {"Thanh Long", "Minh Đường", "Thiên Hình", "Chu Tước", "Kim Quỹ", "Bảo Quang",
-        "Bạch Hổ", "Ngọc Đường", "Thiên Lao", "Huyền Vũ", "Tư Mệnh", "Câu Trận"};
+    static final String[] GODS = {
+        "Thanh Long",
+        "Minh Đường",
+        "Thiên Hình",
+        "Chu Tước",
+        "Kim Quỹ",
+        "Bảo Quang",
+        "Bạch Hổ",
+        "Ngọc Đường",
+        "Thiên Lao",
+        "Huyền Vũ",
+        "Tư Mệnh",
+        "Câu Trận"
+    };
     private static final Set<Integer> AUSPICIOUS = Set.of(0, 1, 4, 5, 7, 10);
-    static final String[] NAP_AM = {"Hải Trung Kim", "Lư Trung Hỏa", "Đại Lâm Mộc", "Lộ Bàng Thổ", "Kiếm Phong Kim", "Sơn Đầu Hỏa",
-        "Giản Hạ Thủy", "Thành Đầu Thổ", "Bạch Lạp Kim", "Dương Liễu Mộc", "Tuyền Trung Thủy", "Ốc Thượng Thổ", "Tích Lịch Hỏa",
-        "Tùng Bách Mộc", "Trường Lưu Thủy", "Sa Trung Kim", "Sơn Hạ Hỏa", "Bình Địa Mộc", "Bích Thượng Thổ", "Kim Bạch Kim",
-        "Phú Đăng Hỏa", "Thiên Hà Thủy", "Đại Trạch Thổ", "Thoa Xuyến Kim", "Tang Đố Mộc", "Đại Khê Thủy", "Sa Trung Thổ",
-        "Thiên Thượng Hỏa", "Thạch Lựu Mộc", "Đại Hải Thủy"};
+    static final String[] NAP_AM = {
+        "Hải Trung Kim",
+        "Lư Trung Hỏa",
+        "Đại Lâm Mộc",
+        "Lộ Bàng Thổ",
+        "Kiếm Phong Kim",
+        "Sơn Đầu Hỏa",
+        "Giản Hạ Thủy",
+        "Thành Đầu Thổ",
+        "Bạch Lạp Kim",
+        "Dương Liễu Mộc",
+        "Tuyền Trung Thủy",
+        "Ốc Thượng Thổ",
+        "Tích Lịch Hỏa",
+        "Tùng Bách Mộc",
+        "Trường Lưu Thủy",
+        "Sa Trung Kim",
+        "Sơn Hạ Hỏa",
+        "Bình Địa Mộc",
+        "Bích Thượng Thổ",
+        "Kim Bạch Kim",
+        "Phú Đăng Hỏa",
+        "Thiên Hà Thủy",
+        "Đại Trạch Thổ",
+        "Thoa Xuyến Kim",
+        "Tang Đố Mộc",
+        "Đại Khê Thủy",
+        "Sa Trung Thổ",
+        "Thiên Thượng Hỏa",
+        "Thạch Lựu Mộc",
+        "Đại Hải Thủy"
+    };
     private static final Set<Integer> NGUYET_KY = Set.of(5, 14, 23);
     private static final Set<Integer> TAM_NUONG = Set.of(3, 7, 13, 18, 22, 27);
     private static final double TZ = 7.0;
 
     public record LunarDate(int day, int month, int year, boolean leap) {}
 
-    public record DayInfo(LocalDate date, LunarDate lunar, String dayCanChi, String monthCanChi, String yearCanChi,
-                          String dayGod, boolean auspicious, List<String> goodHours, String napAm, List<String> taboos) {}
+    public record DayInfo(
+            LocalDate date,
+            LunarDate lunar,
+            String dayCanChi,
+            String monthCanChi,
+            String yearCanChi,
+            String dayGod,
+            boolean auspicious,
+            List<String> goodHours,
+            String napAm,
+            List<String> taboos) {}
 
     public static DayInfo info(LocalDate date) {
         long jd = jdFromDate(date.getDayOfMonth(), date.getMonthValue(), date.getYear());
@@ -42,14 +90,24 @@ public final class LunarCalendar {
         int hourStart = Math.floorMod(dayChi % 6 - 2, 6) * 2;
         List<String> hours = new ArrayList<>();
         for (int h = 0; h < 12; h++) {
-            if (AUSPICIOUS.contains(Math.floorMod(h - hourStart, 12))) hours.add(CHI[h] + " (" + (23 + 2 * h) % 24 + "h-" + (1 + 2 * h) % 24 + "h)");
+            if (AUSPICIOUS.contains(Math.floorMod(h - hourStart, 12)))
+                hours.add(CHI[h] + " (" + (23 + 2 * h) % 24 + "h-" + (1 + 2 * h) % 24 + "h)");
         }
         int sexagenary = Math.floorMod(6 * dayCan - 5 * dayChi, 60);
         List<String> taboos = new ArrayList<>();
         if (NGUYET_KY.contains(lunar.day())) taboos.add("Nguyệt kỵ");
         if (TAM_NUONG.contains(lunar.day())) taboos.add("Tam nương");
-        return new DayInfo(date, lunar, CAN[dayCan] + " " + CHI[dayChi], month, year, GODS[god], AUSPICIOUS.contains(god),
-            hours, NAP_AM[sexagenary / 2], taboos);
+        return new DayInfo(
+                date,
+                lunar,
+                CAN[dayCan] + " " + CHI[dayChi],
+                month,
+                year,
+                GODS[god],
+                AUSPICIOUS.contains(god),
+                hours,
+                NAP_AM[sexagenary / 2],
+                taboos);
     }
 
     public static LunarDate toLunar(LocalDate date) {
@@ -106,8 +164,8 @@ public final class LunarCalendar {
         c1 = c1 - 0.0004 * Math.sin(dr * (2 * f - m)) - 0.0006 * Math.sin(dr * (2 * f + mpr));
         c1 = c1 + 0.0010 * Math.sin(dr * (2 * f - mpr)) + 0.0005 * Math.sin(dr * (2 * mpr + m));
         double deltaT = t < -11
-            ? 0.001 + 0.000839 * t + 0.0002261 * t2 - 0.00000845 * t3 - 0.000000081 * t * t3
-            : -0.000278 + 0.000265 * t + 0.000262 * t2;
+                ? 0.001 + 0.000839 * t + 0.0002261 * t2 - 0.00000845 * t3 - 0.000000081 * t * t3
+                : -0.000278 + 0.000265 * t + 0.000262 * t2;
         return (long) Math.floor(jd1 + c1 - deltaT + 0.5 + TZ / 24);
     }
 

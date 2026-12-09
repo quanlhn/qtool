@@ -65,7 +65,8 @@ public class AuthService {
         String hash = account.map(UserAccount::getPasswordHash).orElse(dummyHash);
         boolean ok = encoder.matches(password, hash);
         if (account.isEmpty() || !ok) {
-            throw new ApiException(HttpStatus.UNAUTHORIZED, "INVALID_CREDENTIALS", "Username hoặc mật khẩu không đúng.");
+            throw new ApiException(
+                    HttpStatus.UNAUTHORIZED, "INVALID_CREDENTIALS", "Username hoặc mật khẩu không đúng.");
         }
         return start(account.get());
     }
@@ -73,7 +74,7 @@ public class AuthService {
     /** /me: confirms the account still exists; never re-issues the token (FR-01-A05). */
     public AuthDtos.SessionUser current(UUID userId, java.time.Instant expiresAt) {
         UserAccount account = users.findById(userId)
-            .orElseThrow(() -> new ApiException(HttpStatus.UNAUTHORIZED, "UNAUTHENTICATED", "Vui lòng đăng nhập."));
+                .orElseThrow(() -> new ApiException(HttpStatus.UNAUTHORIZED, "UNAUTHENTICATED", "Vui lòng đăng nhập."));
         return new AuthDtos.SessionUser(account.getId(), account.getUsername(), expiresAt);
     }
 
@@ -87,6 +88,11 @@ public class AuthService {
     }
 
     private static ApiException taken() {
-        return new ApiException(HttpStatus.CONFLICT, "USERNAME_TAKEN", TAKEN, List.of(new ApiException.FieldMessage("username", TAKEN)), Map.of());
+        return new ApiException(
+                HttpStatus.CONFLICT,
+                "USERNAME_TAKEN",
+                TAKEN,
+                List.of(new ApiException.FieldMessage("username", TAKEN)),
+                Map.of());
     }
 }

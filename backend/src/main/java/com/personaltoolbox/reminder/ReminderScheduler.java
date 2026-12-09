@@ -16,14 +16,17 @@ public class ReminderScheduler {
     private final TransactionTemplate tx;
     private final Clock clock;
 
-    public ReminderScheduler(ReminderRepository reminders, ReminderDelivery delivery, TransactionTemplate tx, Clock clock) {
+    public ReminderScheduler(
+            ReminderRepository reminders, ReminderDelivery delivery, TransactionTemplate tx, Clock clock) {
         this.reminders = reminders;
         this.delivery = delivery;
         this.tx = tx;
         this.clock = clock;
     }
 
-    @Scheduled(fixedDelayString = "${app.reminder.poll-ms}", initialDelayString = "${app.reminder.initial-delay-ms:1000}")
+    @Scheduled(
+            fixedDelayString = "${app.reminder.poll-ms}",
+            initialDelayString = "${app.reminder.initial-delay-ms:1000}")
     public synchronized int runDue() {
         Integer created = tx.execute(status -> reminders.markDueAndNotify(clock.instant()));
         delivery.dispatch();

@@ -79,7 +79,9 @@ class RssNewsSource implements NewsSource {
         factory.setFeature("http://apache.org/xml/features/disallow-doctype-decl", true);
         factory.setFeature(XMLConstants.FEATURE_SECURE_PROCESSING, true);
         factory.setExpandEntityReferences(false);
-        NodeList nodes = factory.newDocumentBuilder().parse(new InputSource(new StringReader(xml))).getElementsByTagName("item");
+        NodeList nodes = factory.newDocumentBuilder()
+                .parse(new InputSource(new StringReader(xml)))
+                .getElementsByTagName("item");
         List<Article> items = new ArrayList<>();
         for (int i = 0; i < nodes.getLength(); i++) {
             Element item = (Element) nodes.item(i);
@@ -87,7 +89,8 @@ class RssNewsSource implements NewsSource {
             if (title.isEmpty() || !link.startsWith("http")) continue;
             Instant published;
             try {
-                published = ZonedDateTime.parse(text(item, "pubDate"), DateTimeFormatter.RFC_1123_DATE_TIME).toInstant();
+                published = ZonedDateTime.parse(text(item, "pubDate"), DateTimeFormatter.RFC_1123_DATE_TIME)
+                        .toInstant();
             } catch (RuntimeException e) {
                 published = Instant.EPOCH;
             }

@@ -11,7 +11,8 @@ public class ApiException extends RuntimeException {
     private final List<FieldMessage> fieldErrors;
     private final Map<String, Object> extra;
 
-    public ApiException(HttpStatus status, String code, String message, List<FieldMessage> fieldErrors, Map<String, Object> extra) {
+    public ApiException(
+            HttpStatus status, String code, String message, List<FieldMessage> fieldErrors, Map<String, Object> extra) {
         super(message, null, false, false);
         this.status = status;
         this.code = code;
@@ -31,10 +32,21 @@ public class ApiException extends RuntimeException {
         return new ApiException(HttpStatus.UNPROCESSABLE_ENTITY, "QUOTA_EXCEEDED", message);
     }
 
-    public HttpStatus status() { return status; }
-    public String code() { return code; }
-    public List<FieldMessage> fieldErrors() { return fieldErrors; }
-    public Map<String, Object> extra() { return extra; }
+    public HttpStatus status() {
+        return status;
+    }
+
+    public String code() {
+        return code;
+    }
+
+    public List<FieldMessage> fieldErrors() {
+        return fieldErrors;
+    }
+
+    public Map<String, Object> extra() {
+        return extra;
+    }
 
     public record FieldMessage(String field, String message) {}
 }

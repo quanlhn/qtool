@@ -14,14 +14,29 @@ import org.springframework.beans.factory.annotation.Autowired;
 /** US1/AC6 — FR-02-R09, SC-001: one in-web notification plus at most one message per chosen channel. */
 class ReminderDeliveryTests extends ApiTestSupport {
     private static final Instant NOW = Instant.parse("2030-03-01T00:00:00Z");
-    @Autowired private ReminderScheduler scheduler;
+
+    @Autowired
+    private ReminderScheduler scheduler;
 
     @BeforeEach
-    void pin() { clock.set(NOW); }
+    void pin() {
+        clock.set(NOW);
+    }
 
     private JsonNode create(Session s, String title) throws Exception {
-        return body(post("/api/reminders", s, Map.of("title", title, "content", "bí mật", "localDueAt", "2030-03-01T09:00", "timeZone", "Asia/Ho_Chi_Minh"))
-            .andExpect(status().isCreated()));
+        return body(post(
+                        "/api/reminders",
+                        s,
+                        Map.of(
+                                "title",
+                                title,
+                                "content",
+                                "bí mật",
+                                "localDueAt",
+                                "2030-03-01T09:00",
+                                "timeZone",
+                                "Asia/Ho_Chi_Minh"))
+                .andExpect(status().isCreated()));
     }
 
     @Test
@@ -29,7 +44,8 @@ class ReminderDeliveryTests extends ApiTestSupport {
         Session a = register();
         linkChannels(a, 901L, "a-browser-1");
         post("/api/push/devices", a, Map.of("token", "a-browser-2")).andExpect(status().isNoContent());
-        put("/api/notification-settings", a, Map.of("reminderPush", true, "reminderTelegram", true)).andExpect(status().isOk());
+        put("/api/notification-settings", a, Map.of("reminderPush", true, "reminderTelegram", true))
+                .andExpect(status().isOk());
         JsonNode r = create(a, "Gọi điện");
         JsonNode done = create(a, "Đã xong");
         JsonNode gone = create(a, "Đã xóa");
@@ -43,11 +59,16 @@ class ReminderDeliveryTests extends ApiTestSupport {
         scheduler.runDue();
         assertThat(telegram.to(901)).hasSize(confirmations + 1);
         String text = telegram.to(901).get(confirmations).text();
-        assertThat(text).contains("Gọi điện").contains("01/03/2030 09:00 (Asia/Ho_Chi_Minh)").doesNotContain("bí mật");
+        assertThat(text)
+                .contains("Gọi điện")
+                .contains("01/03/2030 09:00 (Asia/Ho_Chi_Minh)")
+                .doesNotContain("bí mật");
         assertThat(push.to("a-browser-1")).hasSize(1);
         assertThat(push.to("a-browser-2")).hasSize(1);
-        assertThat(push.to("a-browser-1").get(0).text()).endsWith("|/tools/reminders/" + r.get("id").asText());
-        assertThat(body(get("/api/notifications", a)).get("unreadCount").asInt()).isEqualTo(1);
+        assertThat(push.to("a-browser-1").get(0).text())
+                .endsWith("|/tools/reminders/" + r.get("id").asText());
+        assertThat(body(get("/api/notifications", a)).get("unreadCount").asInt())
+                .isEqualTo(1);
     }
 
     @Test
@@ -55,7 +76,8 @@ class ReminderDeliveryTests extends ApiTestSupport {
         Session a = register(), b = register();
         linkChannels(a, 911L, "a-only");
         linkChannels(b, 912L, "b-only");
-        put("/api/notification-settings", b, Map.of("reminderPush", true, "reminderTelegram", true)).andExpect(status().isOk());
+        put("/api/notification-settings", b, Map.of("reminderPush", true, "reminderTelegram", true))
+                .andExpect(status().isOk());
         create(a, "Chỉ trong web");
         clock.set(Instant.parse("2030-03-01T03:00:00Z"));
         scheduler.runDue();
@@ -63,6 +85,7 @@ class ReminderDeliveryTests extends ApiTestSupport {
         assertThat(push.to("a-only")).isEmpty();
         assertThat(telegram.to(912)).hasSize(1);
         assertThat(push.to("b-only")).isEmpty();
-        assertThat(body(get("/api/notifications", a)).get("unreadCount").asInt()).isEqualTo(1);
+        assertThat(body(get("/api/notifications", a)).get("unreadCount").asInt())
+                .isEqualTo(1);
     }
 }

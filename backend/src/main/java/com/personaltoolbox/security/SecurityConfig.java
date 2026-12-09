@@ -35,26 +35,27 @@ public class SecurityConfig {
 
     @Bean
     SecurityFilterChain api(HttpSecurity http, ObjectMapper json) throws Exception {
-        http
-            .csrf(csrf -> csrf
-                .csrfTokenRepository(CookieCsrfTokenRepository.withHttpOnlyFalse())
-                .csrfTokenRequestHandler(new SpaCsrfTokenRequestHandler()))
-            .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
-            .httpBasic(b -> b.disable())
-            .formLogin(f -> f.disable())
-            .logout(l -> l.disable())
-            .requestCache(c -> c.disable())
-            .authorizeHttpRequests(a -> a
-                .requestMatchers(PUBLIC_AUTH.toArray(String[]::new)).permitAll()
-                .requestMatchers("/api/**").authenticated()
-                .anyRequest().permitAll())
-            .oauth2ResourceServer(o -> o
-                .bearerTokenResolver(cookieTokenResolver())
-                .jwt(Customizer.withDefaults())
-                .authenticationEntryPoint((req, res, ex) -> write(json, res, 401, "UNAUTHENTICATED", "Vui lòng đăng nhập.")))
-            .exceptionHandling(e -> e
-                .authenticationEntryPoint((req, res, ex) -> write(json, res, 401, "UNAUTHENTICATED", "Vui lòng đăng nhập."))
-                .accessDeniedHandler((req, res, ex) -> write(json, res, 403, "CSRF_REJECTED", "Yêu cầu không hợp lệ, hãy tải lại trang.")));
+        http.csrf(csrf -> csrf.csrfTokenRepository(CookieCsrfTokenRepository.withHttpOnlyFalse())
+                        .csrfTokenRequestHandler(new SpaCsrfTokenRequestHandler()))
+                .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
+                .httpBasic(b -> b.disable())
+                .formLogin(f -> f.disable())
+                .logout(l -> l.disable())
+                .requestCache(c -> c.disable())
+                .authorizeHttpRequests(a -> a.requestMatchers(PUBLIC_AUTH.toArray(String[]::new))
+                        .permitAll()
+                        .requestMatchers("/api/**")
+                        .authenticated()
+                        .anyRequest()
+                        .permitAll())
+                .oauth2ResourceServer(o -> o.bearerTokenResolver(cookieTokenResolver())
+                        .jwt(Customizer.withDefaults())
+                        .authenticationEntryPoint(
+                                (req, res, ex) -> write(json, res, 401, "UNAUTHENTICATED", "Vui lòng đăng nhập.")))
+                .exceptionHandling(e -> e.authenticationEntryPoint(
+                                (req, res, ex) -> write(json, res, 401, "UNAUTHENTICATED", "Vui lòng đăng nhập."))
+                        .accessDeniedHandler((req, res, ex) ->
+                                write(json, res, 403, "CSRF_REJECTED", "Yêu cầu không hợp lệ, hãy tải lại trang.")));
         return http.build();
     }
 
@@ -72,7 +73,8 @@ public class SecurityConfig {
         };
     }
 
-    private static void write(ObjectMapper json, HttpServletResponse res, int status, String code, String message) throws IOException {
+    private static void write(ObjectMapper json, HttpServletResponse res, int status, String code, String message)
+            throws IOException {
         res.setStatus(status);
         res.setContentType(MediaType.APPLICATION_JSON_VALUE);
         res.setCharacterEncoding("UTF-8");

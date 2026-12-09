@@ -43,7 +43,8 @@ public class NoteController {
     }
 
     @PutMapping("/{id}")
-    NoteDtos.NoteView update(@AuthenticationPrincipal Jwt jwt, @PathVariable UUID id, @RequestBody NoteDtos.NoteInput body) {
+    NoteDtos.NoteView update(
+            @AuthenticationPrincipal Jwt jwt, @PathVariable UUID id, @RequestBody NoteDtos.NoteInput body) {
         return notes.update(CurrentUser.id(jwt), id, body);
     }
 

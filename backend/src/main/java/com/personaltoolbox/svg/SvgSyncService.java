@@ -72,12 +72,16 @@ public class SvgSyncService {
     /** Returns true when stored, false when the same bytes were already there (FR-06-S04). */
     @Transactional
     public boolean putItem(UUID owner, UUID collectionId, String itemId, SvgDtos.ItemUpload input) {
-        SvgCollection collection = collections.lockById(collectionId).filter(c -> c.getOwnerId().equals(owner)).orElseThrow(ApiException::notFound);
+        SvgCollection collection = collections
+                .lockById(collectionId)
+                .filter(c -> c.getOwnerId().equals(owner))
+                .orElseThrow(ApiException::notFound);
         FieldErrors errors = new FieldErrors();
         if (!ITEM_ID.matcher(itemId).matches()) errors.add("id", "ID mục không hợp lệ.");
         String name = input.name() == null ? "" : input.name().strip();
         if (name.isEmpty() || name.length() > 255) errors.add("name", "Tên tệp 1–255 ký tự.");
-        if (input.sha256() == null || !SHA.matcher(input.sha256()).matches()) errors.add("sha256", "SHA-256 không hợp lệ.");
+        if (input.sha256() == null || !SHA.matcher(input.sha256()).matches())
+            errors.add("sha256", "SHA-256 không hợp lệ.");
         if (input.sizeBytes() == null || input.sizeBytes() < 1) errors.add("sizeBytes", "Kích thước không hợp lệ.");
         errors.throwIfAny();
         if (input.sizeBytes() > MAX_ITEM_BYTES) throw ApiException.quota("Mục \"" + name + "\" vượt 1 MiB.");
@@ -102,7 +106,8 @@ public class SvgSyncService {
         if (count > MAX_ITEMS || total > MAX_TOTAL_BYTES) {
             throw ApiException.quota("Vượt hạn mức 2.000 mục / 50 MiB cho bộ SVG.");
         }
-        SvgAccountItem item = existing.orElseGet(() -> new SvgAccountItem(collection.getId(), itemId, owner, clock.instant()));
+        SvgAccountItem item =
+                existing.orElseGet(() -> new SvgAccountItem(collection.getId(), itemId, owner, clock.instant()));
         item.upload(name, bytes, input.sha256());
         items.save(item);
         return true;
@@ -117,7 +122,10 @@ public class SvgSyncService {
     /** Makes the account collection match the listed IDs and name in one transaction (FR-06-S03/S04). */
     @Transactional
     public SvgDtos.CollectionView commit(UUID owner, UUID collectionId, SvgDtos.CommitInput input) {
-        SvgCollection collection = collections.lockById(collectionId).filter(c -> c.getOwnerId().equals(owner)).orElseThrow(ApiException::notFound);
+        SvgCollection collection = collections
+                .lockById(collectionId)
+                .filter(c -> c.getOwnerId().equals(owner))
+                .orElseThrow(ApiException::notFound);
         FieldErrors errors = new FieldErrors();
         String name = name(errors, input.name());
         Set<String> ids = new LinkedHashSet<>(input.itemIds() == null ? List.of() : input.itemIds());
@@ -128,7 +136,12 @@ public class SvgSyncService {
         List<String> missing = new ArrayList<>(ids);
         missing.removeAll(uploaded);
         if (!missing.isEmpty()) {
-            throw new ApiException(HttpStatus.CONFLICT, "ITEMS_MISSING", "Một số mục chưa được tải lên.", List.of(), Map.of("missingItemIds", missing));
+            throw new ApiException(
+                    HttpStatus.CONFLICT,
+                    "ITEMS_MISSING",
+                    "Một số mục chưa được tải lên.",
+                    List.of(),
+                    Map.of("missingItemIds", missing));
         }
         items.commit(collectionId, ids);
         items.deleteOthers(collectionId, ids);
@@ -138,7 +151,10 @@ public class SvgSyncService {
     }
 
     private void owned(UUID owner, UUID collectionId) {
-        collections.findById(collectionId).filter(c -> c.getOwnerId().equals(owner)).orElseThrow(ApiException::notFound);
+        collections
+                .findById(collectionId)
+                .filter(c -> c.getOwnerId().equals(owner))
+                .orElseThrow(ApiException::notFound);
     }
 
     private static String name(FieldErrors errors, String raw) {
@@ -158,8 +174,10 @@ public class SvgSyncService {
     /** Coarse server check only; readers always run the full frontend safety check before display (research R8). */
     static boolean looksLikeSvg(byte[] bytes) {
         String text;
-        if (bytes.length >= 2 && (bytes[0] & 0xFF) == 0xFE && (bytes[1] & 0xFF) == 0xFF) text = new String(bytes, StandardCharsets.UTF_16BE);
-        else if (bytes.length >= 2 && (bytes[0] & 0xFF) == 0xFF && (bytes[1] & 0xFF) == 0xFE) text = new String(bytes, StandardCharsets.UTF_16LE);
+        if (bytes.length >= 2 && (bytes[0] & 0xFF) == 0xFE && (bytes[1] & 0xFF) == 0xFF)
+            text = new String(bytes, StandardCharsets.UTF_16BE);
+        else if (bytes.length >= 2 && (bytes[0] & 0xFF) == 0xFF && (bytes[1] & 0xFF) == 0xFE)
+            text = new String(bytes, StandardCharsets.UTF_16LE);
         else text = new String(bytes, StandardCharsets.UTF_8);
         text = text.replace("﻿", "").stripLeading();
         return text.startsWith("<") && text.contains("<svg");

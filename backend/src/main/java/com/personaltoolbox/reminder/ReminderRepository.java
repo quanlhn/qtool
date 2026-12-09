@@ -16,8 +16,9 @@ public interface ReminderRepository extends JpaRepository<Reminder, UUID> {
     long countByOwnerId(UUID ownerId);
 
     /** Unfinished reminders due in [from, to) for the daily digest (FR-17-T01). */
-    @Query("select r from Reminder r where r.ownerId = :ownerId and r.status <> com.personaltoolbox.reminder.ReminderStatus.COMPLETED "
-        + "and r.dueAt >= :from and r.dueAt < :to order by r.dueAt")
+    @Query(
+            "select r from Reminder r where r.ownerId = :ownerId and r.status <> com.personaltoolbox.reminder.ReminderStatus.COMPLETED "
+                    + "and r.dueAt >= :from and r.dueAt < :to order by r.dueAt")
     List<Reminder> dueBetween(UUID ownerId, Instant from, Instant to);
 
     /**
@@ -25,7 +26,10 @@ public interface ReminderRepository extends JpaRepository<Reminder, UUID> {
      * The unique constraint keeps it idempotent across reruns, restarts and parallel instances (FR-02-R03, research R6).
      */
     @Modifying
-    @Query(nativeQuery = true, value = """
+    @Query(
+            nativeQuery = true,
+            value =
+                    """
         WITH due AS (
             UPDATE reminder SET status = 'DUE', updated_at = :now
             WHERE status = 'PENDING' AND due_at <= :now

@@ -19,37 +19,53 @@ public class DailyDigest {
     @Id
     @Column(name = "owner_id")
     private UUID ownerId;
+
     @Column(nullable = false)
     private boolean enabled;
+
     @Column(name = "include_news", nullable = false)
     private boolean includeNews;
+
     @Column(name = "include_weather", nullable = false)
     private boolean includeWeather;
+
     @Column(name = "include_calendar", nullable = false)
     private boolean includeCalendar;
+
     @Column(name = "include_today", nullable = false)
     private boolean includeToday;
+
     @Column(name = "news_language", nullable = false, length = 2)
     private String newsLanguage;
+
     @Column(name = "news_topics", nullable = false, length = 200)
     private String newsTopics;
+
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 32)
     private City city;
+
     @Column(name = "days_of_week", nullable = false)
     private short daysOfWeek;
+
     @Column(name = "send_time", nullable = false)
     private LocalTime sendTime;
+
     @Column(name = "time_zone", nullable = false, length = 64)
     private String timeZone;
+
     @Column(name = "via_push", nullable = false)
     private boolean viaPush;
+
     @Column(name = "via_telegram", nullable = false)
     private boolean viaTelegram;
+
     @Column(name = "next_run_at")
     private Instant nextRunAt;
+
     @Column(name = "last_sent_at")
     private Instant lastSentAt;
+
     @Column(name = "updated_at", nullable = false)
     private Instant updatedAt;
 
@@ -78,7 +94,8 @@ public class DailyDigest {
         this.includeCalendar = v.includeCalendar();
         this.includeToday = v.includeToday();
         this.newsLanguage = v.newsLanguage();
-        this.newsTopics = String.join(",", v.newsTopics().stream().map(Enum::name).toList());
+        this.newsTopics =
+                String.join(",", v.newsTopics().stream().map(Enum::name).toList());
         this.city = v.city();
         this.daysOfWeek = (short) v.daysMask();
         this.sendTime = v.sendTime();
@@ -89,22 +106,69 @@ public class DailyDigest {
         this.updatedAt = now;
     }
 
-    public UUID getOwnerId() { return ownerId; }
-    public boolean isEnabled() { return enabled; }
-    public boolean isIncludeNews() { return includeNews; }
-    public boolean isIncludeWeather() { return includeWeather; }
-    public boolean isIncludeCalendar() { return includeCalendar; }
-    public boolean isIncludeToday() { return includeToday; }
-    public String getNewsLanguage() { return newsLanguage; }
-    public List<NewsTopic> getNewsTopics() {
-        return newsTopics.isEmpty() ? List.of() : Arrays.stream(newsTopics.split(",")).map(NewsTopic::valueOf).toList();
+    public UUID getOwnerId() {
+        return ownerId;
     }
-    public City getCity() { return city; }
-    public int getDaysOfWeek() { return daysOfWeek; }
-    public LocalTime getSendTime() { return sendTime; }
-    public String getTimeZone() { return timeZone; }
-    public boolean isViaPush() { return viaPush; }
-    public boolean isViaTelegram() { return viaTelegram; }
-    public Instant getNextRunAt() { return nextRunAt; }
-    public Instant getLastSentAt() { return lastSentAt; }
+
+    public boolean isEnabled() {
+        return enabled;
+    }
+
+    public boolean isIncludeNews() {
+        return includeNews;
+    }
+
+    public boolean isIncludeWeather() {
+        return includeWeather;
+    }
+
+    public boolean isIncludeCalendar() {
+        return includeCalendar;
+    }
+
+    public boolean isIncludeToday() {
+        return includeToday;
+    }
+
+    public String getNewsLanguage() {
+        return newsLanguage;
+    }
+
+    public List<NewsTopic> getNewsTopics() {
+        return newsTopics.isEmpty()
+                ? List.of()
+                : Arrays.stream(newsTopics.split(",")).map(NewsTopic::valueOf).toList();
+    }
+
+    public City getCity() {
+        return city;
+    }
+
+    public int getDaysOfWeek() {
+        return daysOfWeek;
+    }
+
+    public LocalTime getSendTime() {
+        return sendTime;
+    }
+
+    public String getTimeZone() {
+        return timeZone;
+    }
+
+    public boolean isViaPush() {
+        return viaPush;
+    }
+
+    public boolean isViaTelegram() {
+        return viaTelegram;
+    }
+
+    public Instant getNextRunAt() {
+        return nextRunAt;
+    }
+
+    public Instant getLastSentAt() {
+        return lastSentAt;
+    }
 }

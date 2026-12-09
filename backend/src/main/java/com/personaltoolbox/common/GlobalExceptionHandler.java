@@ -46,19 +46,22 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(HttpRequestMethodNotSupportedException.class)
     ResponseEntity<Map<String, Object>> method(HttpRequestMethodNotSupportedException ex) {
-        return ResponseEntity.status(HttpStatus.METHOD_NOT_ALLOWED).body(body("NOT_FOUND", "Không tìm thấy.", List.of()));
+        return ResponseEntity.status(HttpStatus.METHOD_NOT_ALLOWED)
+                .body(body("NOT_FOUND", "Không tìm thấy.", List.of()));
     }
 
     /** Concurrent save raced past the explicit version check (FR-03-G04); client reloads the current note. */
     @ExceptionHandler(ObjectOptimisticLockingFailureException.class)
     ResponseEntity<Map<String, Object>> optimistic(ObjectOptimisticLockingFailureException ex) {
-        return ResponseEntity.status(HttpStatus.CONFLICT).body(body("VERSION_CONFLICT", "Dữ liệu đã được sửa ở nơi khác.", List.of()));
+        return ResponseEntity.status(HttpStatus.CONFLICT)
+                .body(body("VERSION_CONFLICT", "Dữ liệu đã được sửa ở nơi khác.", List.of()));
     }
 
     @ExceptionHandler(Exception.class)
     ResponseEntity<Map<String, Object>> unexpected(Exception ex) {
         // Only the type: messages of persistence exceptions may echo user content (FR-COM-09).
         log.error("Unhandled exception {}", ex.getClass().getName());
-        return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(body("INTERNAL_ERROR", "Máy chủ đang gặp lỗi, hãy thử lại.", List.of()));
+        return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+                .body(body("INTERNAL_ERROR", "Máy chủ đang gặp lỗi, hãy thử lại.", List.of()));
     }
 }

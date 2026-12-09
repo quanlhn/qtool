@@ -13,14 +13,19 @@ import java.util.UUID;
 public class Notification {
     @Id
     private UUID id;
+
     @Column(name = "owner_id", nullable = false)
     private UUID ownerId;
+
     @Column(name = "reminder_id", nullable = false)
     private UUID reminderId;
+
     @Column(name = "schedule_version", nullable = false)
     private int scheduleVersion;
+
     @Column(name = "created_at", nullable = false)
     private Instant createdAt;
+
     @Column(name = "read_at")
     private Instant readAt;
 

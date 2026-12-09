@@ -14,7 +14,8 @@ public interface NotificationRepository extends JpaRepository<Notification, UUID
 
     long countByOwnerIdAndReadAtIsNull(UUID ownerId);
 
-    @Query("""
+    @Query(
+            """
         select new com.personaltoolbox.notification.NotificationDtos$NotificationItem(
             n.id, r.id, r.title, r.dueAt, r.timeZone, n.createdAt, n.readAt)
         from Notification n join com.personaltoolbox.reminder.Reminder r on r.id = n.reminderId

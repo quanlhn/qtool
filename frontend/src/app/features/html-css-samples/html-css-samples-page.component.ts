@@ -1,10 +1,63 @@
-import { ChangeDetectionStrategy,Component,computed,signal } from '@angular/core';
-import { ToolPageComponent } from '../../shared/tool-page.component';
-import { CopyCodeComponent } from '../../shared/copy-code.component';
-import { UI_SAMPLES } from './data/ui-samples';
-import { UiSamplePreviewComponent } from './ui-sample-preview.component';
-@Component({selector:'app-html-css-samples-page',imports:[ToolPageComponent,CopyCodeComponent,UiSamplePreviewComponent],changeDetection:ChangeDetectionStrategy.OnPush,
- template:`<app-tool-page title="Mẫu HTML/CSS"><label for="ui-sample">Chọn mẫu và biến thể</label><select #choice id="ui-sample" [value]="sampleId()" (change)="sampleId.set(choice.value)">@for(item of samples;track item.id){<option [value]="item.id">{{item.title}}</option>}</select>
- <h2>{{selected().title}}</h2><app-ui-sample-preview [sampleId]="selected().id" /><div class="code-grid"><app-copy-code label="HTML" [value]="selected().html" /><app-copy-code label="CSS" [value]="selected().css" /></div></app-tool-page>`,
- styles:[`select{display:block;padding:.75rem;max-width:100%;margin-top:.5rem}.code-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:1rem;margin-top:1rem}@media(max-width:900px){.code-grid{grid-template-columns:minmax(0,1fr)}}`]})
-export class HtmlCssSamplesPageComponent {readonly samples=UI_SAMPLES;readonly sampleId=signal(UI_SAMPLES[0].id);readonly selected=computed(()=>UI_SAMPLES.find(s=>s.id===this.sampleId())??UI_SAMPLES[0]);}
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  signal,
+} from "@angular/core";
+import { ToolPageComponent } from "../../shared/tool-page.component";
+import { CopyCodeComponent } from "../../shared/copy-code.component";
+import { UI_SAMPLES } from "./data/ui-samples";
+import { UiSamplePreviewComponent } from "./ui-sample-preview.component";
+@Component({
+  selector: "app-html-css-samples-page",
+  imports: [ToolPageComponent, CopyCodeComponent, UiSamplePreviewComponent],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  template: `<app-tool-page title="Mẫu HTML/CSS"
+    ><label for="ui-sample">Chọn mẫu và biến thể</label
+    ><select
+      #choice
+      id="ui-sample"
+      [value]="sampleId()"
+      (change)="sampleId.set(choice.value)"
+    >
+      @for (item of samples; track item.id) {
+        <option [value]="item.id">{{ item.title }}</option>
+      }
+    </select>
+    <h2>{{ selected().title }}</h2>
+    <app-ui-sample-preview [sampleId]="selected().id" />
+    <div class="code-grid">
+      <app-copy-code label="HTML" [value]="selected().html" /><app-copy-code
+        label="CSS"
+        [value]="selected().css"
+      /></div
+  ></app-tool-page>`,
+  styles: [
+    `
+      select {
+        display: block;
+        padding: 0.75rem;
+        max-width: 100%;
+        margin-top: 0.5rem;
+      }
+      .code-grid {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+        gap: 1rem;
+        margin-top: 1rem;
+      }
+      @media (max-width: 900px) {
+        .code-grid {
+          grid-template-columns: minmax(0, 1fr);
+        }
+      }
+    `,
+  ],
+})
+export class HtmlCssSamplesPageComponent {
+  readonly samples = UI_SAMPLES;
+  readonly sampleId = signal(UI_SAMPLES[0].id);
+  readonly selected = computed(
+    () => UI_SAMPLES.find((s) => s.id === this.sampleId()) ?? UI_SAMPLES[0],
+  );
+}

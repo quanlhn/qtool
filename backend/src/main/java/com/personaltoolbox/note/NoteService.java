@@ -47,10 +47,15 @@ public class NoteService {
     @Transactional
     public NoteDtos.NoteView update(UUID owner, UUID id, NoteDtos.NoteInput input) {
         Note note = find(owner, id);
-        if (input.version() == null) new FieldErrors().add("version", "Thiếu phiên bản.").throwIfAny();
+        if (input.version() == null)
+            new FieldErrors().add("version", "Thiếu phiên bản.").throwIfAny();
         if (!input.version().equals(note.getVersion())) {
-            throw new ApiException(HttpStatus.CONFLICT, "VERSION_CONFLICT", "Ghi chú đã được sửa ở nơi khác.",
-                List.of(), Map.of("current", NoteDtos.NoteView.of(note)));
+            throw new ApiException(
+                    HttpStatus.CONFLICT,
+                    "VERSION_CONFLICT",
+                    "Ghi chú đã được sửa ở nơi khác.",
+                    List.of(),
+                    Map.of("current", NoteDtos.NoteView.of(note)));
         }
         apply(note, input);
         return NoteDtos.NoteView.of(notes.saveAndFlush(note));

@@ -35,7 +35,10 @@ public class JwtService {
     private final Clock clock;
     private final boolean secureCookie;
 
-    public JwtService(@Value("${app.jwt.secret:}") String secret, @Value("${app.cookie.secure:false}") boolean secureCookie, Clock clock) {
+    public JwtService(
+            @Value("${app.jwt.secret:}") String secret,
+            @Value("${app.cookie.secure:false}") boolean secureCookie,
+            Clock clock) {
         byte[] bytes;
         if (secret == null || secret.isBlank()) {
             bytes = new byte[32];
@@ -53,7 +56,9 @@ public class JwtService {
 
     @Bean
     JwtDecoder jwtDecoder() {
-        return NimbusJwtDecoder.withSecretKey(key).macAlgorithm(MacAlgorithm.HS256).build();
+        return NimbusJwtDecoder.withSecretKey(key)
+                .macAlgorithm(MacAlgorithm.HS256)
+                .build();
     }
 
     public record Issued(String token, Instant expiresAt) {}
@@ -62,12 +67,14 @@ public class JwtService {
         Instant now = clock.instant();
         Instant expiresAt = now.atZone(ZoneOffset.UTC).plusMonths(1).toInstant();
         JwtClaimsSet claims = JwtClaimsSet.builder()
-            .subject(userId.toString())
-            .claim("username", username)
-            .issuedAt(now)
-            .expiresAt(expiresAt)
-            .build();
-        String token = encoder.encode(JwtEncoderParameters.from(JwsHeader.with(MacAlgorithm.HS256).build(), claims)).getTokenValue();
+                .subject(userId.toString())
+                .claim("username", username)
+                .issuedAt(now)
+                .expiresAt(expiresAt)
+                .build();
+        String token = encoder.encode(JwtEncoderParameters.from(
+                        JwsHeader.with(MacAlgorithm.HS256).build(), claims))
+                .getTokenValue();
         return new Issued(token, expiresAt);
     }
 
@@ -81,6 +88,11 @@ public class JwtService {
 
     private ResponseCookie cookie(String value, Duration maxAge) {
         return ResponseCookie.from(SecurityConfig.SESSION_COOKIE, value)
-            .httpOnly(true).secure(secureCookie).sameSite("Lax").path("/").maxAge(maxAge).build();
+                .httpOnly(true)
+                .secure(secureCookie)
+                .sameSite("Lax")
+                .path("/")
+                .maxAge(maxAge)
+                .build();
     }
 }

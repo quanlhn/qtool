@@ -29,10 +29,13 @@ class FcmPushApi implements PushGateway {
     private final ChannelDtos.PushConfig web;
     private final RestClient http;
 
-    FcmPushApi(@Value("${app.firebase.credentials:}") String credentialsPath,
-               @Value("${app.firebase.web-api-key:}") String apiKey, @Value("${app.firebase.web-app-id:}") String appId,
-               @Value("${app.firebase.web-sender-id:}") String senderId, @Value("${app.firebase.vapid-key:}") String vapidKey,
-               RestClient.Builder builder) {
+    FcmPushApi(
+            @Value("${app.firebase.credentials:}") String credentialsPath,
+            @Value("${app.firebase.web-api-key:}") String apiKey,
+            @Value("${app.firebase.web-app-id:}") String appId,
+            @Value("${app.firebase.web-sender-id:}") String senderId,
+            @Value("${app.firebase.vapid-key:}") String vapidKey,
+            RestClient.Builder builder) {
         GoogleCredentials creds = null;
         String project = "";
         if (credentialsPath != null && !credentialsPath.isBlank()) {
@@ -41,19 +44,26 @@ class FcmPushApi implements PushGateway {
                 creds = account.createScoped(List.of(SCOPE));
                 project = account.getProjectId() == null ? "" : account.getProjectId();
             } catch (IOException | RuntimeException e) {
-                log.error("FIREBASE_CREDENTIALS could not be read: {}", e.getClass().getSimpleName());
+                log.error(
+                        "FIREBASE_CREDENTIALS could not be read: {}",
+                        e.getClass().getSimpleName());
             }
         }
         this.credentials = creds;
         this.projectId = project;
         boolean ok = creds != null && !project.isEmpty() && notBlank(apiKey, appId, senderId, vapidKey);
-        this.web = ok ? new ChannelDtos.PushConfig(true, apiKey.strip(), project, senderId.strip(), appId.strip(), vapidKey.strip())
-            : new ChannelDtos.PushConfig(false, null, null, null, null, null);
+        this.web = ok
+                ? new ChannelDtos.PushConfig(
+                        true, apiKey.strip(), project, senderId.strip(), appId.strip(), vapidKey.strip())
+                : new ChannelDtos.PushConfig(false, null, null, null, null, null);
         var timeouts = new SimpleClientHttpRequestFactory();
         timeouts.setConnectTimeout(5_000);
         timeouts.setReadTimeout(10_000);
-        this.http = builder.baseUrl("https://fcm.googleapis.com").requestFactory(timeouts).build();
-        if (!ok) log.info("Firebase push is not configured (FIREBASE_CREDENTIALS and FIREBASE_WEB_* / FIREBASE_VAPID_KEY).");
+        this.http = builder.baseUrl("https://fcm.googleapis.com")
+                .requestFactory(timeouts)
+                .build();
+        if (!ok)
+            log.info("Firebase push is not configured (FIREBASE_CREDENTIALS and FIREBASE_WEB_* / FIREBASE_VAPID_KEY).");
     }
 
     private static boolean notBlank(String... values) {
@@ -77,15 +87,26 @@ class FcmPushApi implements PushGateway {
         try {
             credentials.refreshIfExpired();
             String bearer = credentials.getAccessToken().getTokenValue();
-            Map<String, Object> message = Map.of("message", Map.of("token", token,
-                "webpush", Map.of("data", data, "headers", Map.of("Urgency", "high", "TTL", "86400"))));
-            http.post().uri("/v1/projects/{project}/messages:send", projectId).header("Authorization", "Bearer " + bearer)
-                .contentType(MediaType.APPLICATION_JSON).body(message).retrieve().toBodilessEntity();
+            Map<String, Object> message = Map.of(
+                    "message",
+                    Map.of(
+                            "token",
+                            token,
+                            "webpush",
+                            Map.of("data", data, "headers", Map.of("Urgency", "high", "TTL", "86400"))));
+            http.post()
+                    .uri("/v1/projects/{project}/messages:send", projectId)
+                    .header("Authorization", "Bearer " + bearer)
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .body(message)
+                    .retrieve()
+                    .toBodilessEntity();
             return Delivery.SENT;
         } catch (HttpClientErrorException e) {
             // UNREGISTERED (404) or a malformed registration token (400) → stop sending to it.
             int status = e.getStatusCode().value();
-            boolean gone = status == 404 || (status == 400 && e.getResponseBodyAsString().contains("registration token"));
+            boolean gone = status == 404
+                    || (status == 400 && e.getResponseBodyAsString().contains("registration token"));
             log.warn("FCM send rejected: HTTP {}", status);
             return gone ? Delivery.GONE : Delivery.FAILED;
         } catch (IOException | RestClientException e) {

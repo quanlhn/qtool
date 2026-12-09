@@ -8,13 +8,16 @@ public class TestToolboxApplication {
     public static void main(String[] args) throws Exception {
         EmbeddedPostgres pg = EmbeddedPostgres.builder().start();
         Runtime.getRuntime().addShutdownHook(new Thread(() -> {
-            try { pg.close(); } catch (Exception ignored) { }
+            try {
+                pg.close();
+            } catch (Exception ignored) {
+            }
         }));
         SpringApplication app = new SpringApplication(ToolboxApplication.class);
         app.setDefaultProperties(java.util.Map.of(
-            "spring.datasource.url", pg.getJdbcUrl("postgres", "postgres"),
-            "spring.datasource.username", "postgres",
-            "spring.datasource.password", ""));
+                "spring.datasource.url", pg.getJdbcUrl("postgres", "postgres"),
+                "spring.datasource.username", "postgres",
+                "spring.datasource.password", ""));
         app.run(args);
     }
 }

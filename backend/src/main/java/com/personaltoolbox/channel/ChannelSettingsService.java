@@ -29,8 +29,14 @@ public class ChannelSettingsService {
     private final UserAccountRepository users;
     private final Clock clock;
 
-    ChannelSettingsService(NotificationSettingsRepository settings, PushDeviceRepository devices, TelegramGateway telegram, PushGateway push,
-                           ChannelSender sender, UserAccountRepository users, Clock clock) {
+    ChannelSettingsService(
+            NotificationSettingsRepository settings,
+            PushDeviceRepository devices,
+            TelegramGateway telegram,
+            PushGateway push,
+            ChannelSender sender,
+            UserAccountRepository users,
+            Clock clock) {
         this.settings = settings;
         this.devices = devices;
         this.telegram = telegram;
@@ -42,15 +48,22 @@ public class ChannelSettingsService {
 
     @Transactional(readOnly = true)
     public ChannelDtos.SettingsView view(UUID owner) {
-        NotificationSettings s = settings.findById(owner).orElseGet(() -> new NotificationSettings(owner, clock.instant()));
-        return new ChannelDtos.SettingsView(s.isReminderPush(), s.isReminderTelegram(),
-            new ChannelDtos.TelegramState(telegram.configured(), s.getTelegramChatId() != null, telegram.configured() ? telegram.botUsername() : null),
-            new ChannelDtos.PushState(push.configured(), devices.countByOwnerId(owner)));
+        NotificationSettings s =
+                settings.findById(owner).orElseGet(() -> new NotificationSettings(owner, clock.instant()));
+        return new ChannelDtos.SettingsView(
+                s.isReminderPush(),
+                s.isReminderTelegram(),
+                new ChannelDtos.TelegramState(
+                        telegram.configured(),
+                        s.getTelegramChatId() != null,
+                        telegram.configured() ? telegram.botUsername() : null),
+                new ChannelDtos.PushState(push.configured(), devices.countByOwnerId(owner)));
     }
 
     @Transactional
     public ChannelDtos.SettingsView update(UUID owner, ChannelDtos.SettingsInput input) {
-        boolean wantPush = Boolean.TRUE.equals(input.reminderPush()), wantTelegram = Boolean.TRUE.equals(input.reminderTelegram());
+        boolean wantPush = Boolean.TRUE.equals(input.reminderPush()),
+                wantTelegram = Boolean.TRUE.equals(input.reminderTelegram());
         FieldErrors errors = new FieldErrors();
         if (wantPush && !sender.pushReady(owner)) errors.add("reminderPush", PUSH_NOT_READY);
         if (wantTelegram && !sender.telegramReady(owner)) errors.add("reminderTelegram", TELEGRAM_NOT_READY);
@@ -83,20 +96,23 @@ public class ChannelSettingsService {
     public String handleStart(long chatId, String code) {
         Instant now = clock.instant();
         if (code.isEmpty()) return "Hãy mở đường dẫn liên kết trong trang Cài đặt thông báo của Personal Toolbox.";
-        var match = settings.findByTelegramLinkCode(code).filter(s -> s.getTelegramLinkExpiresAt() != null && s.getTelegramLinkExpiresAt().isAfter(now));
+        var match = settings.findByTelegramLinkCode(code)
+                .filter(s -> s.getTelegramLinkExpiresAt() != null
+                        && s.getTelegramLinkExpiresAt().isAfter(now));
         if (match.isEmpty()) return "Mã liên kết không hợp lệ hoặc đã hết hạn. Hãy tạo mã mới trong Cài đặt thông báo.";
         NotificationSettings s = match.get();
         settings.unlinkChatFromOthers(chatId, s.getOwnerId());
         s.linkTelegram(chatId, now);
-        String username = users.findById(s.getOwnerId()).map(u -> u.getUsername()).orElse("");
+        String username =
+                users.findById(s.getOwnerId()).map(u -> u.getUsername()).orElse("");
         return "Đã liên kết Personal Toolbox với tài khoản " + username + ".";
     }
 
     public ChannelDtos.SendResults test(UUID owner) {
         String text = "Tin thử từ Personal Toolbox. Kênh này đã sẵn sàng nhận thông báo.";
         return new ChannelDtos.SendResults(List.of(
-            sender.telegram(owner, text),
-            sender.push(owner, "Tin thử từ Personal Toolbox", "Push đã sẵn sàng.", "/settings/notifications")));
+                sender.telegram(owner, text),
+                sender.push(owner, "Tin thử từ Personal Toolbox", "Push đã sẵn sàng.", "/settings/notifications")));
     }
 
     public ChannelDtos.PushConfig pushConfig() {
@@ -108,7 +124,8 @@ public class ChannelSettingsService {
         if (!push.configured()) throw notConfigured("Máy chủ chưa cấu hình push.");
         String token = validToken(input);
         Instant now = clock.instant();
-        devices.findByToken(token).ifPresentOrElse(d -> d.assignTo(owner, now), () -> devices.save(new PushDevice(owner, token, now)));
+        devices.findByToken(token)
+                .ifPresentOrElse(d -> d.assignTo(owner, now), () -> devices.save(new PushDevice(owner, token, now)));
     }
 
     /** Only the caller's own device is removed; unknown or foreign tokens are a no-op. */
@@ -118,13 +135,16 @@ public class ChannelSettingsService {
     }
 
     private static String validToken(ChannelDtos.DeviceInput input) {
-        String token = input == null || input.token() == null ? "" : input.token().strip();
-        if (token.isEmpty() || token.length() > MAX_TOKEN) new FieldErrors().add("token", "Mã trình duyệt không hợp lệ.").throwIfAny();
+        String token =
+                input == null || input.token() == null ? "" : input.token().strip();
+        if (token.isEmpty() || token.length() > MAX_TOKEN)
+            new FieldErrors().add("token", "Mã trình duyệt không hợp lệ.").throwIfAny();
         return token;
     }
 
     private NotificationSettings load(UUID owner) {
-        return settings.findById(owner).orElseGet(() -> settings.save(new NotificationSettings(owner, clock.instant())));
+        return settings.findById(owner)
+                .orElseGet(() -> settings.save(new NotificationSettings(owner, clock.instant())));
     }
 
     private static ApiException notConfigured(String message) {

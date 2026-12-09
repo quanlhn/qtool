@@ -16,17 +16,21 @@ import org.springframework.beans.factory.annotation.Autowired;
 class ReminderApiTests extends ApiTestSupport {
     private static final Instant NOW = Instant.parse("2030-03-01T00:00:00Z");
 
-    @Autowired private ReminderScheduler scheduler;
+    @Autowired
+    private ReminderScheduler scheduler;
 
     @BeforeEach
-    void pin() { clock.set(NOW); }
+    void pin() {
+        clock.set(NOW);
+    }
 
     private Map<String, Object> input(String title, String local, String zone) {
         return Map.of("title", title, "content", "", "localDueAt", local, "timeZone", zone);
     }
 
     private JsonNode create(Session s, String title, String local) throws Exception {
-        return body(post("/api/reminders", s, input(title, local, "Asia/Ho_Chi_Minh")).andExpect(status().isCreated()));
+        return body(post("/api/reminders", s, input(title, local, "Asia/Ho_Chi_Minh"))
+                .andExpect(status().isCreated()));
     }
 
     private JsonNode inbox(Session s) throws Exception {
@@ -41,22 +45,28 @@ class ReminderApiTests extends ApiTestSupport {
         assertThat(first.get("dueAt").asText()).isEqualTo("2030-03-01T02:00:00Z");
         assertThat(first.get("localDueAt").asText()).isEqualTo("2030-03-01T09:00");
         assertThat(first.get("status").asText()).isEqualTo("PENDING");
-        get("/api/reminders", a).andExpect(jsonPath("$[0].title").value("Trước")).andExpect(jsonPath("$[1].title").value("Sau"));
+        get("/api/reminders", a)
+                .andExpect(jsonPath("$[0].title").value("Trước"))
+                .andExpect(jsonPath("$[1].title").value("Sau"));
     }
 
     @Test
     void rejectsPastNonexistentAndInvalidInput() throws Exception {
         Session a = register();
         post("/api/reminders", a, input("Quá khứ", "2030-03-01T06:59", "Asia/Ho_Chi_Minh"))
-            .andExpect(status().isBadRequest()).andExpect(jsonPath("$.fieldErrors[0].field").value("localDueAt"));
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.fieldErrors[0].field").value("localDueAt"));
         // 2030-03-10 02:30 does not exist in New York (DST gap).
         post("/api/reminders", a, input("Gap", "2030-03-10T02:30", "America/New_York"))
-            .andExpect(status().isBadRequest()).andExpect(jsonPath("$.fieldErrors[0].field").value("localDueAt"));
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.fieldErrors[0].field").value("localDueAt"));
         post("/api/reminders", a, input("", "2030-02-30T10:00", "Mars/Base"))
-            .andExpect(status().isBadRequest())
-            .andExpect(jsonPath("$.fieldErrors[*].field").value(org.hamcrest.Matchers.containsInAnyOrder("title", "timeZone", "localDueAt")));
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.fieldErrors[*].field")
+                        .value(org.hamcrest.Matchers.containsInAnyOrder("title", "timeZone", "localDueAt")));
         // Repeated hour at DST end takes the earlier offset (EDT, -04:00).
-        JsonNode repeated = body(post("/api/reminders", a, input("Lặp", "2030-11-03T01:30", "America/New_York")).andExpect(status().isCreated()));
+        JsonNode repeated = body(post("/api/reminders", a, input("Lặp", "2030-11-03T01:30", "America/New_York"))
+                .andExpect(status().isCreated()));
         assertThat(repeated.get("dueAt").asText()).isEqualTo("2030-11-03T05:30:00Z");
     }
 
@@ -71,9 +81,11 @@ class ReminderApiTests extends ApiTestSupport {
         scheduler.runDue();
         JsonNode inbox = inbox(a);
         assertThat(inbox.get("unreadCount").asInt()).isEqualTo(1);
-        assertThat(inbox.get("items").get(0).get("reminderId").asText()).isEqualTo(r.get("id").asText());
+        assertThat(inbox.get("items").get(0).get("reminderId").asText())
+                .isEqualTo(r.get("id").asText());
         assertThat(inbox.get("items").get(0).get("reminderTitle").asText()).isEqualTo("Gọi điện");
-        get("/api/reminders/" + r.get("id").asText(), a).andExpect(jsonPath("$.status").value("DUE"));
+        get("/api/reminders/" + r.get("id").asText(), a)
+                .andExpect(jsonPath("$.status").value("DUE"));
     }
 
     @Test
@@ -82,7 +94,9 @@ class ReminderApiTests extends ApiTestSupport {
         JsonNode done = create(a, "Xong", "2030-03-01T09:00");
         JsonNode gone = create(a, "Xóa", "2030-03-01T09:00");
         post("/api/reminders/" + done.get("id").asText() + "/complete", a, null)
-            .andExpect(status().isOk()).andExpect(jsonPath("$.status").value("COMPLETED")).andExpect(jsonPath("$.completedAt").exists());
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.status").value("COMPLETED"))
+                .andExpect(jsonPath("$.completedAt").exists());
         delete("/api/reminders/" + gone.get("id").asText(), a).andExpect(status().isNoContent());
         clock.set(Instant.parse("2030-03-02T00:00:00Z"));
         scheduler.runDue();
@@ -95,7 +109,8 @@ class ReminderApiTests extends ApiTestSupport {
         Session a = register();
         JsonNode r = create(a, "Họp", "2030-03-01T09:00");
         String path = "/api/reminders/" + r.get("id").asText();
-        put(path, a, input("Họp", "2030-03-01T10:00", "Asia/Ho_Chi_Minh")).andExpect(jsonPath("$.scheduleVersion").value(1));
+        put(path, a, input("Họp", "2030-03-01T10:00", "Asia/Ho_Chi_Minh"))
+                .andExpect(jsonPath("$.scheduleVersion").value(1));
         clock.set(Instant.parse("2030-03-01T02:30:00Z")); // past the old 09:00, before the new 10:00
         scheduler.runDue();
         assertThat(inbox(a).get("unreadCount").asInt()).isZero();
@@ -104,9 +119,11 @@ class ReminderApiTests extends ApiTestSupport {
         assertThat(inbox(a).get("unreadCount").asInt()).isEqualTo(1);
         // Editing only the title keeps status and schedule.
         put(path, a, input("Họp lớn", "2030-03-01T10:00", "Asia/Ho_Chi_Minh"))
-            .andExpect(jsonPath("$.status").value("DUE")).andExpect(jsonPath("$.scheduleVersion").value(1));
+                .andExpect(jsonPath("$.status").value("DUE"))
+                .andExpect(jsonPath("$.scheduleVersion").value(1));
         put(path, a, input("Họp lớn", "2030-03-01T11:00", "Asia/Ho_Chi_Minh"))
-            .andExpect(jsonPath("$.status").value("PENDING")).andExpect(jsonPath("$.scheduleVersion").value(2));
+                .andExpect(jsonPath("$.status").value("PENDING"))
+                .andExpect(jsonPath("$.scheduleVersion").value(2));
         clock.set(Instant.parse("2030-03-01T04:00:00Z"));
         scheduler.runDue();
         assertThat(inbox(a).get("unreadCount").asInt()).isEqualTo(2);

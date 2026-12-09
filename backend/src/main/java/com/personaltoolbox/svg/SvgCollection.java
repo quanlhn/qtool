@@ -12,10 +12,13 @@ import java.util.UUID;
 public class SvgCollection {
     @Id
     private UUID id;
+
     @Column(name = "owner_id", nullable = false)
     private UUID ownerId;
+
     @Column(nullable = false, length = 80)
     private String name;
+
     @Column(name = "updated_at", nullable = false)
     private Instant updatedAt;
 
@@ -33,8 +36,19 @@ public class SvgCollection {
         this.updatedAt = now;
     }
 
-    public UUID getId() { return id; }
-    public UUID getOwnerId() { return ownerId; }
-    public String getName() { return name; }
-    public Instant getUpdatedAt() { return updatedAt; }
+    public UUID getId() {
+        return id;
+    }
+
+    public UUID getOwnerId() {
+        return ownerId;
+    }
+
+    public String getName() {
+        return name;
+    }
+
+    public Instant getUpdatedAt() {
+        return updatedAt;
+    }
 }

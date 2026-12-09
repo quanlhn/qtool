@@ -14,16 +14,22 @@ public class NotificationSettings {
     @Id
     @Column(name = "owner_id")
     private UUID ownerId;
+
     @Column(name = "reminder_push", nullable = false)
     private boolean reminderPush;
+
     @Column(name = "reminder_telegram", nullable = false)
     private boolean reminderTelegram;
+
     @Column(name = "telegram_chat_id")
     private Long telegramChatId;
+
     @Column(name = "telegram_link_code", length = 64)
     private String telegramLinkCode;
+
     @Column(name = "telegram_link_expires_at")
     private Instant telegramLinkExpiresAt;
+
     @Column(name = "updated_at", nullable = false)
     private Instant updatedAt;
 
@@ -60,9 +66,23 @@ public class NotificationSettings {
         this.updatedAt = now;
     }
 
-    public UUID getOwnerId() { return ownerId; }
-    public boolean isReminderPush() { return reminderPush; }
-    public boolean isReminderTelegram() { return reminderTelegram; }
-    public Long getTelegramChatId() { return telegramChatId; }
-    public Instant getTelegramLinkExpiresAt() { return telegramLinkExpiresAt; }
+    public UUID getOwnerId() {
+        return ownerId;
+    }
+
+    public boolean isReminderPush() {
+        return reminderPush;
+    }
+
+    public boolean isReminderTelegram() {
+        return reminderTelegram;
+    }
+
+    public Long getTelegramChatId() {
+        return telegramChatId;
+    }
+
+    public Instant getTelegramLinkExpiresAt() {
+        return telegramLinkExpiresAt;
+    }
 }

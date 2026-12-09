@@ -13,18 +13,25 @@ import java.util.UUID;
 public class Note {
     @Id
     private UUID id;
+
     @Column(name = "owner_id", nullable = false)
     private UUID ownerId;
+
     @Column(nullable = false, length = 200)
     private String title;
+
     @Column(nullable = false)
     private String content;
+
     @Column(name = "search_text", nullable = false)
     private String searchText;
+
     @Version
     private Long version;
+
     @Column(name = "created_at", nullable = false)
     private Instant createdAt;
+
     @Column(name = "updated_at", nullable = false)
     private Instant updatedAt;
 
@@ -43,9 +50,23 @@ public class Note {
         this.updatedAt = now;
     }
 
-    public UUID getId() { return id; }
-    public String getTitle() { return title; }
-    public String getContent() { return content; }
-    public Long getVersion() { return version; }
-    public Instant getUpdatedAt() { return updatedAt; }
+    public UUID getId() {
+        return id;
+    }
+
+    public String getTitle() {
+        return title;
+    }
+
+    public String getContent() {
+        return content;
+    }
+
+    public Long getVersion() {
+        return version;
+    }
+
+    public Instant getUpdatedAt() {
+        return updatedAt;
+    }
 }

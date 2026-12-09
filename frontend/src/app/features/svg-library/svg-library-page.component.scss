@@ -1,8 +1,39 @@
-:host { display: block; min-width: 0; }
-app-svg-import-results, app-svg-grid { display: block; margin-top: 1.5rem; }
-.filter, .collection-form { margin-block: 1.5rem; display: flex; align-items: center; gap: .75rem; flex-wrap: wrap; }
-.filter input, .collection-form input { min-width: 0; max-width: 100%; }
-.account-sync { margin-block: 1.5rem; padding: 1rem; border: 1px solid var(--border-basic-color-3); border-radius: .25rem; }
-.account-sync h2 { font-size: 1.125rem; margin-top: 0; }
-.account-sync h3 { font-size: 1rem; }
-.account-sync a, .account-sync li { overflow-wrap: anywhere; }
+:host {
+  display: block;
+  min-width: 0;
+}
+app-svg-import-results,
+app-svg-grid {
+  display: block;
+  margin-top: 1.5rem;
+}
+.filter,
+.collection-form {
+  margin-block: 1.5rem;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+.filter input,
+.collection-form input {
+  min-width: 0;
+  max-width: 100%;
+}
+.account-sync {
+  margin-block: 1.5rem;
+  padding: 1rem;
+  border: 1px solid var(--border-basic-color-3);
+  border-radius: 0.25rem;
+}
+.account-sync h2 {
+  font-size: 1.125rem;
+  margin-top: 0;
+}
+.account-sync h3 {
+  font-size: 1rem;
+}
+.account-sync a,
+.account-sync li {
+  overflow-wrap: anywhere;
+}

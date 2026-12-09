@@ -1,14 +1,21 @@
-import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
-import { NbButtonModule } from '@nebular/theme';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  input,
+  output,
+} from "@angular/core";
+import { NbButtonModule } from "@nebular/theme";
 
 @Component({
-  selector: 'app-error-message',
+  selector: "app-error-message",
   imports: [NbButtonModule],
   template: `
     <div class="error-message" role="alert">
       <p>{{ message() }}</p>
       @if (retryable()) {
-        <button nbButton status="basic" type="button" (click)="retry.emit()">Thử lại</button>
+        <button nbButton status="basic" type="button" (click)="retry.emit()">
+          Thử lại
+        </button>
       }
     </div>
   `,

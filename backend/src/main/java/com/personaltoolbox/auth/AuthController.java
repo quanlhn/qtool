@@ -36,7 +36,9 @@ public class AuthController {
 
     @PostMapping("/logout")
     ResponseEntity<Void> logout() {
-        return ResponseEntity.noContent().header(HttpHeaders.SET_COOKIE, jwt.clearedCookie().toString()).build();
+        return ResponseEntity.noContent()
+                .header(HttpHeaders.SET_COOKIE, jwt.clearedCookie().toString())
+                .build();
     }
 
     @GetMapping("/me")
@@ -46,7 +48,9 @@ public class AuthController {
 
     private ResponseEntity<AuthDtos.SessionUser> withSession(HttpStatus status, AuthService.Result result) {
         return ResponseEntity.status(status)
-            .header(HttpHeaders.SET_COOKIE, jwt.sessionCookie(result.issued()).toString())
-            .body(result.user());
+                .header(
+                        HttpHeaders.SET_COOKIE,
+                        jwt.sessionCookie(result.issued()).toString())
+                .body(result.user());
     }
 }

@@ -15,7 +15,8 @@ interface SvgCollectionRepository extends JpaRepository<SvgCollection, UUID> {
     @Query("select c from SvgCollection c where c.id = :id")
     Optional<SvgCollection> lockById(UUID id);
 
-    String VIEW = """
+    String VIEW =
+            """
         select new com.personaltoolbox.svg.SvgDtos$CollectionView(c.id, c.name, count(i.id), coalesce(sum(i.sizeBytes), 0), c.updatedAt)
         from SvgCollection c left join SvgAccountItem i on i.collectionId = c.id and i.committed = true
         where c.ownerId = :ownerId""";
@@ -28,15 +29,18 @@ interface SvgCollectionRepository extends JpaRepository<SvgCollection, UUID> {
 }
 
 interface SvgAccountItemRepository extends JpaRepository<SvgAccountItem, SvgAccountItem.Key> {
-    @Query("""
+    @Query(
+            """
         select new com.personaltoolbox.svg.SvgDtos$ItemView(i.id, i.name, i.sizeBytes, i.sha256, i.committed)
         from SvgAccountItem i where i.collectionId = :collectionId order by i.createdAt, i.id""")
     List<SvgDtos.ItemView> views(UUID collectionId);
 
-    @Query("select new com.personaltoolbox.svg.SvgDtos$Usage(count(i.id), coalesce(sum(i.sizeBytes), 0)) from SvgAccountItem i where i.ownerId = :ownerId")
+    @Query(
+            "select new com.personaltoolbox.svg.SvgDtos$Usage(count(i.id), coalesce(sum(i.sizeBytes), 0)) from SvgAccountItem i where i.ownerId = :ownerId")
     SvgDtos.Usage usage(UUID ownerId);
 
-    @Query("""
+    @Query(
+            """
         select new com.personaltoolbox.svg.SvgDtos$Content(i.name, i.content) from SvgAccountItem i
         where i.collectionId = :collectionId and i.id = :id and i.committed = true""")
     Optional<SvgDtos.Content> committedContent(UUID collectionId, String id);

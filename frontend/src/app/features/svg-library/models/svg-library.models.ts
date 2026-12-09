@@ -1,6 +1,6 @@
-import { ImportStatus, LoadStatus, MutationStatus } from './svg-library.enums';
+import { ImportStatus, LoadStatus, MutationStatus } from "./svg-library.enums";
 
-export const COLLECTION_ID = 'local-default' as const;
+export const COLLECTION_ID = "local-default" as const;
 export interface SvgCollection {
   readonly id: typeof COLLECTION_ID;
   readonly name: string;
@@ -19,13 +19,19 @@ export interface SvgItemMetadata {
 export interface SvgThumbnail {
   readonly itemId: string;
   readonly blob: Blob;
-  readonly mimeType: 'image/png';
+  readonly mimeType: "image/png";
   readonly width: 128;
   readonly height: 128;
   readonly version: 1;
 }
-export interface SvgOriginal { readonly itemId: string; readonly blob: Blob }
-export interface AcceptedSvg { readonly blob: Blob; readonly policyVersion: 1 }
+export interface SvgOriginal {
+  readonly itemId: string;
+  readonly blob: Blob;
+}
+export interface AcceptedSvg {
+  readonly blob: Blob;
+  readonly policyVersion: 1;
+}
 export interface PreparedSvgItem {
   readonly metadata: SvgItemMetadata;
   readonly thumbnail: SvgThumbnail;
@@ -35,11 +41,26 @@ export interface LibrarySnapshot {
   readonly collection: SvgCollection | null;
   readonly metadata: readonly SvgItemMetadata[];
 }
-interface EntryBase { readonly id: string; readonly fileName: string }
+interface EntryBase {
+  readonly id: string;
+  readonly fileName: string;
+}
 export type ImportEntry =
-  | (EntryBase & { readonly status: ImportStatus.Saved; readonly itemId: string })
-  | (EntryBase & { readonly status: ImportStatus.Failed; readonly errorCode: import('./svg-library.enums').SvgErrorCode })
-  | (EntryBase & { readonly status: ImportStatus.Queued | ImportStatus.Validating | ImportStatus.Thumbnailing | ImportStatus.Persisting });
+  | (EntryBase & {
+      readonly status: ImportStatus.Saved;
+      readonly itemId: string;
+    })
+  | (EntryBase & {
+      readonly status: ImportStatus.Failed;
+      readonly errorCode: import("./svg-library.enums").SvgErrorCode;
+    })
+  | (EntryBase & {
+      readonly status:
+        | ImportStatus.Queued
+        | ImportStatus.Validating
+        | ImportStatus.Thumbnailing
+        | ImportStatus.Persisting;
+    });
 export interface ImportBatch {
   readonly id: string;
   readonly entries: readonly ImportEntry[];

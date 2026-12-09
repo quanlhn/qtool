@@ -28,18 +28,25 @@ public class ReminderDelivery {
     record Due(UUID owner, UUID reminderId, String title, String localDue, String zone) {}
 
     public int dispatch() {
-        List<Due> due = jdbc.query("""
+        List<Due> due = jdbc.query(
+                """
             WITH claimed AS (
                 UPDATE notification SET delivery_pending = false WHERE delivery_pending RETURNING owner_id, reminder_id)
             SELECT c.owner_id, r.id, r.title, r.local_due_at, r.time_zone FROM claimed c JOIN reminder r ON r.id = c.reminder_id""",
-            (rs, i) -> new Due(rs.getObject(1, UUID.class), rs.getObject(2, UUID.class), rs.getString(3),
-                rs.getTimestamp(4).toLocalDateTime().format(SHOWN), rs.getString(5)));
+                (rs, i) -> new Due(
+                        rs.getObject(1, UUID.class),
+                        rs.getObject(2, UUID.class),
+                        rs.getString(3),
+                        rs.getTimestamp(4).toLocalDateTime().format(SHOWN),
+                        rs.getString(5)));
         for (Due d : due) {
             NotificationSettings s = sender.settings(d.owner()).orElse(null);
             if (s == null) continue;
             String when = d.localDue() + " (" + d.zone() + ")";
             if (s.isReminderTelegram()) sender.telegram(d.owner(), "⏰ Nhắc nhở: " + d.title() + "\nĐến hạn " + when);
-            if (s.isReminderPush()) sender.push(d.owner(), "Nhắc nhở: " + d.title(), "Đến hạn " + when, "/tools/reminders/" + d.reminderId());
+            if (s.isReminderPush())
+                sender.push(
+                        d.owner(), "Nhắc nhở: " + d.title(), "Đến hạn " + when, "/tools/reminders/" + d.reminderId());
         }
         return due.size();
     }

@@ -13,12 +13,16 @@ import java.util.UUID;
 public class PushDevice {
     @Id
     private UUID id;
+
     @Column(name = "owner_id", nullable = false)
     private UUID ownerId;
+
     @Column(nullable = false, unique = true, length = 512)
     private String token;
+
     @Column(name = "created_at", nullable = false)
     private Instant createdAt;
+
     @Column(name = "updated_at", nullable = false)
     private Instant updatedAt;
 
@@ -38,5 +42,7 @@ public class PushDevice {
         this.updatedAt = now;
     }
 
-    public String getToken() { return token; }
+    public String getToken() {
+        return token;
+    }
 }

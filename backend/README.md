@@ -19,6 +19,13 @@ $env:DB_USERNAME = 'toolbox'
 $env:DB_PASSWORD = '<mật khẩu local>'
 $env:JWT_SECRET = '<chuỗi ngẫu nhiên >= 32 byte>'   # thiếu: khóa tạm, phiên mất khi khởi động lại
 $env:COOKIE_SECURE = 'true'                          # khi chạy sau HTTPS
+$env:TELEGRAM_BOT_TOKEN = "<token bot local>"
+$env:TELEGRAM_BOT_USERNAME = "<username bot local>"
+$env:FIREBASE_CREDENTIALS = "C:\secrets\toolbox-fcm.json"
+$env:FIREBASE_WEB_API_KEY = "<apiKey>"
+$env:FIREBASE_WEB_APP_ID = "<appId>"
+$env:FIREBASE_WEB_SENDER_ID = "<messagingSenderId>"
+$env:FIREBASE_VAPID_KEY = "<vapid key>"
 ./mvnw.cmd spring-boot:run '-Dspring-boot.run.profiles=postgres'
 ```
 

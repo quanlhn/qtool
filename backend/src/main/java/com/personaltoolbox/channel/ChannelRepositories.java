@@ -19,7 +19,8 @@ interface NotificationSettingsRepository extends JpaRepository<NotificationSetti
 
     @Transactional
     @Modifying(flushAutomatically = true)
-    @Query("update NotificationSettings s set s.telegramChatId = null where s.telegramChatId = :chatId and s.ownerId <> :owner")
+    @Query(
+            "update NotificationSettings s set s.telegramChatId = null where s.telegramChatId = :chatId and s.ownerId <> :owner")
     int unlinkChatFromOthers(Long chatId, UUID owner);
 }
 

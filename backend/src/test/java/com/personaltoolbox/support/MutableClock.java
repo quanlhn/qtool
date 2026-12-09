@@ -9,10 +9,26 @@ import java.time.ZoneOffset;
 public class MutableClock extends Clock {
     private volatile Instant fixed;
 
-    public void set(Instant instant) { this.fixed = instant; }
-    public void reset() { this.fixed = null; }
+    public void set(Instant instant) {
+        this.fixed = instant;
+    }
 
-    @Override public ZoneId getZone() { return ZoneOffset.UTC; }
-    @Override public Clock withZone(ZoneId zone) { return this; }
-    @Override public Instant instant() { return fixed != null ? fixed : Instant.now(); }
+    public void reset() {
+        this.fixed = null;
+    }
+
+    @Override
+    public ZoneId getZone() {
+        return ZoneOffset.UTC;
+    }
+
+    @Override
+    public Clock withZone(ZoneId zone) {
+        return this;
+    }
+
+    @Override
+    public Instant instant() {
+        return fixed != null ? fixed : Instant.now();
+    }
 }

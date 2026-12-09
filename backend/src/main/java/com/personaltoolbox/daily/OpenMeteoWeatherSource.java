@@ -26,7 +26,10 @@ class OpenMeteoWeatherSource implements WeatherSource {
 
     private record Cached(Instant at, Forecast forecast) {}
 
-    OpenMeteoWeatherSource(@Value("${app.daily.weather-url:https://api.open-meteo.com/v1/forecast}") String url, Clock clock, RestClient.Builder builder) {
+    OpenMeteoWeatherSource(
+            @Value("${app.daily.weather-url:https://api.open-meteo.com/v1/forecast}") String url,
+            Clock clock,
+            RestClient.Builder builder) {
         this.url = url;
         this.clock = clock;
         var timeouts = new SimpleClientHttpRequestFactory();
@@ -41,8 +44,15 @@ class OpenMeteoWeatherSource implements WeatherSource {
         Cached hit = cache.get(city);
         if (hit != null && hit.at().plus(RssNewsSource.CACHE).isAfter(now)) return Optional.of(hit.forecast());
         try {
-            JsonNode body = http.get().uri(url + "?latitude={lat}&longitude={lon}&daily=weather_code,temperature_2m_max,temperature_2m_min,"
-                + "precipitation_probability_max&timezone=Asia/Ho_Chi_Minh&forecast_days=1", city.latitude, city.longitude).retrieve().body(JsonNode.class);
+            JsonNode body = http.get()
+                    .uri(
+                            url
+                                    + "?latitude={lat}&longitude={lon}&daily=weather_code,temperature_2m_max,temperature_2m_min,"
+                                    + "precipitation_probability_max&timezone=Asia/Ho_Chi_Minh&forecast_days=1",
+                            city.latitude,
+                            city.longitude)
+                    .retrieve()
+                    .body(JsonNode.class);
             Optional<Forecast> forecast = parse(body);
             forecast.ifPresent(f -> cache.put(city, new Cached(now, f)));
             return forecast;
@@ -56,7 +66,10 @@ class OpenMeteoWeatherSource implements WeatherSource {
         JsonNode daily = body == null ? null : body.path("daily");
         if (daily == null || !daily.path("weather_code").has(0)) return Optional.empty();
         JsonNode rain = daily.path("precipitation_probability_max").path(0);
-        return Optional.of(new Forecast(daily.path("weather_code").path(0).asInt(), daily.path("temperature_2m_min").path(0).asDouble(),
-            daily.path("temperature_2m_max").path(0).asDouble(), rain.isNumber() ? rain.asInt() : null));
+        return Optional.of(new Forecast(
+                daily.path("weather_code").path(0).asInt(),
+                daily.path("temperature_2m_min").path(0).asDouble(),
+                daily.path("temperature_2m_max").path(0).asDouble(),
+                rain.isNumber() ? rain.asInt() : null));
     }
 }
