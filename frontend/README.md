@@ -1,6 +1,6 @@
 # Frontend
 
-Angular21 standalone/TypeScript strict, Nebular17, Roboto được đóng gói cục bộ. Trang chủ tìm công cụ theo tên/từ khóa không dấu (FR-01). Thư viện SVG tại `/tools/svg-library` hỗ trợ nhập, tìm tên, khôi phục sau reload, đổi tên bộ và bỏ mục theo ID (FR-06). Tài khoản chưa triển khai.
+Angular21 standalone/TypeScript strict, Nebular17, font Be Vietnam Pro được đóng gói cục bộ. Trang chủ tìm công cụ theo tên/từ khóa không dấu (FR-01). Thư viện SVG tại `/tools/svg-library` hỗ trợ nhập, tìm tên, khôi phục sau reload, đổi tên bộ và bỏ mục theo ID (FR-06). Tài khoản chưa triển khai.
 
 Ô tìm chức năng ở bên phải header trên mọi trang; sidebar17 mục/4 nhóm, cả17 là trang hoạt động (từ đợt 5). Đợt 4: `/login`, `/register`, `/tools/notes`, `/tools/reminders`, `/tools/svg-library/account/:id` (trang riêng cần đăng nhập). Đợt 5: `/settings/notifications` (liên kết Telegram, bật/tắt push trình duyệt, kênh Nhắc nhở, Gửi tin thử) và `/tools/daily-info`, đều cần đăng nhập. Push dùng `firebase` (chỉ tải ở trang cài đặt) và service worker riêng `public/push-sw.js`; token push của trình duyệt lưu ở localStorage `pt-push-token`, bị gỡ khỏi tài khoản khi đăng xuất. Cấu hình Firebase web lấy từ `GET /api/push/config`, không đặt trong mã frontend. Trang đợt003: `/tools/svg-editor`, `/tools/html-css-samples`, `/tools/html-entities`, `/tools/regex-library`, `/tools/regex-tester`. Trang đợt004: `/tools/stopwatch-alarm`, `/tools/bmi`, `/tools/epoch`, `/tools/image-base64`, `/tools/address-generator`, `/tools/calculator`, `/tools/date-calculator`; mọi tính toán chạy trên trình duyệt, không lưu sau khi rời trang. Editor nhận `?item=<ID cục bộ>` từ card thư viện, giữ bản gốc, xuất hoặc lưu mục mới. Không truyền nội dung SVG/regex lên URL hoặc API.
 
@@ -31,7 +31,7 @@ Dev server http://localhost:4200; `/api/**` proxy về8080. Khi mở website, fr
 - `src/app/layout/`: sidebar Nebular và main/router-outlet; mở/thu gọn bằng bàn phím.
 - `src/app/shared/`: app-tool-page (title, pageActions, nội dung), app-error-message (message, retryable, retry output).
 - `src/app/features/`: mỗi trang standalone; khai báo loadComponent trong app.routes.ts. Thư viện chuyên biệt chỉ import ở route công cụ tương ứng.
-- `src/styles.scss`: theme/typography Roboto14px/400, spacing, focus và breakpoint dùng chung. Vùng bảng/mã sau này dùng `.scroll-region` và tên truy cập phù hợp.
+- `src/styles.scss`: token thiết kế (`--pt-*`) và theme Nebular, typography Be Vietnam Pro 15px/400, spacing, focus và breakpoint dùng chung. Vùng bảng/mã sau này dùng `.scroll-region` và tên truy cập phù hợp.
 
 Trước khi thêm package, kiểm tra Nebular và peerDependencies. Không dùng --force/--legacy-peer-deps để bỏ qua tương thích. Không gọi hàm tính lọc/sắp xếp/format trong template. Dữ liệu công cụ cục bộ không gửi API/telemetry.
 

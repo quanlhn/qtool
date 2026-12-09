@@ -43,8 +43,8 @@ import { NbButtonModule } from "@nebular/theme";
   styles: [
     `
       .drop-zone {
-        border: 2px dashed var(--border-basic-color-4);
-        border-radius: 0.5rem;
+        border: 2px dashed var(--pt-border-strong);
+        border-radius: var(--pt-radius);
         padding: 1.25rem;
         text-align: center;
       }

@@ -71,23 +71,23 @@ import { EpochMode, interpretEpoch } from "./services/epoch";
       fieldset {
         border: 0;
         padding: 0;
-        margin-block: 1rem;
+        margin-block: var(--pt-space-4);
         display: flex;
         flex-wrap: wrap;
-        gap: 1rem;
+        gap: var(--pt-space-4);
       }
       legend {
         padding: 0;
-        margin-block-end: 0.5rem;
+        margin-block-end: var(--pt-space-2);
       }
       .result {
-        padding: 1rem;
-        border: 1px solid var(--border-basic-color-3);
-        border-radius: 0.5rem;
-        margin-block: 0.75rem;
+        padding: var(--pt-space-4);
+        border: 1px solid var(--pt-border);
+        border-radius: var(--pt-radius);
+        margin-block: var(--pt-space-3);
       }
       dd {
-        margin: 0 0 0.5rem;
+        margin: 0 0 var(--pt-space-2);
         overflow-wrap: anywhere;
       }
     `,

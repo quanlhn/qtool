@@ -153,7 +153,7 @@ import { NoteEditorManagement } from "./notes.management";
     `
       .note-form {
         display: grid;
-        gap: 0.5rem;
+        gap: var(--pt-space-2);
       }
       .note-form [nbInput] {
         --input-medium-max-width: 100%;
@@ -162,20 +162,20 @@ import { NoteEditorManagement } from "./notes.management";
       .actions {
         display: flex;
         flex-wrap: wrap;
-        gap: 0.5rem;
+        gap: var(--pt-space-2);
       }
       .conflict {
-        margin-top: 1rem;
-        padding: 1rem;
-        border-inline-start: 4px solid #b86e00;
+        margin-top: var(--pt-space-4);
+        padding: var(--pt-space-4);
+        border-inline-start: 4px solid var(--pt-warning);
       }
       .conflict pre {
         white-space: pre-wrap;
         overflow-wrap: anywhere;
         max-height: 20rem;
         overflow: auto;
-        background: var(--background-basic-color-2);
-        padding: 0.75rem;
+        background: var(--pt-surface-muted);
+        padding: var(--pt-space-3);
       }
     `,
   ],

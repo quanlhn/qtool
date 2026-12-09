@@ -72,29 +72,26 @@ Template của app-tool-page:
 </section>
 ```
 
-Quản lý typography và khoảng cách theo cấp trong stylesheet/theme chung. Văn bản thường dùng **Roboto, 14px, weight 400**; cấu hình cả theme Nebular cho form control, button và table. Dự án phải nạp font Roboto thực tế, có sans-serif dự phòng. Tiêu đề, nhãn, toolbar, lỗi và vùng nội dung cùng cấp phải dùng chung kiểu giữa các trang. Ví dụ khởi điểm cho stylesheet dùng chung:
+Quản lý màu, typography, khoảng cách, bo góc và bóng đổ bằng token tập trung trong `frontend/src/styles.scss`. Cùng một bảng giá trị được dùng để đăng ký theme Nebular (`nb-register-theme`) và xuất ra CSS custom property `--pt-*`. Component không hard-code màu, spacing, bo góc hay bóng; style cục bộ chỉ dùng `var(--pt-*)`. Tiêu đề, nhãn, toolbar, lỗi và vùng nội dung cùng cấp dùng chung kiểu giữa các trang.
+
+- **Phong cách:** tối giản, sáng và dịu mắt. Nền trắng ngà, mặt phẳng trắng, phân tách bằng viền 1px. Chỉ có một màu nhấn. Không dùng gradient, blur/glass, glow, emoji trang trí hay card lồng card. Bóng đổ chỉ dùng cho lớp nổi (popup, dropdown).
+- **Màu:** nền `--pt-bg` #FAFAF7, mặt phẳng `--pt-surface` #FFFFFF, viền `--pt-border` #E3E1DA, chữ `--pt-text` #1F2328, chữ phụ `--pt-text-muted` #5C6370, màu nhấn xanh lục trầm `--pt-accent` #0F766E (hover #0B5F58, nền nhạt #E6F2F0), nguy hiểm `--pt-danger` #B42318. Chữ và màu nhấn đạt WCAG AA (≥ 4.5:1) trên nền sáng.
+- **Chữ:** Be Vietnam Pro tự host qua `@fontsource/be-vietnam-pro`, chỉ subset latin và vietnamese, weight 400/500/600, fallback `system-ui, sans-serif`. Không tải font từ CDN ngoài. Chữ thân 15px, line-height 1.6. Chữ nhỏ 13px, không dùng dưới 12px. Tiêu đề trang (h1) 24px/600, h2 18px/600, h3 16px/600. Nút không viết hoa toàn bộ.
+- **Khoảng cách:** thang 4px `--pt-space-1…7` = 4/8/12/16/24/32/48px. Padding trang là 32px trên desktop, 24px khi ≤ 900px, 16px khi ≤ 600px. Khoảng cách giữa các khối là 24px.
+- **Hình khối:** `--pt-radius` 6px cho control và khối, `--pt-radius-lg` 8px cho popup. `--pt-shadow-overlay` chỉ dành cho lớp nổi.
+- **Trạng thái:** focus là viền 2px màu nhấn, cách 2px, luôn hiển thị qua `:focus-visible`. Hover đổi nền hoặc đậm màu trong 150ms. Disabled dùng chữ xám, nền phụ và con trỏ `not-allowed`. Mục đang chọn ở sidebar có nền nhạt, thanh dọc 3px và chữ đậm, không chỉ dựa vào màu. Vùng bấm tối thiểu 40px. Mọi transition bị tắt khi `prefers-reduced-motion: reduce`.
+- **Theme Nebular:** chỉ nạp theme của những component đang dùng (layout, sidebar, card, button, input, checkbox, overlay, typography) để giữ budget build. Khi dùng thêm component Nebular, thêm mixin theme tương ứng trong `styles.scss`.
+
+Khung trang dùng chung trong `styles.scss`:
 
 ```css
-:root {
-  --page-padding: 24px;
-  --section-gap: 16px;
-}
-body {
-  margin: 0;
-  font-family: Roboto, Arial, sans-serif;
-  font-size: 14px;
-  font-weight: 400;
-}
-.tool-page { margin: 0; padding: var(--page-padding); }
-.tool-page__header { display: flex; align-items: center; justify-content: space-between; gap: var(--section-gap); flex-wrap: wrap; }
-.tool-page__title { margin: 0; font-size: 24px; font-weight: 600; }
+.tool-page { max-width: var(--pt-content-max); margin: 0; padding: var(--page-padding); }
+.tool-page__header { display: flex; align-items: center; justify-content: space-between; gap: var(--pt-space-4); flex-wrap: wrap; border-block-end: 1px solid var(--pt-border); }
+.tool-page__title { margin: 0; font: 600 var(--pt-text-xl) / var(--pt-leading-tight) var(--pt-font); }
 .tool-page__body { margin-block-start: var(--section-gap); }
-@media (max-width: 600px) {
-  :root { --page-padding: 16px; }
-}
 ```
 
-Các giá trị khoảng cách và cỡ tiêu đề trên là mặc định đề xuất. Điều chỉnh ở theme hoặc khung trang để các trang nhận thay đổi đồng nhất. CSS cục bộ dành cho nội dung riêng như canvas chỉnh SVG hoặc vùng tô màu kết quả regex.
+Điều chỉnh giá trị ở token hoặc khung trang để mọi trang nhận thay đổi đồng nhất. CSS cục bộ dành cho nội dung riêng như canvas chỉnh SVG hoặc vùng tô màu kết quả regex.
 
 ## 6. Firebase Push
 

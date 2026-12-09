@@ -247,8 +247,8 @@ import { Reminder } from "./reminders.service";
     `
       .reminder-form {
         display: grid;
-        gap: 0.5rem;
-        margin-bottom: 1.5rem;
+        gap: var(--pt-space-2);
+        margin-bottom: var(--pt-space-5);
       }
       .reminder-form [nbInput] {
         --input-medium-max-width: 100%;
@@ -261,27 +261,18 @@ import { Reminder } from "./reminders.service";
       .row {
         display: grid;
         grid-template-columns: repeat(auto-fit, minmax(min(14rem, 100%), 1fr));
-        gap: 0.75rem;
-      }
-      .native-select {
-        width: 100%;
-        min-height: 2.5rem;
-        padding: 0.4rem;
-        border: 1px solid var(--border-basic-color-4);
-        border-radius: 0.25rem;
-        background: var(--background-basic-color-2);
-        font: inherit;
+        gap: var(--pt-space-3);
       }
       .actions {
         display: flex;
         flex-wrap: wrap;
-        gap: 0.5rem;
+        gap: var(--pt-space-2);
       }
       .reminder {
-        padding: 0.75rem;
-        border: 1px solid var(--border-basic-color-3);
-        border-radius: 0.25rem;
-        margin-bottom: 0.5rem;
+        padding: var(--pt-space-3);
+        border: 1px solid var(--pt-border);
+        border-radius: var(--pt-radius);
+        margin-bottom: var(--pt-space-2);
       }
       .reminder h3 {
         margin: 0;

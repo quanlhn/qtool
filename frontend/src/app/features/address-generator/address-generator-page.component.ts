@@ -79,18 +79,18 @@ import { AddressKind, generateAddresses } from "./services/address-generator";
         padding: 0;
         display: flex;
         flex-wrap: wrap;
-        gap: 1rem;
-        margin-block-end: 1rem;
+        gap: var(--pt-space-4);
+        margin-block-end: var(--pt-space-4);
       }
       legend {
         padding: 0;
-        margin-block-end: 0.5rem;
+        margin-block-end: var(--pt-space-2);
       }
       .actions {
         display: flex;
         flex-wrap: wrap;
-        gap: 0.75rem;
-        margin-block: 0.5rem;
+        gap: var(--pt-space-3);
+        margin-block: var(--pt-space-2);
       }
       input[nbInput] {
         max-width: 8rem;

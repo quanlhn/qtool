@@ -47,12 +47,12 @@ type Field = "weight" | "height";
       }
       label {
         display: block;
-        margin-block-start: 0.75rem;
+        margin-block-start: var(--pt-space-3);
       }
       .unit {
         display: flex;
         align-items: center;
-        gap: 0.5rem;
+        gap: var(--pt-space-2);
       }
       input {
         max-width: 12rem;
@@ -60,7 +60,7 @@ type Field = "weight" | "height";
       }
       [data-bmi-result] {
         font-size: 1.25rem;
-        margin-block-start: 1rem;
+        margin-block-start: var(--pt-space-4);
       }
     `,
   ],

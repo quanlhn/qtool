@@ -87,8 +87,8 @@ import { NotesListManagement } from "./notes.management";
         display: flex;
         flex-wrap: wrap;
         align-items: end;
-        gap: 0.5rem;
-        margin-bottom: 1rem;
+        gap: var(--pt-space-2);
+        margin-bottom: var(--pt-space-4);
       }
       .filter label {
         flex-basis: 100%;
@@ -102,14 +102,14 @@ import { NotesListManagement } from "./notes.management";
         padding: 0;
         margin: 0;
         display: grid;
-        gap: 0.5rem;
+        gap: var(--pt-space-2);
       }
       .note-list li {
         display: grid;
-        gap: 0.25rem;
-        padding: 0.75rem;
-        border: 1px solid var(--border-basic-color-3);
-        border-radius: 0.25rem;
+        gap: var(--pt-space-1);
+        padding: var(--pt-space-3);
+        border: 1px solid var(--pt-border);
+        border-radius: var(--pt-radius);
       }
       .note-list a {
         font-weight: 600;

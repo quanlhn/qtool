@@ -352,61 +352,49 @@ import {
     `
       form {
         display: grid;
-        gap: 0.75rem;
-        margin-bottom: 1rem;
+        gap: var(--pt-space-3);
+        margin-bottom: var(--pt-space-4);
       }
       fieldset {
-        border: 1px solid var(--border-basic-color-3);
-        border-radius: 0.25rem;
+        border: 1px solid var(--pt-border);
+        border-radius: var(--pt-radius);
         margin: 0;
-        padding: 0.75rem;
+        padding: var(--pt-space-3);
         display: grid;
-        gap: 0.5rem;
+        gap: var(--pt-space-2);
         min-width: 0;
       }
       label {
         display: flex;
-        gap: 0.5rem;
+        gap: var(--pt-space-2);
         align-items: center;
       }
       .grid {
         display: grid;
         grid-template-columns: repeat(auto-fit, minmax(min(9rem, 100%), 1fr));
-        gap: 0.5rem;
+        gap: var(--pt-space-2);
       }
       .row {
         display: grid;
         grid-template-columns: repeat(auto-fit, minmax(min(14rem, 100%), 1fr));
-        gap: 0.75rem;
+        gap: var(--pt-space-3);
       }
       .row > div {
         min-width: 0;
         display: grid;
-        gap: 0.25rem;
-      }
-      .native-select {
-        width: 100%;
-        min-height: 2.5rem;
-        padding: 0.4rem;
-        border: 1px solid var(--border-basic-color-4);
-        border-radius: 0.25rem;
-        background: var(--background-basic-color-2);
-        font: inherit;
+        gap: var(--pt-space-1);
       }
       .actions {
         display: flex;
         flex-wrap: wrap;
-        gap: 0.5rem;
-      }
-      .hint {
-        color: var(--text-hint-color);
+        gap: var(--pt-space-2);
       }
       pre {
         white-space: pre-wrap;
         overflow-wrap: anywhere;
         max-width: 100%;
-        padding: 0.75rem;
-        background: var(--background-basic-color-2);
+        padding: var(--pt-space-3);
+        background: var(--pt-surface-muted);
       }
     `,
   ],

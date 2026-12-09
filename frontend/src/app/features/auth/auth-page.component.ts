@@ -109,7 +109,7 @@ import { ApiError } from "../../core/api/api-client.service";
     `
       .auth-form {
         display: grid;
-        gap: 0.5rem;
+        gap: var(--pt-space-2);
         max-width: 24rem;
       }
       .auth-form [nbInput] {
@@ -121,7 +121,7 @@ import { ApiError } from "../../core/api/api-client.service";
       }
       .auth-form button {
         justify-self: start;
-        margin-top: 0.5rem;
+        margin-top: var(--pt-space-2);
       }
     `,
   ],

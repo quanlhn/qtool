@@ -12,7 +12,7 @@ try{
  await send('Page.reload');await waitFor(`document.querySelector('#svg-filter')`);assert.equal(await evaluate(`document.querySelector('nav a[aria-label="Thư viện SVG"]').getAttribute('aria-current')`),'page');
  await evaluate(`document.querySelector('button[aria-controls="app-navigation"]').focus()`);await press(' ','Space',32);await waitFor(`document.querySelector('button[aria-controls="app-navigation"]').getAttribute('aria-expanded')==='false'`);assert.notEqual(await evaluate(`getComputedStyle(document.activeElement).outlineStyle`),'none');
  await evaluate(`document.querySelector('.skip-link').focus()`);await press('Enter','Enter',13);assert.equal(await evaluate(`document.activeElement.id`),'main-content');
- await evaluate('document.fonts.ready');assert.equal(await evaluate(`document.fonts.check('14px Roboto')`),true);
+ await evaluate('document.fonts.ready');assert.equal(await evaluate(`document.fonts.check('15px "Be Vietnam Pro"','Tiếng Việt')`),true);
  await mkdir('../.cache/browser-smoke',{recursive:true});
  for(const width of [1280,360]){await send('Emulation.setDeviceMetricsOverride',{width,height:800,deviceScaleFactor:1,mobile:false});assert.ok(await evaluate(`document.documentElement.scrollWidth<=innerWidth`));const shot=await send('Page.captureScreenshot',{format:'png'});await writeFile('../.cache/browser-smoke/'+(width===360?'mobile':'desktop')+'.png',Buffer.from(shot.data,'base64'));}
  await send('Page.navigate',{url:origin+'/missing'});await waitFor(`document.querySelector('h1')?.textContent==='Không tìm thấy trang'`);await send('Page.reload');await waitFor(`document.querySelector('h1')?.textContent==='Không tìm thấy trang'`);

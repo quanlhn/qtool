@@ -71,10 +71,10 @@ export class SvgImportStatusPipe implements PipeTransform {
         overflow-wrap: anywhere;
       }
       ul {
-        padding-inline-start: 1.5rem;
+        padding-inline-start: var(--pt-space-5);
       }
       li {
-        padding: 0.25rem 0;
+        padding: var(--pt-space-1) 0;
       }
     `,
   ],

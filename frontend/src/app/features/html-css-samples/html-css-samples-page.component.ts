@@ -36,15 +36,15 @@ import { UiSamplePreviewComponent } from "./ui-sample-preview.component";
     `
       select {
         display: block;
-        padding: 0.75rem;
+        padding: var(--pt-space-3);
         max-width: 100%;
-        margin-top: 0.5rem;
+        margin-top: var(--pt-space-2);
       }
       .code-grid {
         display: grid;
         grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-        gap: 1rem;
-        margin-top: 1rem;
+        gap: var(--pt-space-4);
+        margin-top: var(--pt-space-4);
       }
       @media (max-width: 900px) {
         .code-grid {

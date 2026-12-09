@@ -66,11 +66,14 @@ import { CatalogSearchManagement } from "../core/catalog/catalog-search.manageme
         position: relative;
       }
       label {
-        font-size: 12px;
+        display: block;
+        color: var(--pt-text-muted);
+        font-size: 0.75rem;
+        line-height: 1.4;
       }
       .search-controls {
         display: flex;
-        gap: 0.5rem;
+        gap: var(--pt-space-2);
       }
       input {
         min-width: 0;
@@ -80,19 +83,32 @@ import { CatalogSearchManagement } from "../core/catalog/catalog-search.manageme
         position: absolute;
         inset-inline: 0;
         top: 100%;
-        background: var(--background-basic-color-1);
-        border: 1px solid var(--border-basic-color-3);
-        box-shadow: 0 8px 16px #0002;
+        margin-block-start: var(--pt-space-1);
+        background: var(--pt-surface);
+        border: 1px solid var(--pt-border);
+        border-radius: var(--pt-radius-lg);
+        box-shadow: var(--pt-shadow-overlay);
         z-index: 1100;
         max-height: 60vh;
         overflow: auto;
-        padding: 0.5rem;
+        padding: var(--pt-space-1);
       }
       .search-results a {
         display: block;
-        padding: 0.75rem;
+        min-height: 40px;
+        padding: var(--pt-space-2) var(--pt-space-3);
+        color: var(--pt-text);
+        border-radius: var(--pt-radius);
         text-decoration: none;
         overflow-wrap: anywhere;
+      }
+      .search-results a:hover {
+        background: var(--pt-surface-muted);
+      }
+      .search-results p {
+        margin: 0;
+        padding: var(--pt-space-2) var(--pt-space-3);
+        color: var(--pt-text-muted);
       }
     `,
   ],

@@ -45,7 +45,7 @@ import { ErrorMessageComponent } from "../../../shared/error-message.component";
         height: 128px;
         display: grid;
         place-items: center;
-        color: var(--text-hint-color);
+        color: var(--pt-text-muted);
       }
     `,
   ],

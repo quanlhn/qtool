@@ -168,23 +168,23 @@ import { StopwatchAlarmManagement } from "./stopwatch-alarm.management";
   styles: [
     `
       section {
-        margin-block-end: 2rem;
+        margin-block-end: var(--pt-space-6);
       }
       .display {
-        font: 600 2.5rem/1.2 monospace;
-        margin-block: 0.5rem;
+        font: 600 2.5rem/1.2 var(--pt-font-mono);
+        margin-block: var(--pt-space-2);
       }
       .actions {
         display: flex;
         flex-wrap: wrap;
-        gap: 0.75rem;
+        gap: var(--pt-space-3);
         align-items: center;
-        margin-block: 0.75rem;
+        margin-block: var(--pt-space-3);
       }
       .signal {
-        padding: 1rem;
+        padding: var(--pt-space-4);
         border: 3px solid var(--color-danger-default);
-        border-radius: 0.5rem;
+        border-radius: var(--pt-radius);
       }
       input {
         max-width: 100%;

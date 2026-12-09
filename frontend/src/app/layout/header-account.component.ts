@@ -78,7 +78,8 @@ import { NotificationBellComponent } from "../features/notifications/notificatio
         max-width: 12rem;
       }
       .muted {
-        font-size: 0.875rem;
+        color: var(--pt-text-muted);
+        font-size: var(--pt-text-sm);
       }
     `,
   ],

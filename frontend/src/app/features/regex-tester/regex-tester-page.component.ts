@@ -139,7 +139,7 @@ import { ConfirmationService } from "../../shared/confirmation-dialog.component"
     `
       .fields {
         display: grid;
-        gap: 0.75rem;
+        gap: var(--pt-space-3);
       }
       input,
       textarea {
@@ -149,13 +149,13 @@ import { ConfirmationService } from "../../shared/confirmation-dialog.component"
       }
       .actions {
         display: flex;
-        gap: 0.75rem;
+        gap: var(--pt-space-3);
         flex-wrap: wrap;
-        margin-block: 1rem;
+        margin-block: var(--pt-space-4);
       }
       article {
-        border-block-end: 1px solid var(--border-basic-color-3);
-        padding: 0.5rem;
+        border-block-end: 1px solid var(--pt-border);
+        padding: var(--pt-space-2);
       }
       code {
         white-space: pre-wrap;

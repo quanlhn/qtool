@@ -56,7 +56,7 @@ import {
       nb-card-footer {
         display: flex;
         flex-wrap: wrap;
-        gap: 0.75rem;
+        gap: var(--pt-space-3);
       }
     `,
   ],

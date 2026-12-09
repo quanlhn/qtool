@@ -53,19 +53,19 @@ import { filterEntities } from "./data/html-entities";
       .entities {
         display: grid;
         grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
-        gap: 1rem;
+        gap: var(--pt-space-4);
       }
       article {
-        padding: 1rem;
-        border: 1px solid var(--border-basic-color-3);
-        border-radius: 0.5rem;
+        padding: var(--pt-space-4);
+        border: 1px solid var(--pt-border);
+        border-radius: var(--pt-radius);
         min-width: 0;
       }
       .actions {
         display: flex;
         flex-wrap: wrap;
-        gap: 0.75rem;
-        margin-block: 0.75rem;
+        gap: var(--pt-space-3);
+        margin-block: var(--pt-space-3);
       }
       input {
         max-width: 100%;

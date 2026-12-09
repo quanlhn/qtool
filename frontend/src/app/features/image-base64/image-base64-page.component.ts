@@ -68,7 +68,7 @@ import { ImageBase64Management } from "./image-base64.management";
   styles: [
     `
       .result {
-        margin-block: 1rem;
+        margin-block: var(--pt-space-4);
         min-width: 0;
       }
       img {
@@ -76,10 +76,10 @@ import { ImageBase64Management } from "./image-base64.management";
         max-width: min(100%, 20rem);
         max-height: 20rem;
         object-fit: contain;
-        border: 1px solid var(--border-basic-color-3);
+        border: 1px solid var(--pt-border);
       }
       dd {
-        margin: 0 0 0.5rem;
+        margin: 0 0 var(--pt-space-2);
         overflow-wrap: anywhere;
       }
     `,

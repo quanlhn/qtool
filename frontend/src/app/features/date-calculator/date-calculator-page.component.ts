@@ -79,16 +79,16 @@ type Field = "start" | "end" | "base" | "offset";
         padding: 0;
         display: flex;
         flex-wrap: wrap;
-        gap: 1rem;
-        margin-block-end: 1rem;
+        gap: var(--pt-space-4);
+        margin-block-end: var(--pt-space-4);
       }
       legend {
         padding: 0;
-        margin-block-end: 0.5rem;
+        margin-block-end: var(--pt-space-2);
       }
       label {
         display: block;
-        margin-block-start: 0.75rem;
+        margin-block-start: var(--pt-space-3);
       }
       input[nbInput] {
         display: block;
@@ -98,10 +98,14 @@ type Field = "start" | "end" | "base" | "offset";
         display: inline;
         margin: 0;
       }
+      nb-checkbox {
+        display: block;
+        margin-block-start: var(--pt-space-3);
+      }
       [data-date-result] {
         font-size: 1.25rem;
         font-weight: 600;
-        margin-block-start: 1rem;
+        margin-block-start: var(--pt-space-4);
       }
     `,
   ],

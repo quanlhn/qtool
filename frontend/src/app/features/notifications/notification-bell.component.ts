@@ -105,17 +105,18 @@ import {
         max-height: 70vh;
         overflow: auto;
         z-index: 1100;
-        background: var(--background-basic-color-1);
-        border: 1px solid var(--border-basic-color-3);
-        box-shadow: 0 8px 16px #0002;
-        padding: 0.75rem;
+        background: var(--pt-surface);
+        border: 1px solid var(--pt-border);
+        border-radius: var(--pt-radius-lg);
+        box-shadow: var(--pt-shadow-overlay);
+        padding: var(--pt-space-3);
       }
       .panel-head {
         display: flex;
         flex-wrap: wrap;
         justify-content: space-between;
         align-items: center;
-        gap: 0.5rem;
+        gap: var(--pt-space-2);
       }
       .panel h2 {
         font-size: 1rem;
@@ -124,13 +125,13 @@ import {
       ul {
         list-style: none;
         padding: 0;
-        margin: 0.5rem 0 0;
+        margin: var(--pt-space-2) 0 0;
       }
       li {
         display: grid;
-        gap: 0.25rem;
-        padding: 0.5rem 0;
-        border-top: 1px solid var(--border-basic-color-3);
+        gap: var(--pt-space-1);
+        padding: var(--pt-space-2) 0;
+        border-top: 1px solid var(--pt-border);
       }
       li.unread a {
         font-weight: 700;

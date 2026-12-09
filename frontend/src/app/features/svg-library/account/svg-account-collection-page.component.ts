@@ -127,8 +127,8 @@ type Preview = { readonly url?: string; readonly failed?: boolean };
         display: flex;
         flex-wrap: wrap;
         align-items: center;
-        gap: 0.75rem;
-        margin-block: 1rem;
+        gap: var(--pt-space-3);
+        margin-block: var(--pt-space-4);
       }
       .filter input {
         min-width: 0;
@@ -139,14 +139,14 @@ type Preview = { readonly url?: string; readonly failed?: boolean };
         padding: 0;
         display: grid;
         grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr));
-        gap: 0.75rem;
+        gap: var(--pt-space-3);
       }
       .card {
-        border: 1px solid var(--border-basic-color-3);
-        border-radius: 0.25rem;
-        padding: 0.5rem;
+        border: 1px solid var(--pt-border);
+        border-radius: var(--pt-radius);
+        padding: var(--pt-space-2);
         display: grid;
-        gap: 0.25rem;
+        gap: var(--pt-space-1);
         justify-items: start;
       }
       .preview {

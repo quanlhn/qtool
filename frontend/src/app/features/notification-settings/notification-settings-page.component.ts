@@ -216,23 +216,20 @@ import { CHANNEL_LABEL, STATUS_LABEL } from "./notification-settings.service";
     `
       section,
       form {
-        margin-bottom: 1.5rem;
+        margin-bottom: var(--pt-space-5);
       }
       fieldset {
-        border: 1px solid var(--border-basic-color-3);
-        border-radius: 0.25rem;
-        margin: 0 0 0.75rem;
-        padding: 0.75rem;
+        border: 1px solid var(--pt-border);
+        border-radius: var(--pt-radius);
+        margin: 0 0 var(--pt-space-3);
+        padding: var(--pt-space-3);
         display: grid;
-        gap: 0.5rem;
+        gap: var(--pt-space-2);
       }
       label {
         display: flex;
-        gap: 0.5rem;
+        gap: var(--pt-space-2);
         align-items: center;
-      }
-      .hint {
-        color: var(--text-hint-color);
       }
       p,
       a {

@@ -21,7 +21,7 @@ import { UI_SAMPLES } from "./data/ui-samples";
         display: block;
         width: 100%;
         min-height: 260px;
-        border: 1px solid var(--border-basic-color-3);
+        border: 1px solid var(--pt-border);
         background: white;
       }
     `,

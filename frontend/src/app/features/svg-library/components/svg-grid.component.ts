@@ -60,12 +60,12 @@ export class SvgBytesPipe implements PipeTransform {
       .grid {
         display: grid;
         grid-template-columns: repeat(auto-fill, minmax(min(100%, 160px), 1fr));
-        gap: 1rem;
+        gap: var(--pt-space-4);
       }
       article {
-        padding: 1rem;
-        border: 1px solid var(--border-basic-color-3);
-        border-radius: 0.5rem;
+        padding: var(--pt-space-4);
+        border: 1px solid var(--pt-border);
+        border-radius: var(--pt-radius);
         min-width: 0;
       }
       .name {

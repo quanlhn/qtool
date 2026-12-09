@@ -1,50 +1,291 @@
+@use "sass:color";
+@use "sass:map";
 @use "sass:string";
 @use "@nebular/theme/styles/theming" as nb;
 @use "@nebular/theme/styles/themes/default";
-@use "@nebular/theme/styles/globals" as globals;
+// Nebular does not export per-component themes, so they are loaded via the
+// includePaths entry in angular.json.
+// Only the components this app uses (keeps the 1.1MB initial budget).
+// shortcut: internal Nebular paths, re-check them when bumping @nebular/theme.
+@use "styles/global/normalize";
+@use "styles/global/typography/typography";
+@use "components/layout/layout.component.theme" as layout-theme;
+@use "components/sidebar/sidebar.component.theme" as sidebar-theme;
+@use "components/card/card.component.theme" as card-theme;
+@use "components/button/button.component.theme" as button-theme;
+@use "components/input/input.directive.theme" as input-theme;
+@use "components/checkbox/checkbox.component.theme" as checkbox-theme;
+@use "components/cdk/overlay/overlay.theme" as overlay-theme;
 
-nb.$nb-themes: nb.nb-register-theme(
+// ---------------------------------------------------------------------------
+// Design tokens: one source for Nebular theme variables and --pt-* properties.
+// Swiss-minimal, warm neutral surfaces, one accent (deep green-teal).
+// ---------------------------------------------------------------------------
+$font-family: string.unquote(
+  '"Be Vietnam Pro", system-ui, "Segoe UI", Roboto, Arial, sans-serif'
+);
+$font-mono: string.unquote(
+  'ui-monospace, "Cascadia Mono", Consolas, "Liberation Mono", monospace'
+);
+
+$neutral: (
+  100: #ffffff,
+  200: #fafaf7,
+  300: #f2f1ec,
+  400: #e3e1da,
+  500: #c9c6bd,
+  600: #5c6370,
+  700: #3e444c,
+  800: #1f2328,
+  900: #16191d,
+  1000: #0f1114,
+  1100: #08090b,
+);
+$accent: (
+  100: #e6f2f0,
+  200: #c2e0dc,
+  300: #8cc5be,
+  400: #3b9189,
+  500: #0f766e,
+  600: #0b5f58,
+  700: #084c46,
+  800: #063a36,
+  900: #042b28,
+);
+$danger: (
+  100: #fdeceA,
+  200: #f9d0cb,
+  300: #f0a69e,
+  400: #d0574b,
+  500: #b42318,
+  600: #912018,
+  700: #741a14,
+  800: #561410,
+  900: #3d0e0b,
+);
+$success: (
+  100: #e7f4ec,
+  200: #c4e4d0,
+  300: #8fc9a5,
+  400: #3f9867,
+  500: #1e7a46,
+  600: #17633a,
+  700: #124e2e,
+  800: #0d3a22,
+  900: #092917,
+);
+$warning: (
+  100: #fbf1dc,
+  200: #f4dca8,
+  300: #e7bd62,
+  400: #b07a12,
+  500: #8a5a00,
+  600: #704900,
+  700: #573900,
+  800: #3f2900,
+  900: #2b1c00,
+);
+$info: (
+  100: #e8eff8,
+  200: #c7d8ee,
+  300: #93b3dc,
+  400: #4a7cbd,
+  500: #245b9e,
+  600: #1d4a81,
+  700: #173a66,
+  800: #112b4b,
+  900: #0b1d33,
+);
+
+// Builds color-<name>-100..900 plus the transparent-100..600 tints Nebular
+// hard-codes from its own palette, and moves hover to the darker 600 step so
+// white text on hovered filled buttons keeps AA contrast.
+@function status-palette($name, $scale) {
+  $result: ();
+  @each $step, $value in $scale {
+    $result: map.set($result, "color-#{$name}-#{$step}", $value);
+  }
+  $alphas: (100: 0.08, 200: 0.16, 300: 0.24, 400: 0.32, 500: 0.4, 600: 0.48);
+  @each $step, $alpha in $alphas {
+    $result: map.set(
+      $result,
+      "color-#{$name}-transparent-#{$step}",
+      color.change(map.get($scale, 500), $alpha: $alpha)
+    );
+  }
+  @return map.merge(
+    $result,
+    (
+      "color-#{$name}-hover": "color-#{$name}-600",
+      "color-#{$name}-focus": "color-#{$name}-600",
+      "color-#{$name}-active": "color-#{$name}-700",
+    )
+  );
+}
+
+$basic: ();
+@each $step, $value in $neutral {
+  $basic: map.set($basic, "color-basic-#{$step}", $value);
+}
+@each $step, $alpha in (100: 0.08, 200: 0.16, 300: 0.24, 400: 0.32, 500: 0.4, 600: 0.48) {
+  $basic: map.set(
+    $basic,
+    "color-basic-transparent-#{$step}",
+    color.change(map.get($neutral, 600), $alpha: $alpha)
+  );
+}
+
+$theme: map.merge(
+  map.merge(
+    map.merge($basic, status-palette(primary, $accent)),
+    map.merge(status-palette(danger, $danger), status-palette(success, $success))
+  ),
+  map.merge(status-palette(warning, $warning), status-palette(info, $info))
+);
+
+$theme: map.merge(
+  $theme,
   (
-    font-family-primary: string.unquote("Roboto, Arial, sans-serif"),
-    font-family-secondary: string.unquote("Roboto, Arial, sans-serif"),
-    text-paragraph-font-size: 14px,
+    // Surfaces and lines.
+    layout-background-color: background-basic-color-2,
+    border-basic-color-3: color-basic-400,
+    border-basic-color-4: color-basic-500,
+    border-basic-color-5: color-basic-600,
+    color-basic-hover: color-basic-300,
+    color-basic-default: color-basic-300,
+    color-basic-active: color-basic-400,
+    color-basic-focus: color-basic-400,
+    // Typography.
+    font-family-primary: $font-family,
+    font-family-secondary: $font-family,
+    text-paragraph-font-size: 0.9375rem,
     text-paragraph-font-weight: 400,
-    text-subtitle-font-size: 14px,
+    text-paragraph-line-height: 1.5rem,
+    text-subtitle-font-size: 0.9375rem,
     text-subtitle-font-weight: 400,
-    button-medium-text-font-size: 14px,
-    button-medium-text-font-weight: 400,
-    input-medium-text-font-size: 14px,
+    text-subtitle-line-height: 1.5rem,
+    text-button-font-weight: 500,
+    button-filled-text-transform: none,
+    button-outline-text-transform: none,
+    button-ghost-text-transform: none,
+    button-medium-text-font-size: 0.9375rem,
+    button-medium-text-font-weight: 500,
+    checkbox-text-font-size: 0.9375rem,
+    checkbox-text-font-weight: 400,
+    checkbox-text-line-height: 1.5rem,
+    input-medium-text-font-size: 0.9375rem,
     input-medium-text-font-weight: 400,
-    select-medium-text-font-size: 14px,
+    select-medium-text-font-size: 0.9375rem,
     select-medium-text-font-weight: 400,
+    // Shape and depth: thin borders, shadow only on floating layers.
+    border-radius: 6px,
+    shadow: 0 4px 16px rgba(31, 35, 40, 0.08),
+    outline-width: 0,
+    // Components.
+    header-height: 4.5rem,
+    header-padding: 0 1rem,
+    header-shadow: none,
     sidebar-width: 15rem,
     sidebar-width-compact: 4rem,
+    sidebar-padding: 0.75rem,
+    sidebar-shadow: none,
+    card-border-color: border-basic-color-3,
+    card-shadow: none,
+    card-margin-bottom: 0,
+    card-header-basic-background-color: background-basic-color-1,
+    input-basic-background-color: background-basic-color-1,
+    select-outline-basic-background-color: background-basic-color-1,
+    overlay-backdrop-background-color: rgba(31, 35, 40, 0.32),
     layout-padding: 0,
     layout-medium-padding: 0,
     layout-small-padding: 0,
-  ),
-  default,
-  default
+  )
 );
 
+nb.$nb-themes: nb.nb-register-theme($theme, default, default);
+
 @include nb.nb-install() {
-  @include globals.nb-theme-global();
+  @include layout-theme.nb-layout-theme();
+  @include sidebar-theme.nb-sidebar-theme();
+  @include card-theme.nb-card-theme();
+  @include button-theme.nb-buttons-theme();
+  @include input-theme.nb-input-theme();
+  @include checkbox-theme.nb-checkbox-theme();
+  @include overlay-theme.nb-overlay-theme();
+  @include typography.nb-typography();
 }
 
-@import "@fontsource/roboto/latin-400.css";
-@import "@fontsource/roboto/latin-600.css";
-@import "@fontsource/roboto/vietnamese-400.css";
-@import "@fontsource/roboto/vietnamese-600.css";
+@import "@fontsource/be-vietnam-pro/latin-400.css";
+@import "@fontsource/be-vietnam-pro/latin-500.css";
+@import "@fontsource/be-vietnam-pro/latin-600.css";
+@import "@fontsource/be-vietnam-pro/vietnamese-400.css";
+@import "@fontsource/be-vietnam-pro/vietnamese-500.css";
+@import "@fontsource/be-vietnam-pro/vietnamese-600.css";
 
 :root {
-  --page-padding: 24px;
-  --section-gap: 16px;
+  // Color roles (mirror the Nebular palette above for plain CSS).
+  --pt-bg: #{map.get($neutral, 200)};
+  --pt-surface: #{map.get($neutral, 100)};
+  --pt-surface-muted: #{map.get($neutral, 300)};
+  --pt-border: #{map.get($neutral, 400)};
+  --pt-border-strong: #{map.get($neutral, 500)};
+  --pt-text: #{map.get($neutral, 800)};
+  --pt-text-muted: #{map.get($neutral, 600)};
+  --pt-text-disabled: #9aa0a6;
+  --pt-accent: #{map.get($accent, 500)};
+  --pt-accent-hover: #{map.get($accent, 600)};
+  --pt-accent-soft: #{map.get($accent, 100)};
+  --pt-danger: #{map.get($danger, 500)};
+  --pt-danger-soft: #{map.get($danger, 100)};
+  --pt-warning: #{map.get($warning, 500)};
+  --pt-warning-soft: #{map.get($warning, 100)};
+  --pt-success: #{map.get($success, 500)};
+  // Type scale.
+  --pt-font: #{$font-family};
+  --pt-font-mono: #{$font-mono};
+  --pt-text-sm: 0.8125rem;
+  --pt-text-base: 0.9375rem;
+  --pt-text-lg: 1.125rem;
+  --pt-text-xl: 1.5rem;
+  --pt-leading: 1.6;
+  --pt-leading-tight: 1.3;
+  // Spacing scale (4px base).
+  --pt-space-1: 4px;
+  --pt-space-2: 8px;
+  --pt-space-3: 12px;
+  --pt-space-4: 16px;
+  --pt-space-5: 24px;
+  --pt-space-6: 32px;
+  --pt-space-7: 48px;
+  // Shape, depth, motion.
+  --pt-radius: 6px;
+  --pt-radius-lg: 8px;
+  --pt-shadow-overlay: 0 4px 16px rgb(31 35 40 / 0.08);
+  --pt-transition: 150ms ease-out;
+  --pt-control-height: 40px;
+  // Layout.
+  --page-padding: var(--pt-space-6);
+  --section-gap: var(--pt-space-5);
+  --pt-content-max: 75rem;
+}
+
+// ---------------------------------------------------------------------------
+// Base
+// ---------------------------------------------------------------------------
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
 }
 body {
   margin: 0;
-  font-family: Roboto, Arial, sans-serif;
-  font-size: 14px;
+  font-family: var(--pt-font);
+  font-size: var(--pt-text-base);
   font-weight: 400;
+  line-height: var(--pt-leading);
+  color: var(--pt-text);
+  background: var(--pt-bg);
+  -webkit-font-smoothing: antialiased;
 }
 button,
 input,
@@ -53,15 +294,100 @@ textarea,
 table {
   font: inherit;
 }
-*,
-*::before,
-*::after {
-  box-sizing: border-box;
+code,
+pre,
+kbd,
+samp {
+  font-family: var(--pt-font-mono);
+  font-size: 0.9em;
 }
-// Nebular button variants reset outline; preserve keyboard focus for every variant.
+h1,
+h2,
+h3 {
+  color: var(--pt-text);
+  line-height: var(--pt-leading-tight);
+  font-weight: 600;
+}
+h2 {
+  font-size: var(--pt-text-lg);
+  margin-block: var(--pt-space-5) var(--pt-space-3);
+}
+h3 {
+  font-size: 1rem;
+  margin-block: var(--pt-space-4) var(--pt-space-2);
+}
+p {
+  margin-block: 0 var(--pt-space-3);
+}
+a {
+  color: var(--pt-accent);
+  text-underline-offset: 2px;
+}
+a:hover {
+  color: var(--pt-accent-hover);
+}
+fieldset {
+  min-width: 0;
+}
+legend {
+  font-weight: 500;
+}
+// Nebular button variants reset outline; keep keyboard focus visible on every
+// control, with a white inner ring so it also reads on accent backgrounds.
 :focus-visible {
-  outline: 3px solid #3366ff !important;
-  outline-offset: 3px;
+  outline: 2px solid var(--pt-accent) !important;
+  outline-offset: 2px;
+  box-shadow: 0 0 0 2px var(--pt-surface);
+}
+[nbButton] {
+  min-height: var(--pt-control-height);
+  transition:
+    background-color var(--pt-transition),
+    border-color var(--pt-transition),
+    color var(--pt-transition);
+}
+[nbButton]:disabled,
+[nbButton][disabled] {
+  cursor: not-allowed;
+}
+// Native controls (no Nebular equivalent used) share the nbInput look.
+select,
+textarea:not([nbInput]),
+input:not([nbInput]):not([type="checkbox"]):not([type="radio"]):not(
+    [type="file"]
+  ):not([type="range"]):not([type="color"]) {
+  min-height: var(--pt-control-height);
+  padding: var(--pt-space-2) var(--pt-space-3);
+  color: var(--pt-text);
+  background: var(--pt-surface);
+  border: 1px solid var(--pt-border-strong);
+  border-radius: var(--pt-radius);
+  transition: border-color var(--pt-transition);
+}
+.native-select {
+  width: 100%;
+}
+select:hover,
+textarea:not([nbInput]):hover,
+input:not([nbInput]):hover {
+  border-color: var(--pt-text-muted);
+}
+select:disabled,
+textarea:disabled,
+input:disabled {
+  color: var(--pt-text-disabled);
+  background: var(--pt-surface-muted);
+  cursor: not-allowed;
+}
+input[type="checkbox"],
+input[type="radio"],
+input[type="range"] {
+  accent-color: var(--pt-accent);
+}
+input[type="checkbox"],
+input[type="radio"] {
+  width: 1.125rem;
+  height: 1.125rem;
 }
 app-root,
 app-layout,
@@ -75,65 +401,6 @@ nb-layout-column {
 main {
   width: 100%;
 }
-.brand {
-  margin-inline-start: 12px;
-  font-size: 18px;
-  font-weight: 600;
-  text-decoration: none;
-}
-.skip-link {
-  position: fixed;
-  top: -100px;
-  left: 8px;
-  z-index: 2000;
-  padding: 12px;
-  background: white;
-}
-.skip-link:focus {
-  top: 8px;
-}
-.navigation-link {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  min-height: 44px;
-  padding: 8px;
-  text-decoration: none;
-}
-.navigation-link--active {
-  background: #edf1f7;
-  border-radius: 4px;
-}
-.navigation-symbol {
-  flex-shrink: 0;
-  font-size: 22px;
-}
-.app-header {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  width: 100%;
-  min-width: 0;
-}
-.navigation-group {
-  font-size: 12px;
-  text-transform: uppercase;
-  margin: 1rem 0 0.25rem;
-}
-.unavailable-link {
-  width: 100%;
-  text-align: start;
-  background: none;
-  border: 0;
-  color: var(--text-basic-color);
-  cursor: pointer;
-  font: inherit;
-}
-.navigation-link small {
-  display: block;
-  color: var(--text-hint-color);
-  font-size: 11px;
-}
 .visually-hidden {
   position: absolute;
   width: 1px;
@@ -143,29 +410,134 @@ main {
   clip-path: inset(50%);
   white-space: nowrap;
 }
+.scroll-region {
+  max-width: 100%;
+  overflow-x: auto;
+}
+.hint {
+  color: var(--pt-text-muted);
+  font-size: var(--pt-text-sm);
+}
+
+// ---------------------------------------------------------------------------
+// App shell: header, sidebar
+// ---------------------------------------------------------------------------
+nb-layout-header.fixed,
+nb-layout-header nav {
+  border-block-end: 1px solid var(--pt-border);
+}
+.app-header {
+  display: flex;
+  align-items: center;
+  gap: var(--pt-space-3);
+  width: 100%;
+  min-width: 0;
+}
+.brand {
+  margin-inline-start: var(--pt-space-1);
+  color: var(--pt-text);
+  font-size: var(--pt-text-lg);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.brand:hover {
+  color: var(--pt-accent);
+}
+.skip-link {
+  position: fixed;
+  top: -100px;
+  left: var(--pt-space-2);
+  z-index: 2000;
+  padding: var(--pt-space-3) var(--pt-space-4);
+  color: var(--pt-text);
+  background: var(--pt-surface);
+  border: 1px solid var(--pt-border-strong);
+  border-radius: var(--pt-radius);
+}
+.skip-link:focus {
+  top: var(--pt-space-2);
+}
+nb-sidebar .main-container {
+  border-inline-end: 1px solid var(--pt-border);
+}
 nb-sidebar .scrollable {
   overflow-y: auto;
 }
-@media (max-width: 600px) {
-  .app-header {
-    flex-wrap: wrap;
-    padding-block: 0.5rem;
-  }
-  app-header-tool-search {
-    flex-basis: 100%;
-  }
-  nb-layout-header.fixed {
-    height: 8rem;
-  }
-  nb-layout .layout .layout-container {
-    padding-top: 8rem;
-  }
-  nb-sidebar .main-container {
-    top: 8rem;
-    height: calc(100vh - 8rem);
-  }
+.navigation-group {
+  margin: var(--pt-space-5) var(--pt-space-2) var(--pt-space-1);
+  color: var(--pt-text-muted);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
 }
+nav section:first-child .navigation-group {
+  margin-block-start: var(--pt-space-2);
+}
+.navigation-link {
+  display: flex;
+  align-items: center;
+  gap: var(--pt-space-3);
+  min-height: 44px;
+  margin-block: 2px;
+  padding: var(--pt-space-2);
+  color: var(--pt-text);
+  border-radius: var(--pt-radius);
+  line-height: var(--pt-leading-tight);
+  text-decoration: none;
+  transition: background-color var(--pt-transition);
+}
+.navigation-link:hover {
+  color: var(--pt-text);
+  background: var(--pt-surface-muted);
+}
+// Active state: tint + left bar + weight, so it is not conveyed by color alone.
+.navigation-link--active,
+.navigation-link--active:hover {
+  color: var(--pt-accent-hover);
+  background: var(--pt-accent-soft);
+  box-shadow: inset 3px 0 0 var(--pt-accent);
+  font-weight: 600;
+}
+.navigation-link--active:focus-visible {
+  box-shadow:
+    inset 3px 0 0 var(--pt-accent),
+    0 0 0 2px var(--pt-surface);
+}
+.navigation-symbol {
+  flex-shrink: 0;
+  width: 1.5rem;
+  color: var(--pt-text-muted);
+  font-size: 1.125rem;
+  text-align: center;
+}
+.navigation-link--active .navigation-symbol {
+  color: var(--pt-accent);
+}
+.unavailable-link {
+  width: 100%;
+  text-align: start;
+  background: none;
+  border: 0;
+  color: var(--pt-text-muted);
+  cursor: pointer;
+  font: inherit;
+}
+.navigation-link small {
+  display: block;
+  margin-block-start: 2px;
+  color: var(--pt-text-muted);
+  font-size: 0.75rem;
+  font-weight: 400;
+}
+
+// ---------------------------------------------------------------------------
+// Page frame and shared blocks
+// ---------------------------------------------------------------------------
 .tool-page {
+  max-width: var(--pt-content-max);
   margin: 0;
   padding: var(--page-padding);
 }
@@ -173,19 +545,25 @@ nb-sidebar .scrollable {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: var(--section-gap);
+  gap: var(--pt-space-4);
   flex-wrap: wrap;
+  padding-block-end: var(--pt-space-4);
+  border-block-end: 1px solid var(--pt-border);
 }
 .tool-page__title {
   margin: 0;
-  font:
-    600 24px/1.3 Roboto,
-    Arial,
-    sans-serif;
+  color: var(--pt-text);
+  font: 600 var(--pt-text-xl) / var(--pt-leading-tight) var(--pt-font);
+  letter-spacing: -0.01em;
   overflow-wrap: anywhere;
 }
 .tool-page__body {
   margin-block-start: var(--section-gap);
+}
+.tool-page__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--pt-space-2);
 }
 .tool-page__actions:empty {
   display: none;
@@ -205,30 +583,91 @@ nb-sidebar .scrollable {
 .tool-page h2 {
   overflow-wrap: anywhere;
 }
-@media (max-width: 600px) {
-  .nb-theme-default nb-layout-header nav {
-    height: 8rem;
-  }
-}
 .error-message {
-  border-inline-start: 4px solid #b31934;
-  padding: 12px;
+  margin-block: var(--pt-space-4);
+  padding: var(--pt-space-3) var(--pt-space-4);
+  color: var(--pt-text);
+  background: var(--pt-danger-soft);
+  border-inline-start: 3px solid var(--pt-danger);
+  border-radius: 0 var(--pt-radius) var(--pt-radius) 0;
 }
 .error-message p {
-  margin-block-start: 0;
+  margin-block: 0 var(--pt-space-2);
 }
-.scroll-region {
-  max-width: 100%;
-  overflow-x: auto;
+.error-message p:last-child {
+  margin-block-end: 0;
+}
+// Bordered block used by lists, results and grouped settings across tools.
+.pt-panel {
+  padding: var(--pt-space-4);
+  background: var(--pt-surface);
+  border: 1px solid var(--pt-border);
+  border-radius: var(--pt-radius);
+  min-width: 0;
+}
+nb-card {
+  border-radius: var(--pt-radius);
+}
+nb-card-header {
+  font-weight: 600;
+}
+nb-dialog-container nb-card {
+  border-radius: var(--pt-radius-lg);
+  box-shadow: var(--pt-shadow-overlay);
+}
+
+// ---------------------------------------------------------------------------
+// Responsive (mobile ≤600px, tablet ≤900px)
+// ---------------------------------------------------------------------------
+@media (max-width: 900px) {
+  :root {
+    --page-padding: var(--pt-space-5);
+  }
 }
 @media (max-width: 600px) {
   :root {
-    --page-padding: 16px;
+    --page-padding: var(--pt-space-4);
   }
-  nb-sidebar.expanded {
-    width: 10rem;
+  :root {
+    --pt-header-mobile: 8.5rem;
   }
+  .app-header {
+    flex-wrap: wrap;
+    gap: var(--pt-space-1) var(--pt-space-2);
+    padding-block: var(--pt-space-2);
+  }
+  // Row 1: menu, brand, account. Row 2: full-width tool search.
+  app-header-account {
+    margin-inline-start: auto;
+  }
+  app-header-tool-search {
+    order: 1;
+    flex-basis: 100%;
+  }
+  nb-layout-header.fixed,
+  .nb-theme-default nb-layout-header nav {
+    height: var(--pt-header-mobile);
+  }
+  nb-layout .layout .layout-container {
+    padding-top: var(--pt-header-mobile);
+  }
+  nb-sidebar .main-container {
+    top: var(--pt-header-mobile);
+    height: calc(100vh - var(--pt-header-mobile));
+  }
+  nb-sidebar.expanded,
   nb-sidebar.expanded .main-container {
     width: 10rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
   }
 }

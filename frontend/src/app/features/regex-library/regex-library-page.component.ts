@@ -43,11 +43,11 @@ import { RegexDraftStore } from "../regex-shared/regex-draft.store";
       .presets {
         display: grid;
         grid-template-columns: repeat(auto-fit, minmax(min(100%, 350px), 1fr));
-        gap: 1rem;
+        gap: var(--pt-space-4);
       }
       article {
-        border: 1px solid var(--border-basic-color-3);
-        padding: 1rem;
+        border: 1px solid var(--pt-border);
+        padding: var(--pt-space-4);
         min-width: 0;
       }
       code {

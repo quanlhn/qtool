@@ -18,7 +18,7 @@ npm ci
 npm start
 ```
 
-Mở http://localhost:4200. Dev proxy chuyển `/api` tới http://localhost:8080; frontend gọi API cho phiên, ghi chú, nhắc nhở, thông báo và bộ SVG trong tài khoản. Angular21 standalone, TypeScript strict, Nebular17 và font Roboto cục bộ.
+Mở http://localhost:4200. Dev proxy chuyển `/api` tới http://localhost:8080; frontend gọi API cho phiên, ghi chú, nhắc nhở, thông báo và bộ SVG trong tài khoản. Angular21 standalone, TypeScript strict, Nebular17 và font Be Vietnam Pro cục bộ.
 
 ```powershell
 npm run build

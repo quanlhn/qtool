@@ -45,7 +45,7 @@ import { NbButtonModule } from "@nebular/theme";
         overflow: auto;
         white-space: pre;
         font-family: monospace;
-        margin-block: 0.5rem;
+        margin-block: var(--pt-space-2);
       }
       section {
         min-width: 0;

@@ -84,19 +84,19 @@ const KEYS: readonly {
   styles: [
     `
       input {
-        font: 1.5rem monospace;
+        font: 1.5rem var(--pt-font-mono);
       }
       #calc-output {
         min-height: 2.5rem;
       }
       output {
-        font: 600 1.5rem monospace;
+        font: 600 1.5rem var(--pt-font-mono);
         overflow-wrap: anywhere;
       }
       .keys {
         display: grid;
         grid-template-columns: repeat(4, minmax(0, 1fr));
-        gap: 0.5rem;
+        gap: var(--pt-space-2);
         max-width: 22rem;
       }
       .keys button {
