@@ -23,7 +23,7 @@ public interface CalendarSource {
             List<String> goodHours,
             List<String> good,
             List<String> avoid,
-            String wealthDirection,
+            String joyDirection,
             String clashDirection,
             List<String> goodAges,
             List<String> badAges,

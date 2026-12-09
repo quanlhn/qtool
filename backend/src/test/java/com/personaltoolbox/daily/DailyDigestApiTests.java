@@ -238,7 +238,7 @@ class DailyDigestApiTests extends ApiTestSupport {
                 .contains("Ngày hoàng đạo (Tư Mệnh) – Tốt\nTrực Thành, sao Thất hỏa Trư")
                 .contains("Giờ hoàng đạo: Dần (3h–5h), Thìn (7h–9h)")
                 .contains("Nên làm: Khai Trương\nNên tránh: Du Lịch")
-                .contains("Hướng tài: Tây, hướng xung: Bắc")
+                .contains("Hướng hỷ thần: Tây, hướng xung: Bắc")
                 .contains("Nguồn: LIUGEMS · liu.com.vn");
     }
 

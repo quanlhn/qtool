@@ -138,13 +138,13 @@ public class DigestComposer {
                 null,
                 joinNonNull(
                         ", ",
-                        day.wealthDirection() == null ? null : "Hướng tài: " + day.wealthDirection(),
+                        day.joyDirection() == null ? null : "Hướng hỷ thần: " + day.joyDirection(),
                         day.clashDirection() == null ? null : "hướng xung: " + day.clashDirection()));
         line(text, "Tuổi hợp: ", String.join(", ", day.goodAges()));
         line(text, "Tuổi kỵ: ", String.join(", ", day.badAges()));
-        text.append("\nNguồn: ")
-                .append(day.copyright() == null ? "LIUGEMS · liu.com.vn" : day.copyright())
-                .append(" (tham khảo theo quan niệm dân gian)");
+        // text.append("\nNguồn: ")
+        //         .append(day.copyright() == null ? "LIUGEMS · liu.com.vn" : day.copyright())
+        //         .append(" (tham khảo theo quan niệm dân gian)");
         return lunar;
     }
 

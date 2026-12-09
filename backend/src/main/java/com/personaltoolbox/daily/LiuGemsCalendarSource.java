@@ -30,23 +30,31 @@ class LiuGemsCalendarSource implements CalendarSource {
         var timeouts = new SimpleClientHttpRequestFactory();
         timeouts.setConnectTimeout(5_000);
         timeouts.setReadTimeout(5_000);
-        this.http = builder.requestFactory(timeouts).build();
+        // liu.com.vn answers 403 to the JDK's default "Java/<version>" User-Agent.
+        this.http = builder.requestFactory(timeouts)
+                .defaultHeader("User-Agent", "PersonalToolbox/1.0")
+                .build();
     }
 
     @Override
     public Optional<Day> day(LocalDate date) {
         Day hit = cache.get(date);
-        if (hit != null) return Optional.of(hit); // a past or present day's info never changes
+        if (hit != null) {
+            log.debug("Calendar {} served from cache", date);
+            return Optional.of(hit); // a past or present day's info never changes
+        }
         try {
-            Optional<Day> day = parse(
-                    http.get().uri(url + "/{date}", date.toString()).retrieve().body(JsonNode.class));
+            JsonNode body = http.get().uri(url + "/{date}", date.toString()).retrieve().body(JsonNode.class);
+            log.debug("Calendar {} response: {}", date, body); // public calendar data, no user content
+            Optional<Day> day = parse(body);
+            if (day.isEmpty()) log.warn("Calendar {} response has an unexpected shape, using local calendar", date);
             day.ifPresent(d -> {
                 if (cache.size() > 31) cache.clear();
                 cache.put(date, d);
             });
             return day;
         } catch (Exception e) {
-            log.warn("Calendar fetch failed: {}", e.getClass().getSimpleName());
+            log.warn("Calendar fetch failed: {}: {}", e.getClass().getSimpleName(), e.getMessage());
             return Optional.empty();
         }
     }
@@ -74,7 +82,7 @@ class LiuGemsCalendarSource implements CalendarSource {
                 hours,
                 texts(b.path("viec_nen_lam")),
                 texts(b.path("viec_nen_tranh")),
-                text(b.path("huong").path("tai")),
+                text(b.path("huong").path("hy")),
                 text(b.path("huong").path("xung")),
                 texts(b.path("tuoi_hop")),
                 texts(b.path("tuoi_ky")),

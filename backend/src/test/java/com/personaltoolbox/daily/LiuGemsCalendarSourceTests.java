@@ -13,7 +13,7 @@ class LiuGemsCalendarSourceTests {
              "truc":"Kiến","sao_28":"Cơ thủy Báo","hoang_dao":null,"hac_dao":"Thiên Lao","muc":"VERYGOOD",
              "danh_gia":"Rất tốt","gio_hoang_dao":[{"chi":"Tý","khung":"23h–1h","ten":"Canh Tý"},
              {"chi":"Sửu","khung":"1h–3h","ten":"Tân Sửu"}],"viec_nen_lam":["Kết hôn","Du Lịch"],
-             "viec_nen_tranh":["Động Thổ"],"huong":{"tai":"Tây","xung":"Nam"},"tuoi_hop":["Tý","Thìn","Tỵ"],
+             "viec_nen_tranh":["Động Thổ"],"huong":{"hy":"Tây","xung":"Nam"},"tuoi_hop":["Tý","Thìn","Tỵ"],
              "tuoi_ky":["Dần","Ngọ","Tuất"],"ngay_le":null,"ban_quyen":"LIUGEMS · liu.com.vn"}
             """;
 
@@ -29,6 +29,7 @@ class LiuGemsCalendarSourceTests {
         assertThat(day.hacDao()).isEqualTo("Thiên Lao");
         assertThat(day.goodHours()).containsExactly("Tý (23h–1h)", "Sửu (1h–3h)");
         assertThat(day.avoid()).containsExactly("Động Thổ");
+        assertThat(day.joyDirection()).isEqualTo("Tây");
         assertThat(day.clashDirection()).isEqualTo("Nam");
         assertThat(day.holiday()).isNull();
     }
