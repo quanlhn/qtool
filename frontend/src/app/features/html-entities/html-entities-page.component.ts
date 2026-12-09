@@ -35,13 +35,29 @@ import { filterEntities } from "./data/html-entities";
     <div class="entities">
       @for (item of items(); track item.id) {
         <article>
-          <h2>{{ item.name }}</h2>
-          <p>{{ item.invisibleLabel || item.character }}</p>
-          <p>{{ item.description }}</p>
-          <app-copy-code
-            label="Entity có tên"
-            [value]="item.namedEntity"
-          /><app-copy-code label="Mã thập phân" [value]="item.decimalEntity" />
+          <div class="entity-head">
+            <span class="glyph" aria-hidden="true">{{
+              item.invisibleLabel || item.character
+            }}</span>
+            <div class="entity-text">
+              <h2>{{ item.name }}</h2>
+              <p class="visually-hidden">
+                {{ item.invisibleLabel || item.character }}
+              </p>
+              <p class="description">{{ item.description }}</p>
+            </div>
+          </div>
+          <div class="codes">
+            <app-copy-code
+              label="Entity có tên"
+              [rows]="1"
+              [value]="item.namedEntity"
+            /><app-copy-code
+              label="Mã thập phân"
+              [rows]="1"
+              [value]="item.decimalEntity"
+            />
+          </div>
         </article>
       } @empty {
         <p>Không có ký tự phù hợp. Hãy xóa bộ lọc để xem lại.</p>
@@ -52,14 +68,58 @@ import { filterEntities } from "./data/html-entities";
     `
       .entities {
         display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
-        gap: var(--pt-space-4);
+        grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
+        gap: var(--pt-space-3);
       }
       article {
-        padding: var(--pt-space-4);
+        display: grid;
+        gap: var(--pt-space-2);
+        padding: var(--pt-space-3);
+        background: var(--pt-surface);
         border: 1px solid var(--pt-border);
-        border-radius: var(--pt-radius);
+        border-radius: var(--pt-radius-lg);
         min-width: 0;
+        height: 200px;
+      }
+      .entity-head {
+        display: flex;
+        gap: var(--pt-space-3);
+        align-items: center;
+        min-width: 0;
+      }
+      .glyph {
+        display: grid;
+        place-items: center;
+        flex-shrink: 0;
+        min-width: 44px;
+        height: 44px;
+        padding: 0 var(--pt-space-1);
+        border-radius: var(--pt-radius);
+        background: var(--pt-accent-soft);
+        color: var(--pt-accent-hover);
+        font-size: 1.375rem;
+        font-weight: 600;
+        line-height: 1;
+        overflow-wrap: anywhere;
+        text-align: center;
+      }
+      .entity-text {
+        min-width: 0;
+      }
+      h2 {
+        margin: 0;
+        font-size: var(--pt-text-base);
+        overflow-wrap: anywhere;
+      }
+      .description {
+        margin: 0;
+        color: var(--pt-text-muted);
+        font-size: var(--pt-text-sm);
+      }
+      .codes {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: var(--pt-space-2);
       }
       .actions {
         display: flex;

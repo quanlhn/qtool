@@ -19,16 +19,14 @@ describe("ApiClient (research R11, FR-COM-09)", () => {
 
   it("maps ApiError bodies to kinds with field errors", async () => {
     const pending = api.post("/api/notes", { title: "" });
-    http
-      .expectOne("/api/notes")
-      .flush(
-        {
-          code: "VALIDATION_FAILED",
-          message: "Dữ liệu chưa hợp lệ.",
-          fieldErrors: [{ field: "title", message: "Nhập tiêu đề." }],
-        },
-        { status: 400, statusText: "Bad Request" },
-      );
+    http.expectOne("/api/notes").flush(
+      {
+        code: "VALIDATION_FAILED",
+        message: "Dữ liệu chưa hợp lệ.",
+        fieldErrors: [{ field: "title", message: "Nhập tiêu đề." }],
+      },
+      { status: 400, statusText: "Bad Request" },
+    );
     const error = await pending.then(
       () => {
         throw new Error("expected failure");
@@ -49,12 +47,10 @@ describe("ApiClient (research R11, FR-COM-09)", () => {
       .error(new ProgressEvent("error"), { status: 0 });
     await expect(offline).rejects.toMatchObject({ kind: "network" });
     const gateway = api.get("/api/notes");
-    http
-      .expectOne("/api/notes")
-      .flush("<html>bad gateway</html>", {
-        status: 502,
-        statusText: "Bad Gateway",
-      });
+    http.expectOne("/api/notes").flush("<html>bad gateway</html>", {
+      status: 502,
+      statusText: "Bad Gateway",
+    });
     await expect(gateway).rejects.toMatchObject({
       kind: "server",
       message: "Máy chủ đang gặp lỗi, hãy thử lại.",

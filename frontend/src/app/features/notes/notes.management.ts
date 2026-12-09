@@ -1,6 +1,6 @@
 import { Injectable, computed, inject, signal } from "@angular/core";
 import { ApiError } from "../../core/api/api-client.service";
-import { Note, NoteSummary, NotesService } from "./notes.service";
+import { Note, NoteListItem, NotesService } from "./notes.service";
 
 export type LoadState = "loading" | "ready" | "error";
 const SESSION_LOST =
@@ -14,7 +14,7 @@ const message = (error: unknown) =>
 @Injectable()
 export class NotesListManagement {
   private readonly notes = inject(NotesService);
-  readonly items = signal<readonly NoteSummary[]>([]);
+  readonly items = signal<readonly NoteListItem[]>([]);
   readonly status = signal<LoadState>("loading");
   readonly error = signal("");
   readonly query = signal("");

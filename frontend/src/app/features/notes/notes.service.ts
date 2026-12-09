@@ -6,6 +6,10 @@ export interface NoteSummary {
   readonly title: string;
   readonly updatedAt: string;
 }
+/** List row: the first 500 characters of the content (FR-03-G02). */
+export interface NoteListItem extends NoteSummary {
+  readonly preview: string;
+}
 export interface Note extends NoteSummary {
   readonly content: string;
   readonly version: number;
@@ -19,7 +23,7 @@ export interface NoteDraft {
 @Injectable({ providedIn: "root" })
 export class NotesService {
   private readonly api = inject(ApiClient);
-  list(q: string): Promise<NoteSummary[]> {
+  list(q: string): Promise<NoteListItem[]> {
     return this.api.get("/api/notes", q ? { q } : undefined);
   }
   get(id: string): Promise<Note> {

@@ -13,7 +13,7 @@ public interface NoteRepository extends JpaRepository<Note, UUID> {
 
     @Query(
             """
-        select new com.personaltoolbox.note.NoteDtos$NoteSummary(n.id, n.title, n.updatedAt)
+        select new com.personaltoolbox.note.NoteDtos$NoteSummary(n.id, n.title, substring(n.content, 1, 500), n.updatedAt)
         from Note n where n.ownerId = :ownerId and n.searchText like :pattern escape '!'
         order by n.updatedAt desc""")
     List<NoteDtos.NoteSummary> search(UUID ownerId, String pattern);

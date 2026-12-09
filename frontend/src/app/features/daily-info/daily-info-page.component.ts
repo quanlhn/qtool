@@ -1,6 +1,17 @@
-import { ChangeDetectionStrategy, Component, inject } from "@angular/core";
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  inject,
+} from "@angular/core";
+import { FormsModule } from "@angular/forms";
 import { RouterLink } from "@angular/router";
-import { NbButtonModule } from "@nebular/theme";
+import {
+  NbButtonModule,
+  NbInputModule,
+  NbTimepickerModule,
+} from "@nebular/theme";
+import { fromHm, toHm } from "../../shared/dmy-date.service";
 import { ToolPageComponent } from "../../shared/tool-page.component";
 import { ErrorMessageComponent } from "../../shared/error-message.component";
 import { formatDateTime } from "../../shared/format-date-time";
@@ -25,6 +36,9 @@ import {
     ToolPageComponent,
     ErrorMessageComponent,
     NbButtonModule,
+    NbInputModule,
+    NbTimepickerModule,
+    FormsModule,
     RouterLink,
   ],
   providers: [DailyInfoManagement],
@@ -214,15 +228,20 @@ import {
             <div>
               <label for="daily-time">Giờ nhận</label>
               <input
-                #tm
                 id="daily-time"
-                type="time"
-                class="native-select"
-                [value]="f.sendTime"
-                (input)="state.patch({ sendTime: tm.value })"
+                nbInput
+                fullWidth
+                autocomplete="off"
+                [nbTimepicker]="timePicker"
+                [ngModel]="sendTimeDate()"
+                [ngModelOptions]="{ standalone: true }"
+                (ngModelChange)="
+                  $event && state.patch({ sendTime: toHm($event) })
+                "
                 [attr.aria-invalid]="errors.sendTime ? 'true' : null"
                 [attr.aria-describedby]="errors.sendTime ? 'time-error' : null"
               />
+              <nb-timepicker #timePicker [twelveHoursFormat]="false" />
               @if (errors.sendTime) {
                 <p id="time-error" role="alert">{{ errors.sendTime }}</p>
               }
@@ -410,6 +429,11 @@ export class DailyInfoPageComponent {
   readonly channel = CHANNEL_LABEL;
   readonly result = STATUS_LABEL;
   readonly time = formatDateTime;
+  readonly toHm = toHm;
+  /** Memoized so ngModel only rewrites the picker input when the stored HH:mm really changes. */
+  readonly sendTimeDate = computed(() =>
+    fromHm(this.state.form()?.sendTime ?? ""),
+  );
 
   constructor() {
     void this.state.load();

@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, signal } from "@angular/core";
-import { NbButtonModule, NbInputModule } from "@nebular/theme";
+import { NbButtonModule, NbInputModule, NbRadioModule } from "@nebular/theme";
 import { ToolPageComponent } from "../../shared/tool-page.component";
 import { CopyCodeComponent } from "../../shared/copy-code.component";
 import { AddressKind, generateAddresses } from "./services/address-generator";
@@ -11,89 +11,67 @@ import { AddressKind, generateAddresses } from "./services/address-generator";
     CopyCodeComponent,
     NbButtonModule,
     NbInputModule,
+    NbRadioModule,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `<app-tool-page title="Sinh địa chỉ mẫu">
-    <fieldset>
-      <legend>Loại địa chỉ</legend>
-      <label
-        ><input
-          type="radio"
+    <div class="pt-form">
+      <fieldset class="pt-field">
+        <legend>Loại địa chỉ</legend>
+        <nb-radio-group
+          class="pt-radio-row"
           name="address-kind"
-          value="mac"
-          [checked]="kind() === 'mac'"
-          (change)="kind.set('mac')"
-        />
-        MAC (unicast, quản trị cục bộ)</label
-      >
-      <label
-        ><input
-          type="radio"
-          name="address-kind"
-          value="ipv6"
-          [checked]="kind() === 'ipv6'"
-          (change)="kind.set('ipv6')"
-        />
-        IPv6 (dải tài liệu 2001:db8::/32)</label
-      >
-    </fieldset>
-    <label for="address-count">Số lượng (1–100)</label>
-    <div class="actions">
-      <input
-        #count
-        id="address-count"
-        nbInput
-        inputmode="numeric"
-        autocomplete="off"
-        [value]="countText()"
-        (input)="countText.set(count.value)"
-        [attr.aria-invalid]="!!error()"
-        aria-describedby="address-count-error"
-        (keydown.enter)="generate()"
-      />
-      <button nbButton status="primary" type="button" (click)="generate()">
-        Sinh địa chỉ
-      </button>
+          [value]="kind()"
+          (valueChange)="kind.set($event)"
+        >
+          <nb-radio value="mac">MAC (unicast, quản trị cục bộ)</nb-radio>
+          <nb-radio value="ipv6">IPv6 (dải tài liệu 2001:db8::/32)</nb-radio>
+        </nb-radio-group>
+      </fieldset>
+      <div class="pt-field">
+        <label for="address-count">Số lượng (1–100)</label>
+        <div class="pt-inline-control">
+          <input
+            #count
+            id="address-count"
+            nbInput
+            inputmode="numeric"
+            autocomplete="off"
+            [value]="countText()"
+            (input)="countText.set(count.value)"
+            [attr.aria-invalid]="!!error()"
+            aria-describedby="address-count-error"
+            (keydown.enter)="generate()"
+          />
+          <button nbButton status="primary" type="button" (click)="generate()">
+            Sinh địa chỉ
+          </button>
+        </div>
+        @if (error()) {
+          <p id="address-count-error" role="alert">{{ error() }}</p>
+        }
+      </div>
+      @if (addresses().length) {
+        <div class="pt-field">
+          <p role="status" data-address-count class="count">
+            {{ addresses().length }} địa chỉ
+            {{ lastKind() === "mac" ? "MAC" : "IPv6" }}
+          </p>
+          <app-copy-code
+            label="Danh sách địa chỉ"
+            [rows]="8"
+            [value]="addresses().join('\\n')"
+          />
+        </div>
+      }
     </div>
-    @if (error()) {
-      <p id="address-count-error" role="alert">{{ error() }}</p>
-    }
-    @if (addresses().length) {
-      <p role="status" data-address-count>
-        {{ addresses().length }} địa chỉ
-        {{ lastKind() === "mac" ? "MAC" : "IPv6" }}
-      </p>
-      <app-copy-code
-        label="Danh sách địa chỉ"
-        [value]="addresses().join('\\n')"
-      />
-    }
   </app-tool-page>`,
   styles: [
     `
-      [nbInput] {
-        --input-medium-max-width: 100%;
-      }
-      fieldset {
-        border: 0;
-        padding: 0;
-        display: flex;
-        flex-wrap: wrap;
-        gap: var(--pt-space-4);
-        margin-block-end: var(--pt-space-4);
-      }
-      legend {
-        padding: 0;
-        margin-block-end: var(--pt-space-2);
-      }
-      .actions {
-        display: flex;
-        flex-wrap: wrap;
-        gap: var(--pt-space-3);
-        margin-block: var(--pt-space-2);
-      }
-      input[nbInput] {
-        max-width: 8rem;
+      .count {
+        margin: 0;
+        color: var(--pt-text-muted);
+        font-size: var(--pt-text-sm);
       }
     `,
   ],

@@ -38,56 +38,88 @@ const KEYS: readonly {
   imports: [ToolPageComponent, NbButtonModule, NbInputModule],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `<app-tool-page title="Máy tính">
-    <label for="calc-expression"
-      >Biểu thức (Enter hoặc = để tính, Backspace xóa ký tự, Escape xóa toàn
-      bộ)</label
-    >
-    <input
-      #field
-      id="calc-expression"
-      nbInput
-      fullWidth
-      autocomplete="off"
-      spellcheck="false"
-      inputmode="decimal"
-      [value]="text()"
-      (input)="edit(field.value)"
-      (keydown)="key($event)"
-      [attr.aria-invalid]="!!error()"
-      aria-describedby="calc-output"
-    />
-    <div id="calc-output">
-      @if (error()) {
-        <p role="alert" data-calc-error>{{ message(error()!) }}</p>
-      } @else {
-        <p role="status" data-calc-result>
-          @if (result() !== null) {
-            = <output>{{ result() }}</output>
-          }
-        </p>
-      }
-    </div>
-    <div class="keys">
-      @for (k of keys; track k.value) {
-        <button
-          nbButton
-          type="button"
-          [status]="k.value === '=' ? 'primary' : 'basic'"
-          [attr.aria-label]="k.name ?? null"
-          (click)="press(k.value); field.focus()"
-        >
-          {{ k.label }}
-        </button>
-      }
+    <div class="calc">
+      <label for="calc-expression"
+        >Biểu thức (Enter hoặc = để tính, Backspace xóa ký tự, Escape xóa toàn
+        bộ)</label
+      >
+      <input
+        #field
+        id="calc-expression"
+        nbInput
+        fullWidth
+        autocomplete="off"
+        spellcheck="false"
+        inputmode="decimal"
+        [value]="text()"
+        (input)="edit(field.value)"
+        (keydown)="key($event)"
+        [attr.aria-invalid]="!!error()"
+        aria-describedby="calc-output"
+      />
+      <div id="calc-output">
+        @if (error()) {
+          <p role="alert" data-calc-error>{{ message(error()!) }}</p>
+        } @else {
+          <p role="status" data-calc-result>
+            @if (result() !== null) {
+              = <output>{{ result() }}</output>
+            }
+          </p>
+        }
+      </div>
+      <div class="keys">
+        @for (k of keys; track k.value) {
+          <button
+            nbButton
+            type="button"
+            [status]="k.value === '=' ? 'primary' : 'basic'"
+            [attr.aria-label]="k.name ?? null"
+            (click)="press(k.value); field.focus()"
+          >
+            {{ k.label }}
+          </button>
+        }
+      </div>
     </div>
   </app-tool-page>`,
   styles: [
     `
+      /* Label, display and keypad share one centered width. */
+      .calc {
+        display: grid;
+        gap: var(--pt-space-3);
+        width: min(100%, 24rem);
+        margin-inline: auto;
+        padding: var(--pt-space-5);
+        background: linear-gradient(
+          180deg,
+          var(--pt-surface) 0%,
+          var(--pt-surface-muted) 100%
+        );
+        border: 1px solid var(--pt-border);
+        border-radius: 16px;
+        box-shadow: 0 10px 30px rgb(31 35 40 / 0.1);
+      }
+      label {
+        font-size: var(--pt-text-sm);
+        color: var(--pt-text-muted);
+      }
       input {
         font: 1.5rem var(--pt-font-mono);
+        text-align: end;
+      }
+      [nbInput] {
+        --input-medium-max-width: 100%;
+        width: 100%;
+        max-width: 100%;
       }
       #calc-output {
         min-height: 2.5rem;
+        text-align: end;
+      }
+      #calc-output p {
+        margin: 0;
       }
       output {
         font: 600 1.5rem var(--pt-font-mono);
@@ -97,10 +129,11 @@ const KEYS: readonly {
         display: grid;
         grid-template-columns: repeat(4, minmax(0, 1fr));
         gap: var(--pt-space-2);
-        max-width: 22rem;
       }
       .keys button {
         min-width: 0;
+        height: 3rem;
+        font-size: 1.125rem;
       }
     `,
   ],

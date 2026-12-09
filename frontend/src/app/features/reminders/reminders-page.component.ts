@@ -4,11 +4,23 @@ import {
   ElementRef,
   Injector,
   afterNextRender,
+  effect,
   inject,
+  signal,
+  untracked,
 } from "@angular/core";
 import { NgTemplateOutlet } from "@angular/common";
 import { ActivatedRoute, RouterLink } from "@angular/router";
-import { NbButtonModule, NbInputModule } from "@nebular/theme";
+import {
+  NbButtonModule,
+  NbDatepickerModule,
+  NbInputModule,
+} from "@nebular/theme";
+import {
+  dateToLocal,
+  dmyToLocal,
+  localToDmy,
+} from "../../shared/dmy-date.service";
 import { ToolPageComponent } from "../../shared/tool-page.component";
 import { ErrorMessageComponent } from "../../shared/error-message.component";
 import { ConfirmationService } from "../../shared/confirmation-dialog.component";
@@ -27,6 +39,7 @@ import { Reminder } from "./reminders.service";
     ErrorMessageComponent,
     NbButtonModule,
     NbInputModule,
+    NbDatepickerModule,
     NgTemplateOutlet,
     RouterLink,
   ],
@@ -102,13 +115,21 @@ import { Reminder } from "./reminders.service";
             id="reminder-due"
             nbInput
             fullWidth
-            type="datetime-local"
-            [value]="state.form().localDueAt"
-            (input)="state.patch({ localDueAt: d.value })"
+            autocomplete="off"
+            placeholder="DD/MM/YYYY HH:mm"
+            [nbDatepicker]="duePicker"
+            [value]="dueText()"
+            (input)="typeDue(d.value)"
             [attr.aria-invalid]="state.fieldErrors().localDueAt ? 'true' : null"
             [attr.aria-describedby]="
               state.fieldErrors().localDueAt ? 'reminder-due-error' : null
             "
+          />
+          <nb-date-timepicker
+            #duePicker
+            format="dd/MM/yyyy HH:mm"
+            [twelveHoursFormat]="false"
+            (dateTimeChange)="pickDue($event)"
           />
           @if (state.fieldErrors().localDueAt) {
             <p id="reminder-due-error" role="alert">
@@ -292,6 +313,15 @@ import { Reminder } from "./reminders.service";
   ],
 })
 export class RemindersPageComponent {
+  typeDue(text: string): void {
+    this.dueText.set(text);
+    this.state.patch({ localDueAt: dmyToLocal(text) ?? "" });
+  }
+  pickDue(date: Date): void {
+    const local = dateToLocal(date);
+    this.dueText.set(localToDmy(local));
+    this.state.patch({ localDueAt: local });
+  }
   readonly state = inject(RemindersManagement);
   readonly label = STATUS_LABEL;
   readonly zones = timeZones();
@@ -299,8 +329,16 @@ export class RemindersPageComponent {
   private readonly confirm = inject(ConfirmationService);
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly injector = inject(Injector);
+  /** What the due field shows; the form keeps "YYYY-MM-DDTHH:mm" ("" while the text is incomplete). */
+  readonly dueText = signal("");
 
   constructor() {
+    // Form reset/edit from outside the field (save, cancel, edit) rewrites the text; typing does not.
+    effect(() => {
+      const local = this.state.form().localDueAt;
+      if ((dmyToLocal(untracked(this.dueText)) ?? "") !== local)
+        this.dueText.set(localToDmy(local));
+    });
     void this.state.load().then(() => {
       // Opened from a notification: bring that reminder into view (FR-02-R07).
       if (this.targetId)

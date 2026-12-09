@@ -65,7 +65,7 @@ Danh sách hiển thị tiêu đề và lần sửa cuối, mới nhất lên đ
 
 **Nghiệm thu:** sửa một ghi chú trên hai tab. Nếu tab thứ nhất đã lưu, tab thứ hai phải báo xung đột và giữ bản nháp để người dùng đối chiếu.
 
-**Phạm vi đợt4 — chốt 08/12/2026, FR-03-G01–G06 (feature005):** tối đa2.000 ghi chú mỗi tài khoản; tiêu đề1–200 ký tự, nội dung tối đa100.000 ký tự; tìm không dấu/hoa thường, nguyên văn, thực hiện ở máy chủ. Xung đột giữ nháp, hiển thị bản máy chủ, cho chép bản máy chủ hoặc ghi đè có chủ ý.
+**Phạm vi đợt4 — chốt 08/12/2026, FR-03-G01–G06 (feature005):** tối đa2.000 ghi chú mỗi tài khoản; tiêu đề1–200 ký tự, nội dung tối đa100.000 ký tự; tìm không dấu/hoa thường, nguyên văn, thực hiện ở máy chủ. Xung đột giữ nháp, hiển thị bản máy chủ, cho chép bản máy chủ hoặc ghi đè có chủ ý. Danh sách hiển thị dạng thẻ (tối đa 4 cột): tiêu đề một dòng có dấu “…”, thời gian sửa, tối đa 6 dòng đầu nội dung (máy chủ trả 500 ký tự đầu), nội dung dài có nút “Xem thêm”; tạo mới và sửa mở trong hộp thoại, đóng khi có thay đổi chưa lưu phải xác nhận; URL `/tools/notes/:id` vẫn mở trang sửa.
 
 ### FR-04 · Bấm giờ và báo thức
 

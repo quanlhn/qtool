@@ -16,6 +16,12 @@
 @use "components/input/input.directive.theme" as input-theme;
 @use "components/checkbox/checkbox.component.theme" as checkbox-theme;
 @use "components/cdk/overlay/overlay.theme" as overlay-theme;
+@use "components/radio/radio.component.theme" as radio-theme;
+@use "components/list/list.component.theme" as list-theme;
+@use "components/calendar-kit/calendar-kit.theme" as calendar-kit-theme;
+@use "components/calendar/calendar.component.theme" as calendar-theme;
+@use "components/datepicker/datepicker-container.component.theme" as datepicker-theme;
+@use "components/timepicker/timepicker.component.theme" as timepicker-theme;
 
 // ---------------------------------------------------------------------------
 // Design tokens: one source for Nebular theme variables and --pt-* properties.
@@ -53,7 +59,7 @@ $accent: (
   900: #042b28,
 );
 $danger: (
-  100: #fdeceA,
+  100: #fdecea,
   200: #f9d0cb,
   300: #f0a69e,
   400: #d0574b,
@@ -102,10 +108,20 @@ $info: (
 // white text on hovered filled buttons keeps AA contrast.
 @function status-palette($name, $scale) {
   $result: ();
+
   @each $step, $value in $scale {
     $result: map.set($result, "color-#{$name}-#{$step}", $value);
   }
-  $alphas: (100: 0.08, 200: 0.16, 300: 0.24, 400: 0.32, 500: 0.4, 600: 0.48);
+
+  $alphas: (
+    100: 0.08,
+    200: 0.16,
+    300: 0.24,
+    400: 0.32,
+    500: 0.4,
+    600: 0.48,
+  );
+
   @each $step, $alpha in $alphas {
     $result: map.set(
       $result,
@@ -113,6 +129,7 @@ $info: (
       color.change(map.get($scale, 500), $alpha: $alpha)
     );
   }
+
   @return map.merge(
     $result,
     (
@@ -124,10 +141,14 @@ $info: (
 }
 
 $basic: ();
+
 @each $step, $value in $neutral {
   $basic: map.set($basic, "color-basic-#{$step}", $value);
 }
-@each $step, $alpha in (100: 0.08, 200: 0.16, 300: 0.24, 400: 0.32, 500: 0.4, 600: 0.48) {
+
+@each $step,
+  $alpha in (100: 0.08, 200: 0.16, 300: 0.24, 400: 0.32, 500: 0.4, 600: 0.48)
+{
   $basic: map.set(
     $basic,
     "color-basic-transparent-#{$step}",
@@ -138,7 +159,10 @@ $basic: ();
 $theme: map.merge(
   map.merge(
     map.merge($basic, status-palette(primary, $accent)),
-    map.merge(status-palette(danger, $danger), status-palette(success, $success))
+    map.merge(
+      status-palette(danger, $danger),
+      status-palette(success, $success)
+    )
   ),
   map.merge(status-palette(warning, $warning), status-palette(info, $info))
 );
@@ -182,7 +206,7 @@ $theme: map.merge(
     shadow: 0 4px 16px rgba(31, 35, 40, 0.08),
     outline-width: 0,
     // Components.
-    header-height: 4.5rem,
+    header-height: 3.75rem,
     header-padding: 0 1rem,
     header-shadow: none,
     sidebar-width: 15rem,
@@ -212,6 +236,12 @@ nb.$nb-themes: nb.nb-register-theme($theme, default, default);
   @include input-theme.nb-input-theme();
   @include checkbox-theme.nb-checkbox-theme();
   @include overlay-theme.nb-overlay-theme();
+  @include radio-theme.nb-radio-theme();
+  @include list-theme.nb-list-theme();
+  @include calendar-kit-theme.nb-calendar-kit-theme();
+  @include calendar-theme.nb-calendar-theme();
+  @include datepicker-theme.nb-datepicker-theme();
+  @include timepicker-theme.nb-timepicker-theme();
   @include typography.nb-typography();
 }
 
@@ -262,7 +292,7 @@ nb.$nb-themes: nb.nb-register-theme($theme, default, default);
   --pt-radius-lg: 8px;
   --pt-shadow-overlay: 0 4px 16px rgb(31 35 40 / 0.08);
   --pt-transition: 150ms ease-out;
-  --pt-control-height: 40px;
+  --pt-control-height: 36px;
   // Layout.
   --page-padding: var(--pt-space-6);
   --section-gap: var(--pt-space-5);
@@ -277,6 +307,7 @@ nb.$nb-themes: nb.nb-register-theme($theme, default, default);
 *::after {
   box-sizing: border-box;
 }
+
 body {
   margin: 0;
   font-family: var(--pt-font);
@@ -287,6 +318,7 @@ body {
   background: var(--pt-bg);
   -webkit-font-smoothing: antialiased;
 }
+
 button,
 input,
 select,
@@ -294,6 +326,7 @@ textarea,
 table {
   font: inherit;
 }
+
 code,
 pre,
 kbd,
@@ -301,6 +334,7 @@ samp {
   font-family: var(--pt-font-mono);
   font-size: 0.9em;
 }
+
 h1,
 h2,
 h3 {
@@ -308,30 +342,38 @@ h3 {
   line-height: var(--pt-leading-tight);
   font-weight: 600;
 }
+
 h2 {
   font-size: var(--pt-text-lg);
   margin-block: var(--pt-space-5) var(--pt-space-3);
 }
+
 h3 {
   font-size: 1rem;
   margin-block: var(--pt-space-4) var(--pt-space-2);
 }
+
 p {
   margin-block: 0 var(--pt-space-3);
 }
+
 a {
   color: var(--pt-accent);
   text-underline-offset: 2px;
 }
+
 a:hover {
   color: var(--pt-accent-hover);
 }
+
 fieldset {
   min-width: 0;
 }
+
 legend {
   font-weight: 500;
 }
+
 // Nebular button variants reset outline; keep keyboard focus visible on every
 // control, with a white inner ring so it also reads on accent backgrounds.
 :focus-visible {
@@ -339,6 +381,7 @@ legend {
   outline-offset: 2px;
   box-shadow: 0 0 0 2px var(--pt-surface);
 }
+
 [nbButton] {
   min-height: var(--pt-control-height);
   transition:
@@ -346,10 +389,12 @@ legend {
     border-color var(--pt-transition),
     color var(--pt-transition);
 }
+
 [nbButton]:disabled,
 [nbButton][disabled] {
   cursor: not-allowed;
 }
+
 // Native controls (no Nebular equivalent used) share the nbInput look.
 select,
 textarea:not([nbInput]),
@@ -364,14 +409,32 @@ input:not([nbInput]):not([type="checkbox"]):not([type="radio"]):not(
   border-radius: var(--pt-radius);
   transition: border-color var(--pt-transition);
 }
+
+input,
+textarea {
+  &:focus-visible,
+  &:focus {
+    outline: none !important;
+    border: 1px solid var(--pt-accent);
+  }
+}
+
+input,
+button {
+  height: 36px;
+  min-height: 36px;
+}
+
 .native-select {
   width: 100%;
 }
+
 select:hover,
 textarea:not([nbInput]):hover,
 input:not([nbInput]):hover {
   border-color: var(--pt-text-muted);
 }
+
 select:disabled,
 textarea:disabled,
 input:disabled {
@@ -379,28 +442,34 @@ input:disabled {
   background: var(--pt-surface-muted);
   cursor: not-allowed;
 }
+
 input[type="checkbox"],
 input[type="radio"],
 input[type="range"] {
   accent-color: var(--pt-accent);
 }
+
 input[type="checkbox"],
 input[type="radio"] {
   width: 1.125rem;
   height: 1.125rem;
 }
+
 app-root,
 app-layout,
 app-tool-page {
   display: block;
 }
+
 main,
 nb-layout-column {
   min-width: 0;
 }
+
 main {
   width: 100%;
 }
+
 .visually-hidden {
   position: absolute;
   width: 1px;
@@ -410,10 +479,12 @@ main {
   clip-path: inset(50%);
   white-space: nowrap;
 }
+
 .scroll-region {
   max-width: 100%;
   overflow-x: auto;
 }
+
 .hint {
   color: var(--pt-text-muted);
   font-size: var(--pt-text-sm);
@@ -426,6 +497,7 @@ nb-layout-header.fixed,
 nb-layout-header nav {
   border-block-end: 1px solid var(--pt-border);
 }
+
 .app-header {
   display: flex;
   align-items: center;
@@ -433,6 +505,7 @@ nb-layout-header nav {
   width: 100%;
   min-width: 0;
 }
+
 .brand {
   margin-inline-start: var(--pt-space-1);
   color: var(--pt-text);
@@ -442,9 +515,11 @@ nb-layout-header nav {
   text-decoration: none;
   white-space: nowrap;
 }
+
 .brand:hover {
   color: var(--pt-accent);
 }
+
 .skip-link {
   position: fixed;
   top: -100px;
@@ -456,15 +531,19 @@ nb-layout-header nav {
   border: 1px solid var(--pt-border-strong);
   border-radius: var(--pt-radius);
 }
+
 .skip-link:focus {
   top: var(--pt-space-2);
 }
+
 nb-sidebar .main-container {
   border-inline-end: 1px solid var(--pt-border);
 }
+
 nb-sidebar .scrollable {
   overflow-y: auto;
 }
+
 .navigation-group {
   margin: var(--pt-space-5) var(--pt-space-2) var(--pt-space-1);
   color: var(--pt-text-muted);
@@ -473,9 +552,11 @@ nb-sidebar .scrollable {
   letter-spacing: 0.04em;
   text-transform: uppercase;
 }
+
 nav section:first-child .navigation-group {
   margin-block-start: var(--pt-space-2);
 }
+
 .navigation-link {
   display: flex;
   align-items: center;
@@ -489,10 +570,12 @@ nav section:first-child .navigation-group {
   text-decoration: none;
   transition: background-color var(--pt-transition);
 }
+
 .navigation-link:hover {
   color: var(--pt-text);
   background: var(--pt-surface-muted);
 }
+
 // Active state: tint + left bar + weight, so it is not conveyed by color alone.
 .navigation-link--active,
 .navigation-link--active:hover {
@@ -501,21 +584,27 @@ nav section:first-child .navigation-group {
   box-shadow: inset 3px 0 0 var(--pt-accent);
   font-weight: 600;
 }
+
 .navigation-link--active:focus-visible {
   box-shadow:
     inset 3px 0 0 var(--pt-accent),
     0 0 0 2px var(--pt-surface);
 }
+
 .navigation-symbol {
+  display: inline-flex;
+  justify-content: center;
   flex-shrink: 0;
   width: 1.5rem;
   color: var(--pt-text-muted);
   font-size: 1.125rem;
   text-align: center;
 }
+
 .navigation-link--active .navigation-symbol {
   color: var(--pt-accent);
 }
+
 .unavailable-link {
   width: 100%;
   text-align: start;
@@ -525,6 +614,7 @@ nav section:first-child .navigation-group {
   cursor: pointer;
   font: inherit;
 }
+
 .navigation-link small {
   display: block;
   margin-block-start: 2px;
@@ -537,10 +627,11 @@ nav section:first-child .navigation-group {
 // Page frame and shared blocks
 // ---------------------------------------------------------------------------
 .tool-page {
-  max-width: var(--pt-content-max);
+  // max-width: var(--pt-content-max);
   margin: 0;
   padding: var(--page-padding);
 }
+
 .tool-page__header {
   display: flex;
   align-items: center;
@@ -550,6 +641,7 @@ nav section:first-child .navigation-group {
   padding-block-end: var(--pt-space-4);
   border-block-end: 1px solid var(--pt-border);
 }
+
 .tool-page__title {
   margin: 0;
   color: var(--pt-text);
@@ -557,32 +649,39 @@ nav section:first-child .navigation-group {
   letter-spacing: -0.01em;
   overflow-wrap: anywhere;
 }
+
 .tool-page__body {
   margin-block-start: var(--section-gap);
 }
+
 .tool-page__actions {
   display: flex;
   flex-wrap: wrap;
   gap: var(--pt-space-2);
 }
+
 .tool-page__actions:empty {
   display: none;
 }
+
 .tool-page__header,
 .tool-page__actions {
   min-width: 0;
   max-width: 100%;
 }
+
 .tool-page button[nbButton] {
   white-space: normal;
   max-width: 100%;
   overflow-wrap: anywhere;
 }
+
 .tool-page p,
 .tool-page label,
 .tool-page h2 {
   overflow-wrap: anywhere;
 }
+
 .error-message {
   margin-block: var(--pt-space-4);
   padding: var(--pt-space-3) var(--pt-space-4);
@@ -591,12 +690,15 @@ nav section:first-child .navigation-group {
   border-inline-start: 3px solid var(--pt-danger);
   border-radius: 0 var(--pt-radius) var(--pt-radius) 0;
 }
+
 .error-message p {
   margin-block: 0 var(--pt-space-2);
 }
+
 .error-message p:last-child {
   margin-block-end: 0;
 }
+
 // Bordered block used by lists, results and grouped settings across tools.
 .pt-panel {
   padding: var(--pt-space-4);
@@ -605,12 +707,15 @@ nav section:first-child .navigation-group {
   border-radius: var(--pt-radius);
   min-width: 0;
 }
+
 nb-card {
   border-radius: var(--pt-radius);
 }
+
 nb-card-header {
   font-weight: 600;
 }
+
 nb-dialog-container nb-card {
   border-radius: var(--pt-radius-lg);
   box-shadow: var(--pt-shadow-overlay);
@@ -624,37 +729,46 @@ nb-dialog-container nb-card {
     --page-padding: var(--pt-space-5);
   }
 }
+
 @media (max-width: 600px) {
   :root {
     --page-padding: var(--pt-space-4);
   }
+
   :root {
     --pt-header-mobile: 8.5rem;
   }
+
   .app-header {
     flex-wrap: wrap;
     gap: var(--pt-space-1) var(--pt-space-2);
     padding-block: var(--pt-space-2);
   }
+
   // Row 1: menu, brand, account. Row 2: full-width tool search.
   app-header-account {
     margin-inline-start: auto;
   }
+
   app-header-tool-search {
     order: 1;
     flex-basis: 100%;
   }
+
   nb-layout-header.fixed,
   .nb-theme-default nb-layout-header nav {
     height: var(--pt-header-mobile);
   }
+
   nb-layout .layout .layout-container {
     padding-top: var(--pt-header-mobile);
   }
+
   nb-sidebar .main-container {
     top: var(--pt-header-mobile);
     height: calc(100vh - var(--pt-header-mobile));
   }
+
   nb-sidebar.expanded,
   nb-sidebar.expanded .main-container {
     width: 10rem;
@@ -670,4 +784,100 @@ nb-dialog-container nb-card {
     scroll-behavior: auto !important;
     transition-duration: 0.01ms !important;
   }
+}
+// Square icon-only button (copy, download, edit, remove). Always pair with aria-label + title.
+.pt-icon-button {
+  display: inline-grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: var(--pt-radius);
+  background: none;
+  color: var(--pt-text-muted);
+  cursor: pointer;
+  transition:
+    background var(--pt-transition),
+    color var(--pt-transition);
+}
+.pt-icon-button:hover:not(:disabled) {
+  background: var(--pt-accent-soft);
+  color: var(--pt-accent-hover);
+}
+.pt-icon-button:disabled {
+  cursor: default;
+  opacity: 0.5;
+}
+.pt-icon-button.danger:hover:not(:disabled) {
+  background: var(--pt-danger-soft);
+  color: var(--pt-danger);
+}
+.pt-icon-button svg {
+  display: block;
+}
+
+// Shared tool form layout: one panel, label above control, equal vertical rhythm, controls full width.
+.pt-form {
+  display: grid;
+  gap: var(--pt-space-4);
+  max-width: 44rem;
+  padding: var(--pt-space-5);
+  background: var(--pt-surface);
+  border: 1px solid var(--pt-border);
+  border-radius: var(--pt-radius-lg);
+}
+.pt-field {
+  display: grid;
+  gap: var(--pt-space-2);
+  align-content: start;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+fieldset.pt-field {
+  display: block;
+}
+.pt-field > label,
+.pt-field > legend,
+.pt-field-label {
+  padding: 0;
+  font-size: var(--pt-text-sm);
+  font-weight: 600;
+  color: var(--pt-text);
+}
+fieldset.pt-field > legend {
+  margin-block-end: var(--pt-space-2);
+}
+.pt-field [nbInput] {
+  --input-medium-max-width: 100%;
+  width: 100%;
+  max-width: 100%;
+}
+.pt-field p[role="alert"] {
+  margin: 0;
+}
+.pt-field-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+  gap: var(--pt-space-4);
+  align-items: start;
+}
+.pt-inline-control {
+  display: flex;
+  gap: var(--pt-space-2);
+  align-items: center;
+}
+.pt-inline-control > [nbInput] {
+  flex: 1;
+}
+.pt-radio-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--pt-space-1) var(--pt-space-5);
+}
+.pt-radio-row nb-radio {
+  margin: 0;
 }

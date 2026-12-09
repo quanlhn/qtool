@@ -38,12 +38,10 @@ describe("FR-02 reminders management", () => {
         {
           provide: NotificationSettingsService,
           useValue: {
-            get: vi
-              .fn()
-              .mockResolvedValue({
-                reminderPush: true,
-                reminderTelegram: false,
-              }),
+            get: vi.fn().mockResolvedValue({
+              reminderPush: true,
+              reminderTelegram: false,
+            }),
           },
         },
       ],

@@ -58,6 +58,12 @@ import {
             Đánh dấu tất cả đã đọc
           </button>
         </div>
+        <a
+          class="settings-link"
+          routerLink="/settings/notifications"
+          (click)="open.set(false)"
+          >Cài đặt thông báo</a
+        >
         @if (state.error()) {
           <p role="alert">{{ state.error() }}</p>
         }
@@ -121,6 +127,11 @@ import {
       .panel h2 {
         font-size: 1rem;
         margin: 0;
+      }
+      .settings-link {
+        display: inline-block;
+        margin-block-start: var(--pt-space-2);
+        font-size: var(--pt-text-sm);
       }
       ul {
         list-style: none;

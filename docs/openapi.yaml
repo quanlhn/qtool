@@ -883,10 +883,11 @@ components:
         expiresAt: {type: string, format: date-time}
     NoteSummary:
       type: object
-      required: [id, title, updatedAt]
+      required: [id, title, preview, updatedAt]
       properties:
         id: {type: string, format: uuid}
         title: {type: string}
+        preview: {type: string, maxLength: 500, description: '500 ký tự đầu của nội dung, để hiển thị thẻ ghi chú'}
         updatedAt: {type: string, format: date-time}
     NoteInput:
       type: object

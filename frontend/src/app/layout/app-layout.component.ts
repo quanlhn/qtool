@@ -14,6 +14,7 @@ import { TOOL_GROUPS, ToolDefinition } from "../core/catalog/tool-catalog";
 import { HeaderToolSearchComponent } from "./header-tool-search.component";
 import { HeaderAccountComponent } from "./header-account.component";
 import { ConfirmationService } from "../shared/confirmation-dialog.component";
+import { ToolSymbolPipe } from "../shared/tool-symbol.pipe";
 @Component({
   selector: "app-layout",
   imports: [
@@ -25,6 +26,7 @@ import { ConfirmationService } from "../shared/confirmation-dialog.component";
     NbSidebarModule,
     HeaderToolSearchComponent,
     HeaderAccountComponent,
+    ToolSymbolPipe,
   ],
   templateUrl: "./app-layout.component.html",
   changeDetection: ChangeDetectionStrategy.OnPush,

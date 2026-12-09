@@ -39,7 +39,7 @@ const mainButton = async (label) =>
 // Real mouse click: clipboard writes need user activation, which element.click() from script does not give.
 const mouseButton = async (label) => {
   const rect = await evaluate(
-    `(()=>{const b=Array.from(document.querySelectorAll('main button')).find(b=>b.textContent.trim()===${q(label)});if(!b)throw Error('Missing button '+${q(label)});b.scrollIntoView({block:'center'});const r=b.getBoundingClientRect();return {x:r.x+r.width/2,y:r.y+r.height/2};})()`,
+    `(()=>{const b=Array.from(document.querySelectorAll('main button')).find(b=>b.textContent.trim()===${q(label)}||b.getAttribute('aria-label')===${q(label)});if(!b)throw Error('Missing button '+${q(label)});b.scrollIntoView({block:'center'});const r=b.getBoundingClientRect();return {x:r.x+r.width/2,y:r.y+r.height/2};})()`,
   );
   for (const type of ["mousePressed", "mouseReleased"])
     await send("Input.dispatchMouseEvent", {

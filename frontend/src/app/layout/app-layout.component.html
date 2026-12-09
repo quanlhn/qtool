@@ -11,7 +11,7 @@
         [attr.aria-expanded]="expanded()"
         (click)="toggleSidebar()"
       >
-        <span aria-hidden="true">☰</span>
+        <span aria-hidden="true" style="font-size: 20px">☰</span>
       </button>
       <a class="brand" routerLink="/">Personal Toolbox</a
       ><app-header-tool-search /><app-header-account /></div
@@ -42,7 +42,12 @@
                 ariaCurrentWhenActive="page"
                 [attr.aria-label]="tool.name"
                 [title]="tool.name"
-                ><span class="navigation-symbol" aria-hidden="true">◇</span>
+                (click)="expanded.set(true)"
+                ><span
+                  class="navigation-symbol"
+                  aria-hidden="true"
+                  [innerHTML]="tool.symbol | toolSymbol"
+                ></span>
                 @if (expanded()) {
                   <span
                     >{{ tool.name }}
@@ -58,9 +63,13 @@
                 type="button"
                 [attr.aria-label]="tool.name + ' — Chưa phát triển'"
                 [title]="tool.name + ' — Chưa phát triển'"
-                (click)="unavailable(tool)"
+                (click)="expanded.set(true); unavailable(tool)"
               >
-                <span class="navigation-symbol" aria-hidden="true">○</span>
+                <span
+                  class="navigation-symbol"
+                  aria-hidden="true"
+                  [innerHTML]="tool.symbol | toolSymbol"
+                ></span>
                 @if (expanded()) {
                   <span
                     >{{ tool.name

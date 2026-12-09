@@ -2,10 +2,17 @@ import {
   ChangeDetectionStrategy,
   Component,
   OnDestroy,
+  computed,
   effect,
   inject,
 } from "@angular/core";
-import { NbButtonModule, NbInputModule } from "@nebular/theme";
+import { FormsModule } from "@angular/forms";
+import {
+  NbButtonModule,
+  NbInputModule,
+  NbTimepickerModule,
+} from "@nebular/theme";
+import { fromHm, toHm } from "../../shared/dmy-date.service";
 import { ToolPageComponent } from "../../shared/tool-page.component";
 import { ConfirmationService } from "../../shared/confirmation-dialog.component";
 import { AlarmSound } from "./services/alarm-sound";
@@ -13,7 +20,13 @@ import { StopwatchAlarmManagement } from "./stopwatch-alarm.management";
 
 @Component({
   selector: "app-stopwatch-alarm-page",
-  imports: [ToolPageComponent, NbButtonModule, NbInputModule],
+  imports: [
+    ToolPageComponent,
+    NbButtonModule,
+    NbInputModule,
+    NbTimepickerModule,
+    FormsModule,
+  ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   providers: [
     {
@@ -85,14 +98,15 @@ import { StopwatchAlarmManagement } from "./stopwatch-alarm.management";
           <label for="alarm-time">Giờ báo thức (giờ địa phương)</label>
           <div class="actions">
             <input
-              #time
               id="alarm-time"
               nbInput
-              type="time"
-              [value]="state.alarmTime()"
-              (input)="state.alarmTime.set(time.value)"
+              autocomplete="off"
+              [nbTimepicker]="alarmPicker"
+              [ngModel]="alarmDate()"
+              (ngModelChange)="$event && state.alarmTime.set(toHm($event))"
               aria-describedby="alarm-preview"
             />
+            <nb-timepicker #alarmPicker [twelveHoursFormat]="false" />
             <button
               nbButton
               status="primary"
@@ -195,6 +209,9 @@ import { StopwatchAlarmManagement } from "./stopwatch-alarm.management";
 export class StopwatchAlarmPageComponent implements OnDestroy {
   readonly state = inject(StopwatchAlarmManagement);
   private readonly confirm = inject(ConfirmationService);
+  readonly toHm = toHm;
+  /** Memoized so ngModel only rewrites the picker input when the stored HH:mm really changes. */
+  readonly alarmDate = computed(() => fromHm(this.state.alarmTime()));
   constructor() {
     this.state.init();
     effect((onCleanup) => {

@@ -4,90 +4,108 @@ import {
   computed,
   signal,
 } from "@angular/core";
-import { NbInputModule } from "@nebular/theme";
+import { NbInputModule, NbRadioModule } from "@nebular/theme";
 import { ToolPageComponent } from "../../shared/tool-page.component";
 import { EpochMode, interpretEpoch } from "./services/epoch";
+import { CommonModule } from "@angular/common";
 
 @Component({
   selector: "app-epoch-page",
-  imports: [ToolPageComponent, NbInputModule],
+  imports: [CommonModule, ToolPageComponent, NbInputModule, NbRadioModule],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `<app-tool-page title="Tra epoch">
-    <label for="epoch-value">Số epoch (số nguyên, có thể âm)</label>
-    <input
-      #field
-      id="epoch-value"
-      nbInput
-      autocomplete="off"
-      inputmode="numeric"
-      [value]="raw()"
-      (input)="raw.set(field.value)"
-      [attr.aria-invalid]="!!error()"
-      aria-describedby="epoch-value-error"
-    />
-    @if (error()) {
-      <p id="epoch-value-error" role="alert">{{ error() }}</p>
-    }
-    <fieldset>
-      <legend>Đơn vị</legend>
-      @for (m of modes; track m.value) {
-        <label class="choice"
-          ><input
-            type="radio"
-            name="epoch-mode"
-            [value]="m.value"
-            [checked]="mode() === m.value"
-            (change)="mode.set(m.value)"
-          />
-          {{ m.label }}</label
+    <div class="pt-form">
+      <div class="pt-field">
+        <label for="epoch-value">Số epoch (số nguyên, có thể âm)</label>
+        <input
+          #field
+          id="epoch-value"
+          nbInput
+          fullWidth
+          autocomplete="off"
+          inputmode="numeric"
+          [value]="raw()"
+          (input)="raw.set(field.value)"
+          [attr.aria-invalid]="!!error()"
+          aria-describedby="epoch-value-error"
+        />
+        @if (error()) {
+          <p id="epoch-value-error" role="alert">{{ error() }}</p>
+        }
+      </div>
+      <fieldset class="pt-field">
+        <legend>Đơn vị</legend>
+        <nb-radio-group
+          class="pt-radio-row"
+          name="epoch-mode"
+          [value]="mode()"
+          (valueChange)="mode.set($event)"
         >
-      }
-    </fieldset>
+          @for (m of modes; track m.value) {
+            <nb-radio [value]="m.value">{{ m.label }}</nb-radio>
+          }
+        </nb-radio-group>
+      </fieldset>
+    </div>
     @if (result().options.length > 1) {
-      <p role="status">
+      <p role="status" class="hint">
         Số chữ số không đủ để đoán đơn vị: hiển thị cả hai cách hiểu. Chọn Giây
         hoặc Mili giây để chỉ giữ một.
       </p>
     }
-    @for (o of result().options; track o.unit) {
-      <section class="result" [attr.data-epoch-unit]="o.unit">
-        <h2>Hiểu là {{ o.unit === "seconds" ? "giây" : "mili giây" }}</h2>
-        <dl>
-          <dt>ISO 8601 (UTC)</dt>
-          <dd>
-            <code>{{ o.iso }}</code>
-          </dd>
-          <dt>Giờ địa phương</dt>
-          <dd>{{ o.local }} — múi giờ {{ o.timeZone }}</dd>
-        </dl>
-      </section>
-    }
+    <div class="results">
+      @for (o of result().options; track o.unit) {
+        <section class="result" [attr.data-epoch-unit]="o.unit">
+          <h2>Hiểu là {{ o.unit === "seconds" ? "giây" : "mili giây" }}</h2>
+          <dl>
+            <dt>ISO 8601 (UTC)</dt>
+            <dd>
+              <code>{{ o.iso }}</code>
+            </dd>
+            <dt>Giờ địa phương</dt>
+            <dd>{{ o.local }} — múi giờ {{ o.timeZone }}</dd>
+          </dl>
+        </section>
+      }
+    </div>
   </app-tool-page>`,
   styles: [
     `
-      [nbInput] {
-        --input-medium-max-width: 100%;
+      .hint {
+        max-width: 44rem;
+        margin-block: var(--pt-space-4) 0;
+        color: var(--pt-text-muted);
       }
-      fieldset {
-        border: 0;
-        padding: 0;
-        margin-block: var(--pt-space-4);
-        display: flex;
-        flex-wrap: wrap;
+      .results {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
         gap: var(--pt-space-4);
-      }
-      legend {
-        padding: 0;
-        margin-block-end: var(--pt-space-2);
+        max-width: 44rem;
+        margin-block-start: var(--pt-space-4);
       }
       .result {
         padding: var(--pt-space-4);
+        background: var(--pt-surface);
         border: 1px solid var(--pt-border);
-        border-radius: var(--pt-radius);
-        margin-block: var(--pt-space-3);
+        border-inline-start: 3px solid var(--pt-accent);
+        border-radius: var(--pt-radius-lg);
+      }
+      h2 {
+        margin: 0 0 var(--pt-space-3);
+        font-size: var(--pt-text-base);
+      }
+      dl {
+        display: grid;
+        grid-template-columns: max-content minmax(0, 1fr);
+        gap: var(--pt-space-2) var(--pt-space-4);
+        margin: 0;
+      }
+      dt {
+        color: var(--pt-text-muted);
+        font-size: var(--pt-text-sm);
       }
       dd {
-        margin: 0 0 var(--pt-space-2);
+        margin: 0;
         overflow-wrap: anywhere;
       }
     `,

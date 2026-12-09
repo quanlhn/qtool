@@ -214,12 +214,15 @@ try {
     `(()=>{const d=new Date(Date.now()+60000);d.setSeconds(0,0);d.setMinutes(d.getMinutes()+1);const p=n=>String(n).padStart(2,'0');return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())+'T'+p(d.getHours())+':'+p(d.getMinutes());})()`,
   );
   await a.type("#reminder-title", "Gọi điện");
-  await a.type("#reminder-due", "2000-01-01T09:00");
+  await a.type("#reminder-due", "01/01/2000 09:00");
   await a.button("Tạo nhắc nhở");
   await waitFor(
     `document.querySelector('#reminder-due-error')?.textContent.includes('tương lai')`,
   );
-  await a.type("#reminder-due", due);
+  // The field takes DD/MM/YYYY HH:mm (Nebular date-time picker); `due` stays YYYY-MM-DDTHH:mm for timing.
+  const [ymd, hm] = due.split("T"),
+    [yy, mm, dd] = ymd.split("-");
+  await a.type("#reminder-due", `${dd}/${mm}/${yy} ${hm}`);
   await a.button("Tạo nhắc nhở");
   await waitFor(
     `document.querySelector('.reminder[data-status="PENDING"]')?.innerText.includes('Đang chờ')`,
@@ -332,7 +335,11 @@ try {
 
   // US1/AC6 + US4/AC6 — logout on the shared device.
   await second.evaluate(
-    `Array.from(document.querySelectorAll('app-header-account button')).find(b=>b.textContent.trim()==='Đăng xuất').click()`,
+    `document.querySelector('app-header-account [aria-controls="account-menu"]').click()`,
+  );
+  await second.waitFor(`document.querySelector('#account-menu')`);
+  await second.evaluate(
+    `Array.from(document.querySelectorAll('#account-menu button')).find(b=>b.textContent.trim()==='Đăng xuất').click()`,
   );
   await second.waitFor(
     `location.pathname==='/'&&!document.querySelector('[data-username]')&&document.querySelector('app-header-account a[href^="/login"]')`,

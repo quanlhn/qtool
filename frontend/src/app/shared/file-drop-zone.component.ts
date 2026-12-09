@@ -15,6 +15,7 @@ import { NbButtonModule } from "@nebular/theme";
   template: `
     <div
       class="drop-zone"
+      [class.compact]="compact()"
       [attr.aria-busy]="busy()"
       (dragover)="dragOver($event)"
       (drop)="drop($event)"
@@ -48,6 +49,16 @@ import { NbButtonModule } from "@nebular/theme";
         padding: 1.25rem;
         text-align: center;
       }
+      /* One line: projected text on the left, picker button on the right. */
+      .drop-zone.compact {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: var(--pt-space-3);
+        padding: var(--pt-space-3) var(--pt-space-4);
+        text-align: start;
+      }
     `,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -56,6 +67,7 @@ export class FileDropZoneComponent {
   readonly accept = input.required<string>();
   readonly buttonLabel = input.required<string>();
   readonly multiple = input(false);
+  readonly compact = input(false);
   readonly busy = input(false);
   /** Emits every chosen/dropped file, so the caller can reject extra files with a reason instead of silently dropping them. */
   readonly filesSelected = output<readonly File[]>();

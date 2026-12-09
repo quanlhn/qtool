@@ -35,7 +35,7 @@ export const HTML_ENTITIES: readonly HtmlEntity[] = entries.map(
     namedEntity: "&" + id + ";",
     decimalEntity: "&#" + code + ";",
     keywords: [id, String(code), description],
-    invisibleLabel: id === "nbsp" ? "Khoảng trắng không ngắt dòng" : "",
+    invisibleLabel: id === "nbsp" ? " " : "",
   }),
 );
 export function filterEntities(query: string): readonly HtmlEntity[] {

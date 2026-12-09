@@ -5,35 +5,96 @@
 app-svg-import-results,
 app-svg-grid {
   display: block;
-  margin-top: var(--pt-space-5);
+  margin-top: var(--pt-space-3);
 }
-.filter,
-.collection-form {
-  margin-block: var(--pt-space-5);
+.filter {
+  margin-block: var(--pt-space-3);
   display: flex;
   align-items: center;
   gap: var(--pt-space-3);
   flex-wrap: wrap;
 }
-.filter input,
-.collection-form input {
+.filter p {
+  margin: 0;
+}
+.filter input {
   min-width: 0;
   max-width: 100%;
 }
-.account-sync {
-  margin-block: var(--pt-space-5);
-  padding: var(--pt-space-4);
+.overview {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
+  gap: var(--pt-space-3);
+  margin-block-end: var(--pt-space-3);
+}
+.panel {
+  display: grid;
+  gap: var(--pt-space-2);
+  align-content: start;
+  padding: var(--pt-space-3) var(--pt-space-4);
+  background: var(--pt-surface);
   border: 1px solid var(--pt-border);
-  border-radius: var(--pt-radius);
+  border-radius: var(--pt-radius-lg);
+  min-width: 0;
 }
-.account-sync h2 {
-  font-size: 1.125rem;
-  margin-top: 0;
+.panel-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--pt-space-2);
 }
-.account-sync h3 {
-  font-size: 1rem;
-}
-.account-sync a,
-.account-sync li {
+.panel h2 {
+  margin: 0;
+  font-size: var(--pt-text-base);
   overflow-wrap: anywhere;
+}
+.panel p,
+.panel ul {
+  margin: 0;
+}
+.badge {
+  flex-shrink: 0;
+  font-size: var(--pt-text-sm);
+  font-weight: 600;
+  color: var(--pt-accent-hover);
+  background: var(--pt-accent-soft);
+  border-radius: 999px;
+  padding: 0 var(--pt-space-2);
+}
+.muted,
+summary {
+  font-size: var(--pt-text-sm);
+  color: var(--pt-text-muted);
+}
+summary {
+  cursor: pointer;
+}
+details ul {
+  margin-block-start: var(--pt-space-2);
+  font-size: var(--pt-text-sm);
+}
+.collection-form {
+  display: grid;
+  gap: var(--pt-space-1);
+}
+.collection-form label {
+  font-size: var(--pt-text-sm);
+  color: var(--pt-text-muted);
+}
+.inline {
+  display: flex;
+  gap: var(--pt-space-2);
+}
+.inline input {
+  flex: 1;
+  min-width: 0;
+  max-width: none;
+}
+.panel a,
+.panel li {
+  overflow-wrap: anywhere;
+}
+.item-message {
+  color: var(--pt-text-muted);
+  font-size: var(--pt-text-sm);
 }

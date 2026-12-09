@@ -33,9 +33,8 @@ describe("FR-01 public shell foundation", () => {
     await fixture.whenStable();
     const root = fixture.nativeElement as HTMLElement;
     expect(root.querySelector("h1")?.textContent).toBe("Personal Toolbox");
-    expect(root.querySelector("main a")?.getAttribute("href")).toBe(
-      "/tools/svg-library",
-    );
+    // Groups follow ToolGroup order: "Cá nhân" first, so the first card is the home tool.
+    expect(root.querySelector("main a")?.getAttribute("href")).toBe("/");
     const toggle = root.querySelector<HTMLButtonElement>(
       'button[aria-controls="app-navigation"]',
     );

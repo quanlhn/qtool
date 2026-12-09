@@ -38,7 +38,8 @@ Mỗi mục: quyết định, lý do, phương án đã loại.
 - **Tin tức**: RSS 2.0 (VnExpress, BBC) đọc bằng JDK XML với XXE tắt; lấy `item` có `pubDate` mới nhất trong các chủ đề. URL theo `app.daily.news.<lang>.<topic>` trong `application.yaml`.
 - **Thời tiết**: Open-Meteo `/v1/forecast?daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=Asia/Ho_Chi_Minh&forecast_days=1`, không cần khóa; mã WMO → mô tả tiếng Việt. Danh sách 10 thành phố + tọa độ trong code.
 - **Bộ nhớ đệm**: Kết quả RSS/thời tiết giữ 10 phút trong bộ nhớ (một instance) để nhiều bản tin cùng giờ không gọi lặp. Timeout kết nối/đọc 5 s; lỗi → "chưa lấy được".
-- **Loại**: Gọi API lịch âm ngoài (phụ thuộc mạng, không cần); tự quét HTML báo (dễ vỡ).
+- **Lịch LIUGEMS (bổ sung 09/12/2026)**: `GET app.daily.calendar-url/{yyyy-MM-dd}` (mặc định `https://liu.com.vn/api/ngay`), không cần khóa, chỉ gửi ngày. Cache theo ngày trong bộ nhớ, timeout 5 s. Lỗi/thiếu dữ liệu → thuật toán Hồ Ngọc Đức ở trên; tháng nhuận và Nguyệt kỵ/Tam nương luôn lấy từ thuật toán (API không có).
+- **Loại**: Tự quét HTML báo (dễ vỡ).
 
 ## R7 — Kiểm thử không gọi dịch vụ thật
 

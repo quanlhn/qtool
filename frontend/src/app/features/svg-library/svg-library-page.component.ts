@@ -6,6 +6,7 @@ import {
   OnDestroy,
   afterNextRender,
   inject,
+  signal,
   viewChild,
 } from "@angular/core";
 import { NbButtonModule, NbInputModule } from "@nebular/theme";
@@ -21,6 +22,7 @@ import { SvgImportZoneComponent } from "./components/svg-import-zone.component";
 import { SvgImportResultsComponent } from "./components/svg-import-results.component";
 import { SvgGridComponent } from "./components/svg-grid.component";
 import { SvgLibraryManagement } from "./svg-library.management";
+import { SvgItemMetadata } from "./models/svg-library.models";
 import { SvgImportService } from "./services/svg-import.service";
 import { SvgSafetyService } from "./services/svg-safety.service";
 import { SvgThumbnailService } from "./services/svg-thumbnail.service";
@@ -97,6 +99,8 @@ export class SvgLibraryPageComponent implements OnDestroy {
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly injector = inject(Injector);
   private pendingRemoval?: string;
+  /** Result of the last copy/download, announced next to the filter count. */
+  readonly itemMessage = signal("");
   private focusCandidates: string[] = [];
   constructor() {
     void this.state.load();
@@ -111,6 +115,39 @@ export class SvgLibraryPageComponent implements OnDestroy {
       ...ids.slice(0, index).reverse(),
     ];
     if (await this.state.removeItem(itemId)) this.focusAfterRemoval();
+  }
+  /** Copies the original SVG markup (as stored, not the thumbnail). */
+  async copySvg(item: SvgItemMetadata): Promise<void> {
+    try {
+      if (!navigator.clipboard) throw new Error();
+      const original = await this.reader().readOriginal(item.id);
+      await navigator.clipboard.writeText(await original.blob.text());
+      this.itemMessage.set("Đã sao chép mã SVG " + item.originalName + ".");
+    } catch {
+      this.itemMessage.set(
+        "Không sao chép được " + item.originalName + ". Hãy thử tải tệp.",
+      );
+    }
+  }
+  /** Saves the original bytes under the original file name. */
+  async downloadSvg(item: SvgItemMetadata): Promise<void> {
+    try {
+      const original = await this.reader().readOriginal(item.id);
+      const url = URL.createObjectURL(
+        new Blob([original.blob], { type: "image/svg+xml" }),
+      );
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = item.originalName;
+      link.click();
+      setTimeout(() => URL.revokeObjectURL(url));
+      this.itemMessage.set("");
+    } catch {
+      this.itemMessage.set("Không tải được " + item.originalName + ".");
+    }
+  }
+  private reader(): SvgOriginalReader {
+    return this.repository as unknown as SvgOriginalReader;
   }
   /** FR-06-S01/S02: guests are invited to log in and come back here; the local collection is untouched. */
   async saveToAccount(): Promise<void> {

@@ -4,7 +4,12 @@ import {
   computed,
   signal,
 } from "@angular/core";
-import { NbCheckboxModule, NbInputModule } from "@nebular/theme";
+import {
+  NbCheckboxModule,
+  NbDatepickerModule,
+  NbInputModule,
+  NbRadioModule,
+} from "@nebular/theme";
 import { ToolPageComponent } from "../../shared/tool-page.component";
 import {
   daysBetween,
@@ -16,96 +21,96 @@ import {
 type Field = "start" | "end" | "base" | "offset";
 @Component({
   selector: "app-date-calculator-page",
-  imports: [ToolPageComponent, NbInputModule, NbCheckboxModule],
+  imports: [
+    ToolPageComponent,
+    NbInputModule,
+    NbCheckboxModule,
+    NbRadioModule,
+    NbDatepickerModule,
+  ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `<app-tool-page title="Tính ngày">
-    <fieldset class="modes">
-      <legend>Chế độ</legend>
-      <label
-        ><input
-          type="radio"
+    <div class="pt-form">
+      <fieldset class="pt-field">
+        <legend>Chế độ</legend>
+        <nb-radio-group
+          class="pt-radio-row"
           name="date-mode"
-          value="difference"
-          [checked]="mode() === 'difference'"
-          (change)="mode.set('difference')"
-        />
-        Khoảng cách</label
-      >
-      <label
-        ><input
-          type="radio"
-          name="date-mode"
-          value="shift"
-          [checked]="mode() === 'shift'"
-          (change)="mode.set('shift')"
-        />
-        Cộng/trừ ngày</label
-      >
-    </fieldset>
-    @for (f of fields(); track f.id) {
-      <label [for]="'date-' + f.id">{{ f.label }}</label>
-      <input
-        #box
-        nbInput
-        autocomplete="off"
-        [id]="'date-' + f.id"
-        [value]="values()[f.id]"
-        (input)="set(f.id, box.value)"
-        [attr.aria-invalid]="!!errors()[f.id]"
-        [attr.aria-describedby]="'date-' + f.id + '-error'"
-      />
-      @if (errors()[f.id]) {
-        <p [id]="'date-' + f.id + '-error'" role="alert">
-          {{ errors()[f.id] }}
-        </p>
+          [value]="mode()"
+          (valueChange)="mode.set($event)"
+        >
+          <nb-radio value="difference">Khoảng cách</nb-radio>
+          <nb-radio value="shift">Cộng/trừ ngày</nb-radio>
+        </nb-radio-group>
+      </fieldset>
+      <div class="pt-field-row">
+        @for (f of fields(); track f.id) {
+          <div class="pt-field">
+            <label [for]="'date-' + f.id">{{ f.label }}</label>
+            @if (f.id === "offset") {
+              <input
+                #box
+                nbInput
+                fullWidth
+                autocomplete="off"
+                [id]="'date-' + f.id"
+                [value]="values()[f.id]"
+                (input)="set(f.id, box.value)"
+                [attr.aria-invalid]="!!errors()[f.id]"
+                [attr.aria-describedby]="'date-' + f.id + '-error'"
+              />
+            } @else {
+              <!-- Typing DD/MM/YYYY still works; the calendar only fills the same text. -->
+              <input
+                #box
+                nbInput
+                fullWidth
+                autocomplete="off"
+                placeholder="DD/MM/YYYY"
+                [id]="'date-' + f.id"
+                [nbDatepicker]="picker"
+                [value]="values()[f.id]"
+                (input)="set(f.id, box.value)"
+                [attr.aria-invalid]="!!errors()[f.id]"
+                [attr.aria-describedby]="'date-' + f.id + '-error'"
+              />
+              <nb-datepicker
+                #picker
+                format="dd/MM/yyyy"
+                (dateChange)="pick(f.id, $event)"
+              />
+            }
+            @if (errors()[f.id]) {
+              <p [id]="'date-' + f.id + '-error'" role="alert">
+                {{ errors()[f.id] }}
+              </p>
+            }
+          </div>
+        }
+      </div>
+      @if (mode() === "difference") {
+        <nb-checkbox
+          [checked]="inclusive()"
+          (checkedChange)="inclusive.set($event)"
+          >Tính cả hai ngày</nb-checkbox
+        >
       }
-    }
-    @if (mode() === "difference") {
-      <nb-checkbox
-        [checked]="inclusive()"
-        (checkedChange)="inclusive.set($event)"
-        >Tính cả hai ngày</nb-checkbox
-      >
-    }
+    </div>
     <p role="status" data-date-result>{{ result() }}</p>
   </app-tool-page>`,
   styles: [
     `
-      [nbInput] {
-        --input-medium-max-width: 100%;
-      }
-      .modes {
-        border: 0;
-        padding: 0;
-        display: flex;
-        flex-wrap: wrap;
-        gap: var(--pt-space-4);
-        margin-block-end: var(--pt-space-4);
-      }
-      legend {
-        padding: 0;
-        margin-block-end: var(--pt-space-2);
-      }
-      label {
-        display: block;
-        margin-block-start: var(--pt-space-3);
-      }
-      input[nbInput] {
-        display: block;
-        max-width: 100%;
-      }
-      .modes label {
-        display: inline;
-        margin: 0;
-      }
-      nb-checkbox {
-        display: block;
-        margin-block-start: var(--pt-space-3);
-      }
       [data-date-result] {
+        max-width: 44rem;
         font-size: 1.25rem;
         font-weight: 600;
         margin-block-start: var(--pt-space-4);
+      }
+      [data-date-result]:not(:empty) {
+        padding: var(--pt-space-4);
+        background: var(--pt-accent-soft);
+        color: var(--pt-accent-hover);
+        border-radius: var(--pt-radius-lg);
       }
     `,
   ],
@@ -116,11 +121,11 @@ export class DateCalculatorPageComponent {
   readonly fields = computed((): readonly { id: Field; label: string }[] =>
     this.mode() === "difference"
       ? [
-          { id: "start", label: "Ngày bắt đầu (DD/MM/YYYY)" },
-          { id: "end", label: "Ngày kết thúc (DD/MM/YYYY)" },
+          { id: "start", label: "Ngày bắt đầu" },
+          { id: "end", label: "Ngày kết thúc" },
         ]
       : [
-          { id: "base", label: "Ngày gốc (DD/MM/YYYY)" },
+          { id: "base", label: "Ngày gốc" },
           { id: "offset", label: "Số ngày (âm để trừ, ví dụ -1 hoặc +365)" },
         ],
   );
@@ -132,6 +137,17 @@ export class DateCalculatorPageComponent {
   });
   set(id: Field, value: string): void {
     this.values.update((v) => ({ ...v, [id]: value }));
+  }
+  /** Calendar choice → the same DD/MM/YYYY text the user could have typed. */
+  pick(id: Field, date: Date): void {
+    this.set(
+      id,
+      formatDmy({
+        year: date.getFullYear(),
+        month: date.getMonth() + 1,
+        day: date.getDate(),
+      }),
+    );
   }
   /** Only filled fields are validated; errors stay on the field that caused them (FR-16-D04). */
   private readonly outcome = computed(() => {

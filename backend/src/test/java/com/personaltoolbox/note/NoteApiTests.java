@@ -26,7 +26,10 @@ class NoteApiTests extends ApiTestSupport {
                 .andExpect(jsonPath("$[0].title").value("Mới"))
                 .andExpect(jsonPath("$[0].id").value(newer.get("id").asText()))
                 .andExpect(jsonPath("$[0].content").doesNotExist())
+                .andExpect(jsonPath("$[0].preview").value("nội dung"))
                 .andExpect(jsonPath("$[1].title").value("Cũ"));
+        create(a, "Dài", "x".repeat(800));
+        get("/api/notes", a).andExpect(jsonPath("$[0].preview").value("x".repeat(500)));
         post("/api/notes", a, Map.of("title", "   ", "content", "x"))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.fieldErrors[0].field").value("title"));

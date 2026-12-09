@@ -23,13 +23,11 @@ export function executeRegex(
         value: match[0],
         start: match.index,
         end: match.index + match[0].length,
-        captures: match
-          .slice(1)
-          .map((value, index) => ({
-            index: index + 1,
-            matched: value !== undefined,
-            value: value ?? null,
-          })),
+        captures: match.slice(1).map((value, index) => ({
+          index: index + 1,
+          matched: value !== undefined,
+          value: value ?? null,
+        })),
         namedCaptures: Object.entries(match.groups ?? {}).map(
           ([name, value]) => ({
             name,

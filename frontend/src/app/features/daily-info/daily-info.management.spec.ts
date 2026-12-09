@@ -31,12 +31,10 @@ describe("FR-17 daily info management", () => {
   beforeEach(() => {
     service = { get: vi.fn(), update: vi.fn(), sendNow: vi.fn() };
     channels = {
-      get: vi
-        .fn()
-        .mockResolvedValue({
-          telegram: { configured: true, linked: true },
-          push: { configured: true, deviceCount: 0 },
-        }),
+      get: vi.fn().mockResolvedValue({
+        telegram: { configured: true, linked: true },
+        push: { configured: true, deviceCount: 0 },
+      }),
     };
     TestBed.configureTestingModule({
       providers: [

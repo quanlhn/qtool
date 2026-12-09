@@ -15,13 +15,27 @@ import { FileDropZoneComponent } from "../../../shared/file-drop-zone.component"
       accept=".svg,image/svg+xml"
       buttonLabel="Chọn tệp SVG"
       [multiple]="true"
+      [compact]="true"
       [busy]="busy()"
       (filesSelected)="filesSelected.emit($event)"
     >
-      <p>Kéo thả nhiều tệp SVG vào đây hoặc chọn tệp từ thiết bị.</p>
-      <p>Tệp được lưu trong trình duyệt trên thiết bị này.</p>
+      <p>
+        Kéo thả nhiều tệp SVG vào đây hoặc chọn tệp từ thiết bị.
+        <small>Tệp được lưu trong trình duyệt trên thiết bị này.</small>
+      </p>
     </app-file-drop-zone>
   `,
+  styles: [
+    `
+      p {
+        margin: 0;
+      }
+      small {
+        display: block;
+        color: var(--pt-text-muted);
+      }
+    `,
+  ],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class SvgImportZoneComponent {
