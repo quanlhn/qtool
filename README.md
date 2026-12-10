@@ -45,6 +45,6 @@ Linux/macOS dùng `sh ./mvnw`. Chạy với CSDL thật, biến `JWT_SECRET`, `C
 - Frontend: dùng app-tool-page, app-error-message, theme chung; đăng ký metadata danh mục cùng route lazy của công cụ.
 - Backend: package theo tính năng, controller dùng DTO → service → repository, migration có phiên bản; cập nhật [OpenAPI](docs/openapi.yaml) khi thêm endpoint.
 - Đã chốt: username + mật khẩu; thông báo trong web ở đợt 4, push FCM và Telegram ở đợt 5 (bổ sung, thông báo trong web vẫn luôn có). Phiên là JWT trong cookie HttpOnly `PT_SESSION` + CSRF `XSRF-TOKEN`.
-- Production hosting cần fallback các route frontend về index.html và reverse proxy `/api` cùng origin; `proxy.conf.json` chỉ dành cho dev. Hướng dẫn chạy local và triển khai lên máy ảo Linux qua Cloudflare Tunnel (tách biệt với project khác): [docs/DEPLOY-LOCAL-VM.md](docs/DEPLOY-LOCAL-VM.md).
+- Production hosting cần fallback các route frontend về index.html và reverse proxy `/api` cùng origin; `proxy.conf.json` chỉ dành cho dev. Hướng dẫn chạy local và triển khai lên máy ảo Linux qua Cloudflare Tunnel (tách biệt với project khác): [docs/DEPLOY-LOCAL-VM.md](docs/DEPLOY-LOCAL-VM.md). Triển khai bằng gói miễn phí (Cloudflare Pages + Pages Function proxy `/api` + Render + Neon, domain `tool.quanlhn.com`): [docs/DEPLOY-FREE-CLOUD.md](docs/DEPLOY-FREE-CLOUD.md).
 
 [Spec/plan/tasks](specs/001-project-bootstrap/spec.md) và [kết quả kiểm chứng](specs/001-project-bootstrap/validation.md).

@@ -134,9 +134,13 @@ node -v      # >= 22.12
 
 ### 4.4. CSDL
 
+Từ đây, mọi lệnh có `sudo` chạy bằng user quản trị của máy ảo. Nếu dấu nhắc đang là
+`toolbox@...`, gõ `exit` trước: user `toolbox` không có mật khẩu và không có quyền sudo, nên
+`sudo` trong shell đó sẽ hỏi mật khẩu mà không có cách nào nhập đúng.
+
 ```bash
 sudo -u postgres psql <<'SQL'
-CREATE ROLE toolbox LOGIN PASSWORD '<mật-khẩu-mạnh>';
+CREATE ROLE toolbox LOGIN PASSWORD '1111';
 CREATE DATABASE personal_toolbox OWNER toolbox;
 REVOKE CONNECT ON DATABASE personal_toolbox FROM PUBLIC;
 SQL

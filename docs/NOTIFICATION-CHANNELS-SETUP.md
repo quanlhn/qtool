@@ -85,6 +85,9 @@ nhập qua `GET /api/push/config`. Project ID được đọc từ tệp tài kh
 | `FIREBASE_WEB_SENDER_ID` | `messagingSenderId` |
 | `FIREBASE_VAPID_KEY` | Khóa công khai Web Push |
 
+Trên Render (xem [DEPLOY-FREE-CLOUD.md](DEPLOY-FREE-CLOUD.md)), tải tệp JSON vào
+**Environment → Secret Files** tên `fcm.json` và đặt `FIREBASE_CREDENTIALS=/etc/secrets/fcm.json`.
+
 Push chỉ bật khi đủ cả năm biến; thiếu một biến thì log khởi động có dòng
 "Firebase push is not configured" và trang cài đặt hiện push chưa được cấu hình.
 
