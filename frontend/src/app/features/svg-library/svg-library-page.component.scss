@@ -29,6 +29,7 @@ app-svg-grid {
 }
 .panel {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--pt-space-2);
   align-content: start;
   padding: var(--pt-space-3) var(--pt-space-4);
@@ -75,6 +76,7 @@ details ul {
 }
 .collection-form {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--pt-space-1);
 }
 .collection-form label {
@@ -83,10 +85,11 @@ details ul {
 }
 .inline {
   display: flex;
+  flex-wrap: wrap;
   gap: var(--pt-space-2);
 }
 .inline input {
-  flex: 1;
+  flex: 1 1 8rem;
   min-width: 0;
   max-width: none;
 }

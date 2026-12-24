@@ -36,6 +36,13 @@ export class DmyDateService extends NbNativeDateService {
     }
     return new Date(NaN);
   }
+  /** Calendar captions in Vietnamese; the app does not register Angular's "vi" locale data. */
+  override getMonthNameByIndex(index: number): string {
+    return "Tháng " + (index + 1);
+  }
+  override getDayOfWeekNames(): string[] {
+    return ["CN", "T2", "T3", "T4", "T5", "T6", "T7"];
+  }
 }
 
 function build(y: number, m: number, d: number, h: number, min: number): Date {

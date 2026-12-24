@@ -17,6 +17,10 @@ describe("DmyDateService (Nebular pickers, DD/MM/YYYY)", () => {
     expect(service.getId()).not.toBe("native");
     expect(service.isValidDateString("abc", "")).toBe(false);
   });
+  it("names months and week days in Vietnamese", () => {
+    expect(service.getMonthName(new Date(2026, 11, 24))).toBe("Tháng 12");
+    expect(service.getDayOfWeekNames()[new Date(2026, 11, 24).getDay()]).toBe("T5");
+  });
   it("round-trips HH:mm", () => {
     expect(toHm(fromHm("7:05")!)).toBe("07:05");
     expect(fromHm("24:00")).toBeNull();

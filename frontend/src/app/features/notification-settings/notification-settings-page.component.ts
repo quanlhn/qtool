@@ -11,7 +11,7 @@ import { formatDateTime } from "../../shared/format-date-time";
 import { NotificationSettingsManagement } from "./notification-settings.management";
 import { CHANNEL_LABEL, STATUS_LABEL } from "./notification-settings.service";
 
-/** /settings/notifications — FR-COM-12/13/15, FR-02-R08. Not a catalog tool (sidebar keeps 17 items). */
+/** /settings/notifications — FR-COM-12/13/15, FR-02-R08. Not a catalog tool. */
 @Component({
   selector: "app-notification-settings-page",
   imports: [ToolPageComponent, ErrorMessageComponent, NbButtonModule],

@@ -6,10 +6,10 @@ import {
 } from "@angular/core";
 import {
   NbCheckboxModule,
-  NbDatepickerModule,
   NbInputModule,
   NbRadioModule,
 } from "@nebular/theme";
+import { DmyDatepickerModule } from "../../shared/dmy-datepicker.module";
 import { ToolPageComponent } from "../../shared/tool-page.component";
 import {
   daysBetween,
@@ -26,7 +26,7 @@ type Field = "start" | "end" | "base" | "offset";
     NbInputModule,
     NbCheckboxModule,
     NbRadioModule,
-    NbDatepickerModule,
+    DmyDatepickerModule,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `<app-tool-page title="Tính ngày">

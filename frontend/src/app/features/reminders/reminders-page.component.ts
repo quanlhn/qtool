@@ -8,14 +8,16 @@ import {
   inject,
   signal,
   untracked,
+  viewChild,
 } from "@angular/core";
 import { NgTemplateOutlet } from "@angular/common";
 import { ActivatedRoute, RouterLink } from "@angular/router";
 import {
   NbButtonModule,
-  NbDatepickerModule,
+  NbDateTimePickerComponent,
   NbInputModule,
 } from "@nebular/theme";
+import { DmyDatepickerModule } from "../../shared/dmy-datepicker.module";
 import {
   dateToLocal,
   dmyToLocal,
@@ -39,12 +41,13 @@ import { Reminder } from "./reminders.service";
     ErrorMessageComponent,
     NbButtonModule,
     NbInputModule,
-    NbDatepickerModule,
+    DmyDatepickerModule,
     NgTemplateOutlet,
     RouterLink,
   ],
   providers: [RemindersManagement],
   changeDetection: ChangeDetectionStrategy.OnPush,
+  host: { "(document:keydown.escape)": "closePicker()" },
   template: `<app-tool-page title="Nhắc nhở">
     <a
       pageActions
@@ -129,6 +132,9 @@ import { Reminder } from "./reminders.service";
             #duePicker
             format="dd/MM/yyyy HH:mm"
             [twelveHoursFormat]="false"
+            adjustment="vertical"
+            applyButtonText="Chọn"
+            currentTimeButtonText="Bây giờ"
             (dateTimeChange)="pickDue($event)"
           />
           @if (state.fieldErrors().localDueAt) {
@@ -322,6 +328,15 @@ export class RemindersPageComponent {
     this.dueText.set(localToDmy(local));
     this.state.patch({ localDueAt: local });
   }
+  closePicker(): void {
+    const picker = this.duePicker();
+    if (!picker?.isShown) return;
+    this.host.nativeElement
+      .querySelector<HTMLInputElement>("#reminder-due")
+      ?.focus();
+    picker.hide();
+  }
+  private readonly duePicker = viewChild<NbDateTimePickerComponent<Date>>("duePicker");
   readonly state = inject(RemindersManagement);
   readonly label = STATUS_LABEL;
   readonly zones = timeZones();
@@ -336,8 +351,14 @@ export class RemindersPageComponent {
     // Form reset/edit from outside the field (save, cancel, edit) rewrites the text; typing does not.
     effect(() => {
       const local = this.state.form().localDueAt;
-      if ((dmyToLocal(untracked(this.dueText)) ?? "") !== local)
-        this.dueText.set(localToDmy(local));
+      if ((dmyToLocal(untracked(this.dueText)) ?? "") === local) return;
+      this.dueText.set(localToDmy(local));
+      // The picker only follows typing and its own choice; without this it opens on today at 00:00 and
+      // picking a day would lose the month and time of the reminder.
+      const picker = untracked(this.duePicker);
+      if (!picker) return;
+      picker.value = local ? new Date(local) : (null as unknown as Date);
+      picker.visibleDate = local ? new Date(local) : new Date();
     });
     void this.state.load().then(() => {
       // Opened from a notification: bring that reminder into view (FR-02-R07).

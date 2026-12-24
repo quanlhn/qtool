@@ -182,10 +182,12 @@ import { StopwatchAlarmManagement } from "./stopwatch-alarm.management";
   styles: [
     `
       section {
+        /* The clock below takes its size from this width, so it fits beside the open menu on phones. */
+        container-type: inline-size;
         margin-block-end: var(--pt-space-6);
       }
       .display {
-        font: 600 2.5rem/1.2 var(--pt-font-mono);
+        font: 600 clamp(1rem, 14cqi, 2.5rem) / 1.2 var(--pt-font-mono);
         margin-block: var(--pt-space-2);
       }
       .actions {
@@ -200,7 +202,8 @@ import { StopwatchAlarmManagement } from "./stopwatch-alarm.management";
         border: 3px solid var(--color-danger-default);
         border-radius: var(--pt-radius);
       }
-      input {
+      /* The id outweighs Nebular's own max-width of 20rem for inputs. */
+      #alarm-time {
         max-width: 100%;
       }
     `,

@@ -270,6 +270,7 @@ nb.$nb-themes: nb.nb-register-theme($theme, default, default);
   --pt-warning: #{map.get($warning, 500)};
   --pt-warning-soft: #{map.get($warning, 100)};
   --pt-success: #{map.get($success, 500)};
+  --pt-success-soft: #{map.get($success, 100)};
   // Type scale.
   --pt-font: #{$font-family};
   --pt-font-mono: #{$font-mono};
@@ -553,11 +554,92 @@ nb-sidebar .scrollable {
   text-transform: uppercase;
 }
 
+// The heading is a real button: Enter/Space folds the group (FR-01-N08).
+.navigation-toggle {
+  display: flex;
+  align-items: center;
+  gap: var(--pt-space-2);
+  width: 100%;
+  height: auto;
+  min-height: 32px;
+  padding: 0;
+  color: inherit;
+  background: none;
+  border: 0;
+  border-radius: var(--pt-radius);
+  font: inherit;
+  letter-spacing: inherit;
+  text-align: start;
+  text-transform: inherit;
+  cursor: pointer;
+}
+
+.navigation-toggle:hover {
+  color: var(--pt-text);
+}
+
+.menu-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--pt-space-1);
+}
+
+// Only in the compact menu, above the icons without a visible name.
+.navigation-expand {
+  // The menu scrolls to the open tool; the button must stay in sight.
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--pt-space-1);
+  width: 100%;
+  height: auto;
+  min-height: 44px;
+  padding: var(--pt-space-2) 0;
+  color: var(--pt-accent-hover);
+  background: var(--pt-accent-soft);
+  border: 0;
+  border-radius: var(--pt-radius);
+  font: inherit;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  line-height: 1.2;
+  text-align: center;
+  cursor: pointer;
+}
+
+.navigation-expand .navigation-chevron {
+  margin: 0;
+}
+
+.navigation-count {
+  margin-inline-start: auto;
+  font-weight: 400;
+}
+
+.navigation-chevron {
+  width: 7px;
+  height: 7px;
+  margin-inline: var(--pt-space-1) var(--pt-space-2);
+  border: solid currentColor;
+  border-width: 0 2px 2px 0;
+  transform: rotate(-45deg);
+  transition: transform var(--pt-transition);
+}
+
+.navigation-toggle[aria-expanded="true"] .navigation-chevron {
+  transform: rotate(45deg);
+}
+
 nav section:first-child .navigation-group {
   margin-block-start: var(--pt-space-2);
 }
 
 .navigation-link {
+  /* Keeps the current item clear of the edge when the menu scrolls to it, also after the web font loads. */
+  scroll-margin-block: 3rem;
   display: flex;
   align-items: center;
   gap: var(--pt-space-3);
@@ -764,7 +846,8 @@ nb-dialog-container nb-card {
     padding-top: var(--pt-header-mobile);
   }
 
-  nb-sidebar .main-container {
+  // As specific as Nebular's own rule; otherwise the top of the menu stays behind the taller mobile header.
+  nb-layout .layout .layout-container nb-sidebar .main-container-fixed {
     top: var(--pt-header-mobile);
     height: calc(100vh - var(--pt-header-mobile));
   }
@@ -828,6 +911,11 @@ nb-dialog-container nb-card {
   border: 1px solid var(--pt-border);
   border-radius: var(--pt-radius-lg);
 }
+@media (max-width: 600px) {
+  .pt-form {
+    padding: var(--pt-space-4);
+  }
+}
 .pt-field {
   display: grid;
   gap: var(--pt-space-2);
@@ -858,6 +946,7 @@ fieldset.pt-field > legend {
 }
 .pt-field p[role="alert"] {
   margin: 0;
+  color: var(--pt-danger);
 }
 .pt-field-row {
   display: grid;
@@ -880,4 +969,58 @@ fieldset.pt-field > legend {
 }
 .pt-radio-row nb-radio {
   margin: 0;
+}
+
+// Text tools: monospace editor, wrapping button row, two columns that stack on narrow pages.
+.pt-form--wide {
+  max-width: none;
+}
+textarea.pt-editor {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  min-height: 8rem;
+  font-family: var(--pt-font-mono);
+  font-size: var(--pt-text-sm);
+  resize: vertical;
+}
+.pt-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--pt-space-2);
+}
+.pt-split {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
+  gap: var(--pt-space-5);
+  align-items: start;
+}
+.pt-split > * {
+  min-width: 0;
+}
+.pt-stack {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--pt-space-4);
+}
+.pt-stack > p {
+  margin: 0;
+}
+.pt-table {
+  width: 100%;
+  border-collapse: collapse;
+  background: var(--pt-surface);
+  font-size: var(--pt-text-sm);
+}
+.pt-table th,
+.pt-table td {
+  padding: var(--pt-space-2) var(--pt-space-3);
+  border: 1px solid var(--pt-border);
+  text-align: start;
+  vertical-align: top;
+}
+.pt-table th {
+  background: var(--pt-surface-muted);
+  font-weight: 600;
 }
