@@ -1,4 +1,6 @@
-<a class="skip-link" href="#main-content">Đến nội dung chính</a>
+<a class="skip-link" href="#main-content" (click)="skipToMain($event)"
+  >Đến nội dung chính</a
+>
 <nb-layout>
   <nb-layout-header fixed
     ><div class="app-header">
@@ -6,12 +8,14 @@
         nbButton
         ghost
         type="button"
-        aria-label="Mở hoặc thu gọn thanh điều hướng"
+        aria-label="Menu: mở hoặc thu gọn thanh điều hướng"
         aria-controls="app-navigation"
         [attr.aria-expanded]="expanded()"
         (click)="toggleSidebar()"
       >
-        <span aria-hidden="true" style="font-size: 20px">☰</span>
+        <span class="menu-toggle" aria-hidden="true"
+          ><span style="font-size: 20px">☰</span> Menu</span
+        >
       </button>
       <a class="brand" routerLink="/">Personal Toolbox</a
       ><app-header-tool-search /><app-header-account /></div
@@ -22,68 +26,98 @@
     [responsive]="false"
   >
     <nav aria-label="Điều hướng chính">
-      @for (group of groups; track group.id) {
+      @if (!expanded()) {
+        <button
+          class="navigation-expand"
+          type="button"
+          aria-label="Mở rộng menu để xem tên công cụ"
+          title="Mở rộng menu để xem tên công cụ"
+          (click)="expandFromSidebar()"
+        >
+          <span class="navigation-chevron" aria-hidden="true"></span>
+          Mở rộng
+        </button>
+      }
+      @for (group of groups(); track group.id) {
         <section [attr.aria-label]="group.label">
-          <h2 class="navigation-group" [class.visually-hidden]="!expanded()">
-            {{ group.label }}
-          </h2>
-          @for (tool of group.tools; track tool.id) {
-            @if (tool.availability === "ready") {
-              <a
-                class="navigation-link"
-                [routerLink]="tool.route"
-                routerLinkActive="navigation-link--active"
-                [routerLinkActiveOptions]="{
-                  paths: 'exact',
-                  queryParams: 'ignored',
-                  matrixParams: 'ignored',
-                  fragment: 'ignored',
-                }"
-                ariaCurrentWhenActive="page"
-                [attr.aria-label]="tool.name"
-                [title]="tool.name"
-                (click)="expanded.set(true)"
-                ><span
-                  class="navigation-symbol"
-                  aria-hidden="true"
-                  [innerHTML]="tool.symbol | toolSymbol"
-                ></span>
-                @if (expanded()) {
-                  <span
-                    >{{ tool.name }}
-                    @if (tool.access === "authenticated") {
-                      <small>Yêu cầu đăng nhập</small>
-                    }
-                  </span>
-                }
-              </a>
-            } @else {
+          @if (expanded()) {
+            <h2 class="navigation-group">
               <button
-                class="navigation-link unavailable-link"
+                class="navigation-toggle"
                 type="button"
-                [attr.aria-label]="tool.name + ' — Chưa phát triển'"
-                [title]="tool.name + ' — Chưa phát triển'"
-                (click)="expanded.set(true); unavailable(tool)"
+                [attr.aria-expanded]="group.open"
+                [attr.aria-controls]="'navigation-' + group.id"
+                (click)="toggleGroup(group.id)"
               >
-                <span
-                  class="navigation-symbol"
-                  aria-hidden="true"
-                  [innerHTML]="tool.symbol | toolSymbol"
-                ></span>
-                @if (expanded()) {
-                  <span
-                    >{{ tool.name
-                    }}<small
-                      >Chưa phát triển
-                      @if (tool.access === "authenticated") {
-                        · Yêu cầu đăng nhập
-                      }
-                    </small></span
-                  >
-                }
+                <span>{{ group.label }}</span>
+                <span class="navigation-count" aria-hidden="true">{{
+                  group.tools.length
+                }}</span>
+                <span class="navigation-chevron" aria-hidden="true"></span>
               </button>
-            }
+            </h2>
+          } @else {
+            <h2 class="visually-hidden">{{ group.label }}</h2>
           }
+          <div [id]="'navigation-' + group.id" [hidden]="!group.open">
+            @for (tool of group.tools; track tool.id) {
+              @if (tool.availability === "ready") {
+                <a
+                  class="navigation-link"
+                  [routerLink]="tool.route"
+                  routerLinkActive="navigation-link--active"
+                  [routerLinkActiveOptions]="{
+                    paths: 'exact',
+                    queryParams: 'ignored',
+                    matrixParams: 'ignored',
+                    fragment: 'ignored',
+                  }"
+                  ariaCurrentWhenActive="page"
+                  [attr.aria-label]="tool.name"
+                  [title]="tool.name"
+                  (click)="linkOpened()"
+                  ><span
+                    class="navigation-symbol"
+                    aria-hidden="true"
+                    [innerHTML]="tool.symbol | toolSymbol"
+                  ></span>
+                  @if (expanded()) {
+                    <span
+                      >{{ tool.name }}
+                      @if (tool.access === "authenticated") {
+                        <small>Yêu cầu đăng nhập</small>
+                      }
+                    </span>
+                  }
+                </a>
+              } @else {
+                <button
+                  class="navigation-link unavailable-link"
+                  type="button"
+                  [attr.aria-label]="tool.name + ' — Chưa phát triển'"
+                  [title]="tool.name + ' — Chưa phát triển'"
+                  (click)="expanded.set(true); unavailable(tool)"
+                >
+                  <span
+                    class="navigation-symbol"
+                    aria-hidden="true"
+                    [innerHTML]="tool.symbol | toolSymbol"
+                  ></span>
+                  @if (expanded()) {
+                    <span
+                      >{{ tool.name
+                      }}<small
+                        >Chưa phát triển
+                        @if (tool.access === "authenticated") {
+                          · Yêu cầu đăng nhập
+                        }
+                      </small></span
+                    >
+                  }
+                </button>
+              }
+            }
+          </div>
         </section>
       }
     </nav></nb-sidebar

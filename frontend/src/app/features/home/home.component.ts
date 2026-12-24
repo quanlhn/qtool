@@ -72,6 +72,10 @@ import { ICONS } from "../../shared/icons";
         --hue: #4338ca;
         --hue-soft: #e0e7ff;
       }
+      .group[data-group="office"] {
+        --hue: #a21caf;
+        --hue-soft: #fae8ff;
+      }
       .group[data-group="time"] {
         --hue: #0369a1;
         --hue-soft: #e0f2fe;

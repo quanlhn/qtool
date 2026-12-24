@@ -52,7 +52,7 @@ try {
   assert.equal(await count(), 500);
   assert.equal(await evaluate(`document.querySelectorAll('[data-status="saved"]').length`), 500);
   assert.equal(await evaluate(`document.querySelectorAll('[data-status="failed"]').length`), 1);
-  assert.equal(await evaluate(`Array.from(document.querySelectorAll('article .name')).filter(node=>node.textContent==='arrow.svg').length`), 2);
+  assert.equal(await evaluate(`Array.from(document.querySelectorAll('article .name')).filter(node=>node.textContent.trim()==='arrow.svg').length`), 2);
   const firstIds = await evaluate(`Array.from(document.querySelectorAll('[data-item-id]'),node=>node.dataset.itemId)`);
   assert.equal(new Set(firstIds).size, 500);
   const hashes = (await evaluate(`window.__svgTest.originalHashes()`)).map(row => row.hash).sort();
@@ -132,7 +132,8 @@ try {
   check('leaving and reopening the route restores the local collection');
   assert.deepEqual(browser.exceptions, []);
   assert.deepEqual(browser.requests.filter(url => /^https?:/.test(url) && new URL(url).origin !== new URL(origin).origin), []);
-  assert.equal(browser.requests.some(url => /\/api\//.test(url)), false);
+  // The page frame asks for the session (FR-01-A05); every other API call fails, as in the tools and utilities suites.
+  assert.deepEqual(browser.requests.filter(url => /\/api\//.test(url) && !url.endsWith('/api/auth/me')), []);
   assert.equal(/arrow\.svg|icon-000\.svg|__svgExecuted|ARROW|<svg/.test(JSON.stringify(browser.logs)),false,'No filename, content or query in console');
   report.counters = await evaluate(`window.__svgTest.counters()`);
   const dropped = await startChrome();

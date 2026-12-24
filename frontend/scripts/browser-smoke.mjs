@@ -5,13 +5,13 @@ const origin=process.env.APP_URL??'http://localhost:4200';
 const browser=await startChrome(),{send,evaluate,waitFor,press}=browser;
 try{
  await send('Page.navigate',{url:origin});await waitFor(`document.querySelector('h1')?.textContent==='Personal Toolbox'`);
- assert.equal(await evaluate(`document.querySelectorAll('nav[aria-label="Điều hướng chính"] a,nav[aria-label="Điều hướng chính"] button').length`),17);
+ assert.equal(await evaluate(`document.querySelectorAll('nav[aria-label="Điều hướng chính"] .navigation-link').length`),29);
  assert.equal(await evaluate(`document.querySelector('main #tool-search')`),null);
  for(const q of ['THU VIEN SVG','icon','BIEU TUONG']){await evaluate(`document.querySelector('#tool-search').value=${JSON.stringify(q)};document.querySelector('#tool-search').dispatchEvent(new Event('input',{bubbles:true}))`);await waitFor(`document.querySelectorAll('app-header-tool-search a').length===1`);}
  await evaluate(`document.querySelector('app-header-tool-search a').focus()`);await press('Enter','Enter',13);await waitFor(`document.querySelector('#svg-filter')`);
  await send('Page.reload');await waitFor(`document.querySelector('#svg-filter')`);assert.equal(await evaluate(`document.querySelector('nav a[aria-label="Thư viện SVG"]').getAttribute('aria-current')`),'page');
  await evaluate(`document.querySelector('button[aria-controls="app-navigation"]').focus()`);await press(' ','Space',32);await waitFor(`document.querySelector('button[aria-controls="app-navigation"]').getAttribute('aria-expanded')==='false'`);assert.notEqual(await evaluate(`getComputedStyle(document.activeElement).outlineStyle`),'none');
- await evaluate(`document.querySelector('.skip-link').focus()`);await press('Enter','Enter',13);assert.equal(await evaluate(`document.activeElement.id`),'main-content');
+ await evaluate(`document.querySelector('.skip-link').focus()`);await press('Enter','Enter',13);assert.equal(await evaluate(`document.activeElement.id`),'main-content');assert.equal(await evaluate(`location.pathname+location.hash`),'/tools/svg-library');
  await evaluate('document.fonts.ready');assert.equal(await evaluate(`document.fonts.check('15px "Be Vietnam Pro"','Tiếng Việt')`),true);
  await mkdir('../.cache/browser-smoke',{recursive:true});
  for(const width of [1280,360]){await send('Emulation.setDeviceMetricsOverride',{width,height:800,deviceScaleFactor:1,mobile:false});assert.ok(await evaluate(`document.documentElement.scrollWidth<=innerWidth`));const shot=await send('Page.captureScreenshot',{format:'png'});await writeFile('../.cache/browser-smoke/'+(width===360?'mobile':'desktop')+'.png',Buffer.from(shot.data,'base64'));}

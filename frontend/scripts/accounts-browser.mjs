@@ -63,7 +63,12 @@ function helpers(browser) {
       `document.querySelector('[data-username]')?.textContent===${JSON.stringify(username)}`,
     );
   };
-  return { go, type, button, text, narrow, login };
+  /** Same as button(), inside the open dialog. */
+  const dialogButton = (text) =>
+    evaluate(
+      `(()=>{const b=Array.from(document.querySelectorAll('[role=dialog] button')).find(b=>b.textContent.trim()===${JSON.stringify(text)});if(!b)throw Error('missing dialog button '+${JSON.stringify(text)});b.focus();b.click();})()`,
+    );
+  return { go, type, button, dialogButton, text, narrow, login };
 }
 
 const svgs = Array.from({ length: 20 }, (_, i) => ({
@@ -146,10 +151,19 @@ try {
   );
 
   // US2 — FR-03-G01–G04.
+  // The list button opens a dialog; the page /tools/notes/new stays for direct links.
   await a.button("Ghi chú mới");
   await waitFor(
-    `document.querySelector('h1')?.textContent.trim()==='Ghi chú mới'`,
+    `document.querySelector('[role=dialog] h2')?.textContent.trim()==='Ghi chú mới'`,
   );
+  await a.dialogButton("Lưu");
+  await waitFor(`document.querySelector('[role=dialog] #note-title-error')`);
+  await a.type("#note-title", "Mua sữa");
+  await a.dialogButton("Lưu");
+  await waitFor(
+    `!document.querySelector('[role=dialog]')&&document.querySelector('.note-card .note-title')?.textContent.trim()==='Mua sữa'`,
+  );
+  await a.go("/tools/notes/new", "Ghi chú mới");
   await a.button("Lưu");
   await waitFor(`document.querySelector('#note-title-error')`);
   await a.type("#note-title", "Họp nhóm đầu tuần");
@@ -160,8 +174,11 @@ try {
   );
   const noteId = await evaluate('location.pathname.split("/").pop()');
   await a.go("/tools/notes", "Ghi chú");
+  await waitFor(`document.querySelectorAll('.note-card').length===2`);
   await a.type("#note-search", "HOP NHOM");
-  await waitFor(`document.querySelectorAll('.note-list li').length===1`);
+  await waitFor(
+    `document.querySelectorAll('.note-card').length===1&&document.querySelector('.note-card .note-title').textContent.trim()==='Họp nhóm đầu tuần'`,
+  );
   await a.type("#note-search", "khong-co-gi");
   await waitFor(`document.querySelector('[data-filter-empty]')`);
   check(
@@ -248,8 +265,9 @@ try {
   await evaluate(
     `document.querySelector('app-notification-bell button').click()`,
   );
-  await waitFor(`document.querySelector('#notification-panel a')`);
-  await evaluate(`document.querySelector('#notification-panel a').click()`);
+  // The first link of the panel is the settings link; notifications are the list items.
+  await waitFor(`document.querySelector('#notification-panel li a')`);
+  await evaluate(`document.querySelector('#notification-panel li a').click()`);
   await waitFor(
     `location.pathname==='/tools/reminders/${reminderId}'&&document.activeElement?.id==='reminder-${reminderId}'`,
   );
@@ -264,6 +282,79 @@ try {
   );
   check(
     `US3/AC1/AC2/AC6: validation, device zone default, in-web notification after ${lateSeconds}s (waited ${Math.round((Date.now() - start) / 1000)}s), open → reminder, read`,
+  );
+
+  // FR-02-R05: editing opens the picker on the reminder's own month and time, in Vietnamese; Escape closes it.
+  const future = await evaluate(
+    `fetch('/api/reminders',{method:'POST',headers:{'Content-Type':'application/json','X-XSRF-TOKEN':document.cookie.match(/XSRF-TOKEN=([^;]+)/)[1]},body:JSON.stringify({title:'Khám răng',content:'',localDueAt:'2031-03-05T23:40',timeZone:'Asia/Ho_Chi_Minh'})}).then(r=>r.json()).then(r=>r.id)`,
+  );
+  await a.go("/tools/reminders", "Nhắc nhở");
+  await waitFor(`document.querySelector('#reminder-${future}')`);
+  for (const width of [1280, 360]) {
+    await send("Emulation.setDeviceMetricsOverride", {
+      width,
+      height: 800,
+      deviceScaleFactor: 1,
+      mobile: false,
+    });
+    await evaluate(
+      `Array.from(document.querySelectorAll('#reminder-${future} button')).find(b=>b.textContent.trim()==='Sửa').click()`,
+    );
+    await waitFor(
+      `document.querySelector('#reminder-due').value==='05/03/2031 23:40'`,
+    );
+    // A real click: focus() from a script sends no focus event while this tab is in the background.
+    const [x, y] = await evaluate(
+      `(()=>{const e=document.querySelector('#reminder-due');e.scrollIntoView({block:'center'});const r=e.getBoundingClientRect();return [r.left+40,r.top+r.height/2]})()`,
+    );
+    for (const type of ["mousePressed", "mouseReleased"])
+      await send("Input.dispatchMouseEvent", {
+        type,
+        x,
+        y,
+        button: "left",
+        clickCount: 1,
+      });
+    await waitFor(`document.querySelector('nb-calendar-with-time')`);
+    await new Promise((done) => setTimeout(done, 400));
+    const shot = await send("Page.captureScreenshot", { format: "png" });
+    await writeFile(
+      resolve(out, `picker-${width}.png`),
+      Buffer.from(shot.data, "base64"),
+    );
+    assert.match(
+      await evaluate(
+        `document.querySelector('nb-calendar-with-time').innerText`,
+      ),
+      /Tháng 3 2031/,
+    );
+    if (width === 1280) {
+      // At 360 px Nebular's picker is still wider than the screen: open bug in specs/007 validation.md.
+      assert.deepEqual(
+        await evaluate(
+          `(()=>{const r=document.querySelector('nb-calendar-with-time').getBoundingClientRect();return [r.left>=0,r.right<=innerWidth]})()`,
+        ),
+        [true, true],
+        "picker inside the screen",
+      );
+      await evaluate(
+        `Array.from(document.querySelectorAll('nb-calendar-with-time nb-calendar-day-cell')).find(c=>c.textContent.trim()==='20').click()`,
+      );
+      await evaluate(
+        `Array.from(document.querySelectorAll('nb-calendar-with-time button')).find(b=>b.textContent.trim()==='Chọn').click()`,
+      );
+      await waitFor(
+        `document.querySelector('#reminder-due').value==='20/03/2031 23:40'`,
+      );
+    } else {
+      await first.press("Escape", "Escape", 27);
+      await waitFor(`!document.querySelector('nb-calendar-with-time')`);
+    }
+    await a.button("Hủy sửa");
+  }
+  await send("Emulation.clearDeviceMetricsOverride");
+  check(
+    "US3: editing keeps the month and time in the picker, inside the screen at 1280 px, Escape closes it",
   );
 
   // US4 — FR-06-S01–S05 from device 1.
@@ -301,6 +392,8 @@ try {
   second = await startChrome();
   const b = helpers(second);
   await b.login();
+  // The local library of this device must really have been opened (and be empty) before it is checked below.
+  await second.waitFor(`document.querySelector('main [data-empty]')`);
   await b.go(accountPath);
   await second.waitFor(
     `document.querySelector('[data-filter-count]')?.textContent.trim()==='20 / 20 icon'`,

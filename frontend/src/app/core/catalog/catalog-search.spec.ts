@@ -6,11 +6,11 @@ import {
   ToolGroup,
 } from "./tool-catalog";
 describe("FR-01 grouped catalog/header", () => {
-  it("normalizes Vietnamese, keeps seventeen unique functions and only searches routes that exist", () => {
+  it("normalizes Vietnamese, keeps unique functions and only searches routes that exist", () => {
     expect(normalizeCatalogText("ĐỒ DÙNG")).toBe("do dung");
-    expect(TOOL_CATALOG).toHaveLength(17);
-    expect(new Set(TOOL_CATALOG.map((t) => t.fr)).size).toBe(17);
-    expect(new Set(TOOL_CATALOG.map((t) => t.group)).size).toBe(4);
+    expect(TOOL_CATALOG).toHaveLength(29);
+    expect(new Set(TOOL_CATALOG.map((t) => t.fr)).size).toBe(29);
+    expect(new Set(TOOL_CATALOG.map((t) => t.group)).size).toBe(5);
     for (const q of ["THU VIEN SVG", "icon", "BIEU TUONG"])
       expect(
         searchCatalog(READY_TOOLS, q).some((t) => t.id === "svg-library"),
@@ -27,8 +27,8 @@ describe("FR-01 grouped catalog/header", () => {
       ),
     ).toBe(true);
   });
-  it("FR-01-A09/FR-17-D01: all 17 tools ready with stable routes, no popup left", () => {
-    expect(READY_TOOLS).toHaveLength(17);
+  it("FR-01-A09/FR-17-D01: every tool ready with stable routes, no popup left", () => {
+    expect(READY_TOOLS).toHaveLength(29);
     expect(
       TOOL_CATALOG.filter((t) => t.availability === "unavailable"),
     ).toEqual([]);
@@ -48,6 +48,23 @@ describe("FR-01 grouped catalog/header", () => {
       "date-calculator",
     ])
       expect(READY_TOOLS.find((t) => t.id === id)?.route).toBe("/tools/" + id);
+    // FR-18–FR-29 are found by the words people type for them.
+    for (const [query, id] of [
+      ["json", "json-formatter"],
+      ["jwt", "jwt-decoder"],
+      ["SHA", "text-encoder"],
+      ["cron", "cron-explainer"],
+      ["hex", "color-tools"],
+      ["nen anh", "image-compressor"],
+      ["dem tu", "text-cleaner"],
+      ["hoa don", "money-to-words"],
+      ["csv", "csv-json"],
+      ["ngay le", "working-days"],
+    ])
+      expect([
+        query,
+        searchCatalog(READY_TOOLS, query).some((t) => t.id === id),
+      ]).toEqual([query, true]);
     expect(searchCatalog(READY_TOOLS, "telegram")[0]?.id).toBe("daily-info");
     expect(searchCatalog(READY_TOOLS, "LICH AM")[0]?.id).toBe("daily-info");
     expect(searchCatalog(READY_TOOLS, "BAO THUC")[0]?.id).toBe(

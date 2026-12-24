@@ -80,21 +80,21 @@ try {
   await nav("/", "Personal Toolbox");
   assert.equal(
     await evaluate(
-      `document.querySelectorAll('nav[aria-label="Điều hướng chính"] a,nav[aria-label="Điều hướng chính"] button').length`,
+      `document.querySelectorAll('nav[aria-label="Điều hướng chính"] .navigation-link').length`,
     ),
-    17,
+    29,
   );
   assert.equal(
     await evaluate(
       `document.querySelectorAll('nav[aria-label="Điều hướng chính"] section').length`,
     ),
-    4,
+    5,
   );
   assert.equal(
     await evaluate(
       `document.querySelectorAll('nav[aria-label="Điều hướng chính"] a').length`,
     ),
-    17,
+    29,
   );
   assert.equal(
     await evaluate(`document.querySelector('main #tool-search')`),
@@ -113,7 +113,7 @@ try {
     );
   }
   const unavailable = await evaluate(
-    `Array.from(document.querySelectorAll('nav[aria-label="Điều hướng chính"] button'),b=>b.getAttribute('aria-label'))`,
+    `Array.from(document.querySelectorAll('nav[aria-label="Điều hướng chính"] button.unavailable-link'),b=>b.getAttribute('aria-label'))`,
   );
   for (const name of unavailable) {
     await click(`nav button[aria-label=${JSON.stringify(name)}]`);
@@ -157,7 +157,7 @@ try {
     }
   }
   check(
-    "US1:17/4/17/0, mouse and keyboard expanded/compact, popup focus and lazy shell",
+    "US1:29/5/29/0, mouse and keyboard expanded/compact, popup focus and lazy shell",
   );
   const routes = [
     ["/tools/svg-library", "Thư viện SVG"],
@@ -189,7 +189,7 @@ try {
   await waitFor(`document.querySelector('.search-results p')`);
   await click("app-header-tool-search button");
   await waitFor(
-    `document.querySelectorAll('app-header-tool-search a').length===17`,
+    `document.querySelectorAll('app-header-tool-search a').length===29`,
   );
   await evaluate(
     `document.querySelector('app-header-tool-search a[href="/tools/regex-tester"]').focus()`,
@@ -271,7 +271,7 @@ try {
   );
   await click('nav a[aria-label="Thư viện regex"]');
   await waitFor(`document.querySelector('h1')?.textContent==='Thư viện regex'`);
-  await click('[data-preset-id="hex-color"] button:last-child');
+  await click('[data-preset-id="hex-color"] > button');
   await waitFor(`document.querySelector('app-confirmation-dialog')`);
   await waitFor(
     `Array.from(document.querySelectorAll('app-confirmation-dialog button')).some(b=>b.textContent.trim()==='Thay bằng mẫu')`,

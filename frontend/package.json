@@ -18,7 +18,8 @@
     "measure:svg": "node scripts/measure-svg-library.mjs",
     "test:tools:browser": "node scripts/tools-browser.mjs",
     "test:accounts:browser": "node scripts/accounts-browser.mjs",
-    "test:utilities:browser": "node scripts/utilities-browser.mjs"
+    "test:utilities:browser": "node scripts/utilities-browser.mjs",
+    "test:office-tools:browser": "node scripts/office-tools-browser.mjs"
   },
   "dependencies": {
     "@angular/animations": "21.2.0",

@@ -123,6 +123,102 @@ export const routes: Routes = [
       ),
   },
   {
+    path: "tools/json-formatter",
+    title: "JSON | Personal Toolbox",
+    loadComponent: () =>
+      import("./features/json-formatter/json-formatter-page.component").then(
+        (m) => m.JsonFormatterPageComponent,
+      ),
+  },
+  {
+    path: "tools/jwt-decoder",
+    title: "Giải mã JWT | Personal Toolbox",
+    loadComponent: () =>
+      import("./features/jwt-decoder/jwt-decoder-page.component").then(
+        (m) => m.JwtDecoderPageComponent,
+      ),
+  },
+  {
+    path: "tools/text-encoder",
+    title: "Mã hóa văn bản | Personal Toolbox",
+    loadComponent: () =>
+      import("./features/text-encoder/text-encoder-page.component").then(
+        (m) => m.TextEncoderPageComponent,
+      ),
+  },
+  {
+    path: "tools/text-diff",
+    title: "So sánh văn bản | Personal Toolbox",
+    loadComponent: () =>
+      import("./features/text-diff/text-diff-page.component").then(
+        (m) => m.TextDiffPageComponent,
+      ),
+  },
+  {
+    path: "tools/cron-explainer",
+    title: "Giải thích cron | Personal Toolbox",
+    loadComponent: () =>
+      import("./features/cron-explainer/cron-explainer-page.component").then(
+        (m) => m.CronExplainerPageComponent,
+      ),
+  },
+  {
+    path: "tools/color-tools",
+    title: "Màu sắc | Personal Toolbox",
+    loadComponent: () =>
+      import("./features/color-tools/color-tools-page.component").then(
+        (m) => m.ColorToolsPageComponent,
+      ),
+  },
+  {
+    path: "tools/css-gradient-shadow",
+    title: "Gradient và bóng đổ | Personal Toolbox",
+    loadComponent: () =>
+      import("./features/css-gradient-shadow/css-gradient-shadow-page.component").then(
+        (m) => m.CssGradientShadowPageComponent,
+      ),
+  },
+  {
+    path: "tools/image-compressor",
+    title: "Nén và đổi cỡ ảnh | Personal Toolbox",
+    loadComponent: () =>
+      import("./features/image-compressor/image-compressor-page.component").then(
+        (m) => m.ImageCompressorPageComponent,
+      ),
+  },
+  {
+    path: "tools/text-cleaner",
+    title: "Xử lý văn bản | Personal Toolbox",
+    loadComponent: () =>
+      import("./features/text-cleaner/text-cleaner-page.component").then(
+        (m) => m.TextCleanerPageComponent,
+      ),
+  },
+  {
+    path: "tools/money-to-words",
+    title: "Đọc số tiền thành chữ | Personal Toolbox",
+    loadComponent: () =>
+      import("./features/money-to-words/money-to-words-page.component").then(
+        (m) => m.MoneyToWordsPageComponent,
+      ),
+  },
+  {
+    path: "tools/csv-json",
+    title: "CSV và JSON | Personal Toolbox",
+    loadComponent: () =>
+      import("./features/csv-json/csv-json-page.component").then(
+        (m) => m.CsvJsonPageComponent,
+      ),
+  },
+  {
+    path: "tools/working-days",
+    title: "Ngày làm việc | Personal Toolbox",
+    loadComponent: () =>
+      import("./features/working-days/working-days-page.component").then(
+        (m) => m.WorkingDaysPageComponent,
+      ),
+  },
+  {
     path: "login",
     title: "Đăng nhập | Personal Toolbox",
     data: { mode: "login" },

@@ -129,11 +129,11 @@ try {
     await evaluate(
       `document.querySelectorAll('nav[aria-label="Điều hướng chính"] a').length`,
     ),
-    17,
+    29,
   );
   assert.equal(
     await evaluate(
-      `document.querySelectorAll('nav[aria-label="Điều hướng chính"] button').length`,
+      `document.querySelectorAll('nav[aria-label="Điều hướng chính"] button.unavailable-link').length`,
     ),
     0,
   );
@@ -187,10 +187,10 @@ try {
     `document.querySelector('app-header-tool-search button').click()`,
   );
   await waitFor(
-    `document.querySelectorAll('app-header-tool-search a').length===17`,
+    `document.querySelectorAll('app-header-tool-search a').length===29`,
   );
   check(
-    "FR-COM-07/SC-008: 17 links + 0 popup, 7 routes by keyboard (expanded/compact), reload, 360px, header search 17",
+    "FR-COM-07/SC-008: 29 links + 0 popup, 7 routes by keyboard (expanded/compact), reload, 360px, header search 29",
   );
 
   // US1 — stopwatch + alarm
@@ -504,7 +504,7 @@ try {
     await input("#address-count", "100");
     await mainButton("Sinh địa chỉ");
     await waitFor(
-      `document.querySelector('[data-address-count]')?.textContent.startsWith('100')&&document.querySelector('[data-address-count]').textContent.includes(${q(kind === "mac" ? "MAC" : "IPv6")})`,
+      `document.querySelector('[data-address-count]')?.textContent.trim().startsWith('100')&&document.querySelector('[data-address-count]').textContent.includes(${q(kind === "mac" ? "MAC" : "IPv6")})`,
     );
     const lines = (await textareas())[0].split("\n");
     assert.equal(lines.length, 100);
