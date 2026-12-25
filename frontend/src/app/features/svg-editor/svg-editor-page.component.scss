@@ -2,46 +2,64 @@
   display: block;
   min-width: 0;
 }
-.editor {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  gap: var(--pt-space-4);
+p {
+  margin: 0;
+}
+.status:not(:empty) {
+  margin-block-end: var(--pt-space-2);
+}
+.file {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--pt-space-3);
+  overflow-wrap: anywhere;
 }
 .preview {
   width: 100%;
   max-width: 512px;
   aspect-ratio: 1;
   object-fit: contain;
-  background: repeating-conic-gradient(#f0f0f0 0 25%, white 0 50%) 0/20px 20px;
+  border: 1px solid var(--pt-border);
+  // The usual checkerboard that shows where the image is transparent.
+  background: repeating-conic-gradient(
+      var(--pt-surface-muted) 0 25%,
+      var(--pt-surface) 0 50%
+    )
+    0/20px 20px;
 }
 fieldset {
-  border: 0;
-  padding: 0;
   min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
 }
-label {
-  display: block;
-  margin-block: var(--pt-space-3) var(--pt-space-1);
-}
-.actions,
 .control {
   display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--pt-space-3);
-  margin-block: var(--pt-space-3);
+  gap: var(--pt-space-2);
 }
-input,
-select {
-  max-width: 100%;
+.control [nbInput] {
+  flex: 1;
   min-width: 0;
+}
+.control button {
+  flex: none;
+}
+input[type="color"] {
+  flex: none;
+  width: 3rem;
+  height: var(--pt-control-height);
+  padding: 2px;
+  background: var(--pt-surface);
+  border: 1px solid var(--pt-control-border);
+  border-radius: var(--pt-radius);
 }
 select {
   width: 100%;
+  min-width: 0;
   padding: var(--pt-space-2);
 }
-@media (max-width: 900px) {
-  .editor {
-    grid-template-columns: minmax(0, 1fr);
-  }
+.check {
+  display: flex;
+  align-items: center;
+  gap: var(--pt-space-2);
 }

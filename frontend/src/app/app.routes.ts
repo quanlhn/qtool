@@ -219,6 +219,22 @@ export const routes: Routes = [
       ),
   },
   {
+    path: "tools/qr-code",
+    title: "Mã QR | Personal Toolbox",
+    loadComponent: () =>
+      import("./features/qr-code/qr-code-page.component").then(
+        (m) => m.QrCodePageComponent,
+      ),
+  },
+  {
+    path: "tools/lunar-calendar",
+    title: "Lịch âm dương | Personal Toolbox",
+    loadComponent: () =>
+      import("./features/lunar-calendar/lunar-calendar-page.component").then(
+        (m) => m.LunarCalendarPageComponent,
+      ),
+  },
+  {
     path: "login",
     title: "Đăng nhập | Personal Toolbox",
     data: { mode: "login" },

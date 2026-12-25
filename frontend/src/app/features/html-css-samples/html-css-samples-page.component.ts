@@ -27,8 +27,13 @@ import { UiSamplePreviewComponent } from "./ui-sample-preview.component";
     <h2>{{ selected().title }}</h2>
     <app-ui-sample-preview [sampleId]="selected().id" />
     <div class="code-grid">
-      <app-copy-code label="HTML" [value]="selected().html" /><app-copy-code
+      <app-copy-code
+        label="HTML"
+        [rows]="rows(selected().html)"
+        [value]="selected().html"
+      /><app-copy-code
         label="CSS"
+        [rows]="rows(selected().css)"
         [value]="selected().css"
       /></div
   ></app-tool-page>`,
@@ -57,6 +62,9 @@ import { UiSamplePreviewComponent } from "./ui-sample-preview.component";
 export class HtmlCssSamplesPageComponent {
   readonly samples = UI_SAMPLES;
   readonly sampleId = signal(UI_SAMPLES[0].id);
+  rows(code: string): number {
+    return Math.min(12, Math.max(3, code.split("\n").length + 1));
+  }
   readonly selected = computed(
     () => UI_SAMPLES.find((s) => s.id === this.sampleId()) ?? UI_SAMPLES[0],
   );

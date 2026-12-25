@@ -33,3 +33,19 @@ export function bmi(weight: string, height: string): BmiResult {
     ? { value: format.format(value) }
     : { height: "Chiều cao quá nhỏ để tính." };
 }
+export interface HeightHint {
+  readonly text: string;
+  /** Set when the number looks like metres: the same height in centimetres. */
+  readonly centimetres?: string;
+}
+/** 1.7 is almost surely metres; other heights far from a person's get a reminder, not an error (FR-05-B04). */
+export function heightHint(height: string): HeightHint | undefined {
+  const { value } = parsePositive(height, "chiều cao");
+  if (value === undefined || (value >= 50 && value <= 250)) return undefined;
+  if (value >= 0.5 && value < 3)
+    return {
+      text: "Bạn nhập theo mét?",
+      centimetres: String(Math.round(value * 1000) / 10).replace(".", ","),
+    };
+  return { text: "Chiều cao này khác thường. Kiểm tra lại đơn vị cm." };
+}

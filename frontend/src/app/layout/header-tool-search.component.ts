@@ -3,17 +3,32 @@ import {
   Component,
   ElementRef,
   HostListener,
+  Injector,
+  afterNextRender,
   inject,
+  viewChild,
 } from "@angular/core";
 import { RouterLink, Router, NavigationEnd } from "@angular/router";
 import { takeUntilDestroyed } from "@angular/core/rxjs-interop";
 import { NbInputModule } from "@nebular/theme";
 import { CatalogSearchManagement } from "../core/catalog/catalog-search.management";
-import { ImageResource } from "../common/resource/image_resource";
+import { TOOL_GROUP_LABELS } from "../core/catalog/tool-catalog";
+import { ICONS } from "../shared/icons";
+import { ToolSymbolPipe } from "../shared/tool-symbol.pipe";
+
+/**
+ * Tool search in the header, on every page (FR-01-N07): a combobox. Typing never navigates; arrows choose, Enter or a
+ * click opens. Ctrl+K focuses it from anywhere.
+ */
 @Component({
   selector: "app-header-tool-search",
-  imports: [RouterLink, NbInputModule],
+  imports: [RouterLink, NbInputModule, ToolSymbolPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
+  host: {
+    "(document:keydown.control.k)": "shortcut($event)",
+    "(document:keydown.meta.k)": "shortcut($event)",
+    "(focusout)": "focusLeft($event)",
+  },
   template: `<div
     class="header-search"
     role="search"
@@ -27,10 +42,23 @@ import { ImageResource } from "../common/resource/image_resource";
         fullWidth
         type="search"
         autocomplete="off"
+        spellcheck="false"
+        role="combobox"
         aria-label="Tìm chức năng"
+        aria-autocomplete="list"
+        aria-controls="tool-search-results"
+        aria-keyshortcuts="Control+K"
+        [placeholder]="touch ? 'Tìm công cụ' : 'Tìm công cụ (Ctrl+K)'"
+        [attr.aria-expanded]="state.open()"
+        [attr.aria-activedescendant]="
+          state.activeTool() ? 'tool-option-' + state.activeTool()!.id : null
+        "
         [value]="state.query()"
-        (focus)="state.open.set(true)"
-        (input)="state.query.set(search.value); state.open.set(true)"
+        (click)="state.open.set(true)"
+        (input)="state.type(search.value)"
+        (keydown.arrowDown)="move($event, 1)"
+        (keydown.arrowUp)="move($event, -1)"
+        (keydown.enter)="openActive($event)"
         (keydown.escape)="state.close()"
       />
       @if (state.query()) {
@@ -40,49 +68,59 @@ import { ImageResource } from "../common/resource/image_resource";
           aria-label="Xóa nội dung tìm kiếm"
           title="Xóa"
           (click)="state.clear(); state.open.set(true); search.focus()"
-        >
-          <img [src]="icon_close_black" alt="" />
-        </button>
+          [innerHTML]="closeIcon | toolSymbol"
+        ></button>
       } @else {
-        <img
+        <span
           class="search-icon"
-          [src]="icon_search"
-          alt=""
           aria-hidden="true"
-        />
+          [innerHTML]="searchIcon | toolSymbol"
+        ></span>
       }
     </div>
     @if (state.open()) {
-      <section
-        class="search-results"
-        aria-label="Kết quả tìm chức năng"
-        (keydown.escape)="state.close(); search.focus()"
-      >
-        @for (tool of state.results(); track tool.id) {
-          <a [routerLink]="tool.route">{{ tool.name }}</a>
-        } @empty {
-          <p role="status">Không có công cụ phù hợp.</p>
+      <div class="search-results">
+        <div
+          id="tool-search-results"
+          role="listbox"
+          aria-label="Kết quả tìm chức năng"
+        >
+          @for (tool of state.results(); track tool.id) {
+            <a
+              role="option"
+              tabindex="-1"
+              [id]="'tool-option-' + tool.id"
+              [attr.aria-selected]="$index === state.active()"
+              [class.active]="$index === state.active()"
+              [routerLink]="tool.route"
+              (click)="state.close()"
+              (keydown.escape)="state.close(); search.focus()"
+              ><span
+                class="symbol"
+                aria-hidden="true"
+                [innerHTML]="tool.symbol | toolSymbol"
+              ></span
+              ><span class="name">{{ tool.name }}</span
+              ><span class="group">{{ labels[tool.group] }}</span></a
+            >
+          }
+        </div>
+        @if (!state.results().length) {
+          <p role="status">Không có công cụ phù hợp. Thử từ khác ngắn hơn.</p>
         }
-      </section>
+      </div>
     }
   </div>`,
   styles: [
     `
       :host {
         display: block;
+        flex: 1 1 12rem;
         min-width: 0;
-        width: min(26rem, 100%);
+        max-width: 26rem;
         margin-inline-start: auto;
       }
-      .header-search {
-        position: relative;
-      }
-      label {
-        display: block;
-        color: var(--pt-text-muted);
-        font-size: 0.75rem;
-        line-height: 1.4;
-      }
+      .header-search,
       .search-controls {
         position: relative;
       }
@@ -90,6 +128,7 @@ import { ImageResource } from "../common/resource/image_resource";
         min-width: 0;
         width: 100%;
         padding-inline-end: 2.5rem;
+        text-overflow: ellipsis;
       }
       /* Hide the browser's own clear (x) so only ours shows. */
       input::-webkit-search-cancel-button {
@@ -97,19 +136,16 @@ import { ImageResource } from "../common/resource/image_resource";
       }
       .search-icon {
         position: absolute;
-        inset-inline-end: var(--pt-space-2);
-        top: 50%;
-        transform: translateY(-50%);
-        width: 1rem;
-        height: 1rem;
+        inset-inline-end: 0;
+        top: 0;
+        display: grid;
+        place-items: center;
+        width: 36px;
+        height: 36px;
+        color: var(--pt-text-muted);
         pointer-events: none;
       }
       .search-icon.clear {
-        display: grid;
-        place-items: center;
-        width: 1rem;
-        height: 1rem;
-        inset-inline-end: var(--pt-space-1);
         padding: 0;
         border: 0;
         border-radius: var(--pt-radius);
@@ -117,40 +153,54 @@ import { ImageResource } from "../common/resource/image_resource";
         cursor: pointer;
         pointer-events: auto;
       }
-      // .search-icon.clear:hover {
-      //   background: var(--pt-surface-muted);
-      // }
-      .search-icon.clear img {
-        width: 0.75rem;
-        height: 0.75rem;
+      .search-icon.clear:hover {
+        color: var(--pt-text);
       }
       .search-results {
         position: absolute;
         inset-inline: 0;
         top: 100%;
+        z-index: 1100;
+        max-height: min(60vh, 32rem);
         margin-block-start: var(--pt-space-1);
+        padding: var(--pt-space-1);
+        overflow: auto;
         background: var(--pt-surface);
         border: 1px solid var(--pt-border);
         border-radius: var(--pt-radius-lg);
         box-shadow: var(--pt-shadow-overlay);
-        z-index: 1100;
-        max-height: 60vh;
-        overflow: auto;
-        padding: var(--pt-space-1);
       }
-      .search-results a {
-        display: block;
+      a {
+        display: flex;
+        align-items: center;
+        gap: var(--pt-space-3);
         min-height: 40px;
-        padding: var(--pt-space-2) var(--pt-space-3);
+        padding: var(--pt-space-1) var(--pt-space-3);
         color: var(--pt-text);
         border-radius: var(--pt-radius);
+        line-height: var(--pt-leading-tight);
         text-decoration: none;
-        overflow-wrap: anywhere;
       }
-      .search-results a:hover {
+      a:hover {
         background: var(--pt-surface-muted);
       }
-      .search-results p {
+      a.active {
+        color: var(--pt-accent-hover);
+        background: var(--pt-accent-soft);
+        box-shadow: inset 3px 0 0 var(--pt-accent);
+      }
+      .symbol {
+        display: grid;
+        color: var(--pt-text-muted);
+      }
+      .name {
+        flex: 1;
+      }
+      .group {
+        color: var(--pt-text-muted);
+        font-size: var(--pt-text-sm);
+      }
+      p {
         margin: 0;
         padding: var(--pt-space-2) var(--pt-space-3);
         color: var(--pt-text-muted);
@@ -159,20 +209,55 @@ import { ImageResource } from "../common/resource/image_resource";
   ],
 })
 export class HeaderToolSearchComponent {
-  readonly icon_search = ImageResource.icon_search;
-  readonly icon_close_black = ImageResource.icon_close_black;
+  readonly searchIcon = ICONS.search;
+  readonly closeIcon = ICONS.close;
+  readonly labels = TOOL_GROUP_LABELS;
+  readonly touch =
+    globalThis.matchMedia?.("(pointer: coarse)").matches ?? false;
 
   readonly state = inject(CatalogSearchManagement);
-  private host = inject<ElementRef<HTMLElement>>(ElementRef);
+  private readonly router = inject(Router);
+  private readonly injector = inject(Injector);
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
+  private readonly input =
+    viewChild.required<ElementRef<HTMLInputElement>>("search");
   constructor() {
-    inject(Router)
-      .events.pipe(takeUntilDestroyed())
-      .subscribe((e) => {
-        if (e instanceof NavigationEnd) this.state.navigated();
-      });
+    this.router.events.pipe(takeUntilDestroyed()).subscribe((e) => {
+      if (e instanceof NavigationEnd) this.state.navigated();
+    });
+  }
+  shortcut(event: Event): void {
+    event.preventDefault();
+    this.input().nativeElement.focus();
+    this.input().nativeElement.select();
+    this.state.open.set(true);
+  }
+  move(event: Event, step: 1 | -1): void {
+    event.preventDefault();
+    this.state.move(step);
+    afterNextRender(
+      () =>
+        this.host.nativeElement
+          .querySelector("a.active")
+          ?.scrollIntoView?.({ block: "nearest" }),
+      { injector: this.injector },
+    );
+  }
+  openActive(event: Event): void {
+    const tool = this.state.activeTool();
+    // While an input method is composing (Telex, VNI), Enter only confirms the text.
+    if (!tool || (event as KeyboardEvent).isComposing) return;
+    event.preventDefault();
+    this.state.close();
+    void this.router.navigateByUrl(tool.route);
+  }
+  focusLeft(event: FocusEvent): void {
+    const next = event.relatedTarget as Node | null;
+    if (next && !this.host.nativeElement.contains(next)) this.state.close();
   }
   @HostListener("document:click", ["$event"]) outside(event: MouseEvent): void {
-    if (!this.host.nativeElement.contains(event.target as Node))
+    // The clear button is replaced while its click is still bubbling, so ask the path, not the current tree.
+    if (!event.composedPath().includes(this.host.nativeElement))
       this.state.close();
   }
 }

@@ -1,6 +1,7 @@
 import { TestBed } from "@angular/core/testing";
 import { ApiError } from "../../core/api/api-client.service";
-import { RemindersManagement, deviceTimeZone } from "./reminders.management";
+import { deviceTimeZone } from "../../shared/time-zones";
+import { RemindersManagement } from "./reminders.management";
 import { Reminder, RemindersService } from "./reminders.service";
 import { NotificationSettingsService } from "../notification-settings/notification-settings.service";
 
@@ -69,7 +70,7 @@ describe("FR-02 reminders management", () => {
     expect(await state.save()).toBe(false);
     expect(state.fieldErrors()).toEqual({
       title: "Nhập tiêu đề.",
-      localDueAt: "Chọn ngày giờ.",
+      localDueAt: expect.stringContaining("Nhập đủ ngày"),
     });
     state.patch({ title: "Gọi", localDueAt: "2020-01-01T09:00" });
     service.create.mockRejectedValueOnce(

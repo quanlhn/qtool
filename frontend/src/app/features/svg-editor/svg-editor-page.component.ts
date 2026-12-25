@@ -61,6 +61,18 @@ export class SvgEditorPageComponent implements OnDestroy {
   private route = inject(ActivatedRoute);
   private confirm = inject(ConfirmationService);
   private attempt = 0;
+  readonly colours = [
+    { property: "fill", label: "Màu tô (fill)" },
+    { property: "stroke", label: "Màu nét (stroke)" },
+  ] as const;
+  /** The colour input only takes #rrggbb; names, none and gradients show as black there. */
+  hex(value: string): string {
+    const v = value.trim().toLowerCase();
+    if (/^#[0-9a-f]{6}$/.test(v)) return v;
+    return /^#[0-9a-f]{3}$/.test(v)
+      ? "#" + [...v.slice(1)].map((c) => c + c).join("")
+      : "#000000";
+  }
   constructor() {
     this.route.queryParamMap.pipe(takeUntilDestroyed()).subscribe((params) => {
       void this.querySource(params.get("item"));

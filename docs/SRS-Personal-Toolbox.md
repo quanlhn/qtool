@@ -22,14 +22,14 @@ Trang chủ chia công cụ thành năm nhóm: Thiết kế, Lập trình, Thờ
 
 ### FR-01 · Trang chủ và tài khoản
 
-**Sidebar đầy đủ — yêu cầu 08/12/2026, FR-01-N01–N06:** sidebar hiển thị đúng 29 mục tương ứng FR-01–FR-29 theo 5 nhóm dưới đây (17 mục/4 nhóm trước đợt 6). FR-01 là mục Trang chủ, phần tài khoản vẫn theo đợt riêng; FR-04 là một mục Bấm giờ và báo thức. Không thêm mục Trang chủ thứ hai.
+**Sidebar đầy đủ — yêu cầu 08/12/2026, FR-01-N01–N06:** sidebar hiển thị đúng 31 mục tương ứng FR-01–FR-31 theo 5 nhóm dưới đây (17 mục/4 nhóm trước đợt 6, 29 mục trước đợt 7). FR-01 là mục Trang chủ, phần tài khoản vẫn theo đợt riêng; FR-04 là một mục Bấm giờ và báo thức. Không thêm mục Trang chủ thứ hai.
 
 | Nhóm | Chức năng theo thứ tự |
 |---|---|
 | Thiết kế | Thư viện SVG (FR-06), Chỉnh SVG đơn giản (FR-07), Mẫu HTML/CSS (FR-08), Màu sắc (FR-23), Gradient và bóng đổ (FR-24), Nén và đổi cỡ ảnh (FR-25) |
 | Lập trình | Ký tự HTML (FR-09), Thư viện regex (FR-10), Regex tester (FR-11), Ảnh sang Base64 (FR-13), Sinh địa chỉ mẫu (FR-14), Máy tính (FR-15), JSON (FR-18), Giải mã JWT (FR-19), Mã hóa văn bản (FR-20), So sánh văn bản (FR-21), Giải thích cron (FR-22) |
-| Thời gian | Bấm giờ và báo thức (FR-04), Tra epoch (FR-12), Tính ngày (FR-16) |
-| Văn phòng | Xử lý văn bản (FR-26), Đọc số tiền thành chữ (FR-27), CSV và JSON (FR-28), Ngày làm việc (FR-29) |
+| Thời gian | Bấm giờ và báo thức (FR-04), Tra epoch (FR-12), Tính ngày (FR-16), Lịch âm dương (FR-31) |
+| Văn phòng | Xử lý văn bản (FR-26), Đọc số tiền thành chữ (FR-27), CSV và JSON (FR-28), Ngày làm việc (FR-29), Mã QR (FR-30) |
 | Cá nhân | Trang chủ (FR-01), Nhắc nhở (FR-02), Ghi chú (FR-03), BMI (FR-05), Thông tin hàng ngày (FR-17) |
 
 Mục có trang hoạt động là liên kết đúng URL và đánh dấu trang hiện tại; khi thêm trang phải cập nhật trạng thái sidebar cùng thay đổi. Mục chưa phát triển có nhãn và thao tác mở popup “<Tên chức năng> chưa được phát triển”, không chuyển trang/đăng nhập, không đổi URL, lịch sử, mục đang chọn hoặc mất nháp. Popup có Đóng/Escape, giữ focus bên trong và trả focus về mục gọi sau khi đóng. Tên/nhóm/quyền/trạng thái nhất quán với danh mục chung; mục chưa có nếu xuất hiện ở trang chủ/tìm kiếm cũng mở popup thay vì liên kết giả.
@@ -38,9 +38,18 @@ Sidebar thu gọn vẫn có tên truy cập/nhóm/trạng thái; menu dài cuộ
 
 Sau đợt3 (feature004: FR-04, FR-05, FR-12–FR-16) có14 mục hoạt động và3 mục popup (Nhắc nhở FR-02, Ghi chú FR-03, Telegram FR-17); trang chủ/tìm kiếm liệt kê14 mục hoạt động. Sau đợt4 (feature005) có16 mục hoạt động (Nhắc nhở, Ghi chú có nhãn Yêu cầu đăng nhập) và1 mục popup (Telegram FR-17). Sau đợt5 (feature006) có17 mục hoạt động, 0 mục popup; FR-17 đổi tên thành “Thông tin hàng ngày”, có nhãn Yêu cầu đăng nhập. Trang Cài đặt thông báo không phải mục sidebar (mở từ vùng tài khoản ở header, trang Nhắc nhở và Thông tin hàng ngày).
 
-Sau đợt 6 (feature007: FR-18–FR-29) có 29 mục hoạt động, 0 mục popup và thêm nhóm Văn phòng.
+Sau đợt 6 (feature007: FR-18–FR-29) có 29 mục hoạt động, 0 mục popup và thêm nhóm Văn phòng. Sau đợt 7 (feature008: FR-30, FR-31) có 31 mục.
 
-**Sidebar dài — đợt 6, FR-01-N08/N09:** N08: tiêu đề mỗi nhóm là nút gập/mở có số mục, dùng được bằng chuột, Enter và Space, báo trạng thái bằng `aria-expanded`; lựa chọn được nhớ trên thiết bị. Mở một công cụ thì nhóm chứa nó tự mở và mục đang chọn được cuộn vào vùng nhìn thấy. N09: ở chiều rộng tới 600 px sidebar bắt đầu ở dạng thu gọn và vẫn thu gọn sau khi chọn mục, để nội dung không bị che; mọi biểu tượng có tên truy cập và tooltip, nút "Mở rộng" luôn thấy ở đầu menu thu gọn, nút ☰ ở header có chữ "Menu". Nghiệm thu: gập nhóm Lập trình, tải lại trang vẫn gập; mở `/tools/regex-tester` thì nhóm này mở và mục Regex tester được đánh dấu.
+**Trang chủ và menu — đợt 7, 25/12/2026 (feature008):**
+
+- FR-01-H01: Trang chủ là mục lục theo nhóm, mỗi công cụ một dòng gồm biểu tượng, tên và một câu ngắn (15–48 ký tự) nói công cụ làm gì; công cụ cần đăng nhập có biểu tượng khóa kèm tên truy cập. Trang chủ không nằm trong mục lục của chính nó.
+- FR-01-H02: phía trên mục lục có “Đã ghim” và “Vừa dùng”. Ghim và bỏ ghim bằng nút cạnh tiêu đề trang công cụ. Chỉ lưu mã công cụ trong trình duyệt này, không lưu nội dung đã nhập.
+- FR-01-N10: sidebar đặt Trang chủ phía trên các nhóm; mặc định chỉ mở nhóm của công cụ đang xem, các nhóm khác theo lựa chọn gần nhất của người dùng. Dạng thu gọn hiện mọi biểu tượng.
+- FR-01-N11: tới 600 px sidebar là ngăn kéo phủ lên nội dung, mặc định đóng, mở bằng nút Menu; đóng bằng Escape, bấm ra ngoài hoặc chọn một mục. Khi mở, nội dung phía sau không nhận focus; đóng thì focus về nút Menu.
+- FR-01-N12: Ctrl+K (⌘K) đưa con trỏ vào ô tìm; ↑/↓ chọn, Enter mở, Escape đóng. Tên bắt đầu bằng từ đã gõ đứng trước, rồi tên có chứa, rồi từ khóa.
+
+
+**Sidebar dài — đợt 6, FR-01-N08/N09:** N08: tiêu đề mỗi nhóm là nút gập/mở có số mục, dùng được bằng chuột, Enter và Space, báo trạng thái bằng `aria-expanded`; lựa chọn được nhớ trên thiết bị. Mở một công cụ thì nhóm chứa nó tự mở và mục đang chọn được cuộn vào vùng nhìn thấy. N09: ở chiều rộng tới 600 px sidebar bắt đầu ở dạng đóng và đóng lại sau khi chọn mục, để nội dung không bị che; mọi biểu tượng có tên truy cập và tooltip (chi tiết từ đợt 7: N11). Nghiệm thu: gập nhóm Lập trình, tải lại trang vẫn gập; mở `/tools/regex-tester` thì nhóm này mở và mục Regex tester được đánh dấu.
 
 Trong feature003, trang chủ/tìm kiếm chỉ liệt kê7 mục có trang hoạt động từ cùng danh mục; cả17 mục vẫn xuất hiện ở sidebar. Quy tắc popup áp dụng cho mọi mục chưa phát triển được hiển thị, không tạo liên kết giả.
 
@@ -48,7 +57,7 @@ Trong feature003, trang chủ/tìm kiếm chỉ liệt kê7 mục có trang ho�
 
 **Ô kết quả dài — đợt 6, FR-18, FR-20, FR-21, FR-28:** ô kết quả dùng chung chỉ hiển thị tối đa 2.000 dòng hoặc 100.000 ký tự đầu và ghi rõ là bản xem trước; Sao chép và Tải về toàn bộ luôn lấy đủ nội dung.
 
-**Vị trí tìm chức năng — FR-01-N07:** ô tìm nằm bên phải header chung trên mọi trang; tìm tên/từ khóa không dấu và chỉ trả công cụ đã có trang. Gõ không tự điều hướng; chọn kết quả bằng click chuột hoặc bàn phím mới mở trang và vẫn cảnh báo rời nháp nếu cần. Có nhãn, không khớp/xóa tìm kiếm/focus rõ; query không nằm trong URL/log. Ở360px có thể xuống hàng trong header nhưng vẫn căn phải, không chỉ thay bằng icon, không tràn ngang. Không nhân đôi ô tìm chức năng trong phần nội dung Trang chủ; bộ lọc riêng của từng công cụ vẫn độc lập. Nghiệm thu: thử tìm từ cả7 trang hoạt động, desktop/360px, nhập không mất trang/nháp và chọn kết quả mở đúng công cụ.
+**Vị trí tìm chức năng — FR-01-N07:** ô tìm nằm bên phải header chung trên mọi trang; tìm tên/từ khóa không dấu và chỉ trả công cụ đã có trang. Gõ không tự điều hướng; chọn kết quả bằng click chuột hoặc bàn phím mới mở trang và vẫn cảnh báo rời nháp nếu cần. Có nhãn, không khớp/xóa tìm kiếm/focus rõ; query không nằm trong URL/log. Ở360px ô tìm nằm hàng thứ hai của header, rộng hết chiều ngang, không chỉ thay bằng icon, không tràn ngang. Không nhân đôi ô tìm chức năng trong phần nội dung Trang chủ; bộ lọc riêng của từng công cụ vẫn độc lập. Nghiệm thu: thử tìm từ cả7 trang hoạt động, desktop/360px, nhập không mất trang/nháp và chọn kết quả mở đúng công cụ.
 
 Tìm theo tên hoặc từ khóa, không phân biệt hoa thường và dấu tiếng Việt. Trạng thái rỗng cho phép xóa bộ lọc. Hiển thị nhãn yêu cầu đăng nhập trên Ghi chú và Nhắc nhở. Hỗ trợ đăng ký, đăng nhập, đăng xuất và báo lỗi khi thông tin không hợp lệ. Sau đăng xuất phải xóa dữ liệu riêng khỏi giao diện và cache phiên.
 
@@ -63,6 +72,8 @@ Nhập tiêu đề bắt buộc, nội dung tùy chọn, ngày giờ tương lai
 **Nghiệm thu:** đặt lịch 09:00, đóng web lúc 08:55, mở lại 09:10 thấy một thông báo đến hạn. Tải lại và chạy lại tác vụ nền không sinh thông báo trùng. Âm thanh khi đóng web hoặc gửi qua email là quyết định kênh bổ sung; Telegram/push theo FR-02-R08–R09.
 
 **Phạm vi đợt4 — chốt 08/12/2026, FR-02-R01–R07 (feature005):** tối đa1.000 nhắc mỗi tài khoản, danh sách tách phần Hoàn tất; tiêu đề1–200 ký tự, nội dung tối đa2.000; ngày giờ phải ở tương lai và tồn tại trong múi giờ IANA đã chọn (mặc định múi giờ thiết bị). Thông báo trong web: tạo chậm nhất60 giây sau hạn khi máy chủ chạy, duy nhất theo nhắc + phiên bản lịch; hộp thông báo ở header cập nhật trong60 giây khi trang mở, hiển thị50 thông báo mới nhất, đánh dấu đã đọc. Xóa nhắc xóa thông báo của nó. Push khi web đóng: xem FR-02-R08–R09.
+
+**Nhập hạn — đợt 7, FR-02-R10:** ngày (DD/MM/YYYY, có lịch chọn) và giờ (HH:mm, có gợi ý từng nửa giờ) là hai ô riêng, tuần bắt đầu từ Thứ Hai, lịch nằm trọn màn hình 360 px. Danh sách múi giờ đặt Việt Nam đầu tiên và coi tên cũ `Asia/Saigon` là `Asia/Ho_Chi_Minh`; sửa nhắc nhở luôn hiện đúng múi giờ đã lưu. FR-04 và FR-17 dùng cùng ô giờ.
 
 **Kênh khi web đóng — chốt 08/12/2026, FR-02-R08–R09 (feature006):** Cài đặt thông báo chọn kênh cho Nhắc nhở: Push, Telegram, cả hai hoặc không (chỉ trong web); kênh chưa liên kết bị từ chối. Mỗi lần đến hạn vẫn tạo đúng một thông báo trong web và gửi tối đa một tin mỗi kênh đã chọn (push: mỗi trình duyệt đã bật) trong60 giây, gồm tiêu đề và giờ hạn theo múi giờ gốc; push mở `/tools/reminders/<id>`; khi có tab web đang hiển thị chỉ cập nhật hộp thông báo, không hiện thông báo hệ điều hành trùng. Hoàn tất/xóa trước hạn không gửi; lỗi kênh ngoài không thử lại, không ảnh hưởng thông báo trong web. Nghiệm thu: kênh “cả hai”, đóng web qua giờ hạn → 1 thông báo web, 1 tin Telegram, 1 push mỗi trình duyệt; chạy lại tác vụ nền không gửi lại.
 
@@ -89,6 +100,8 @@ Nhập cân nặng kg và chiều cao cm, cả hai phải là số dương. Hi�
 **Nghiệm thu:** 65 kg và 170 cm cho 22,5. Chiều cao bằng 0 phải báo lỗi tại ô và xóa kết quả cũ.
 
 FR-05-B01–B03: nhận dấu phẩy hoặc dấu chấm thập phân, làm tròn nửa lên, hiển thị số kiểu tiếng Việt; chỉ có kết quả khi cả hai ô hợp lệ.
+
+FR-05-B04 (đợt 7): chiều cao từ 0,5 đến dưới 3 được hỏi có phải mét không, kèm nút đổi sang cm, và chưa hiện chỉ số; chiều cao ngoài 50–250 cm có lời nhắc kiểm tra đơn vị nhưng vẫn tính.
 
 ### FR-06 · Thư viện SVG
 
@@ -132,6 +145,8 @@ Mỗi dòng có hình hiển thị, tên/mô tả, entity có tên khi có và m
 
 Bộ đầu có ít nhất nbsp, amp, lt, gt, quot, apos, copy, reg, trade, euro, hellip, ndash, mdash, bull, times, divide; tìm tên không phân biệt hoa thường, tìm được ký tự/mã như160 hoặc `&#160;`. Copy entity có tên/mã số là thao tác riêng, trả chuỗi nguồn chưa giải mã; có fallback chọn thủ công khi copy bị chặn (FR-09-H01–H03).
 
+FR-09-H04–H06 (đợt 7): bảng một dòng mỗi ký tự, có thêm mũi tên, dấu độ, ₫ (không có tên trong HTML nên chỉ có mã số) và các dấu thường dùng; tìm không dấu; gõ một dấu đơn lẻ như `&` chỉ ra đúng ký tự đó. Nghiệm thu: “ban quyen” ra ©, “mũi tên” ra 5 mũi tên.
+
 ### FR-10 · Thư viện regex
 
 Mỗi mẫu có mục đích, pattern, flags, ví dụ khớp/không khớp, phạm vi áp dụng, Copy và Thử ngay. Danh mục đầu gồm mã hex màu, IPv4, chuỗi số và định dạng ngày. Mẫu kiểm tra định dạng ngày cần nói rõ phạm vi kiểm tra ngày hợp lệ.
@@ -147,6 +162,15 @@ Dùng cú pháp JavaScript. Nhập pattern, flags và văn bản vào ba trườ
 **Nghiệm thu:** pattern (ab), cờ g, text “ab ab” trả hai khoảng [0,2) và [3,5), mỗi kết quả có nhóm 1 bằng “ab”. Match độ dài 0 không gây vòng lặp. Pattern sai báo lỗi mà vẫn giữ text.
 
 Quy tắc bổ sung (FR-11-X01–X04): pattern nhập không có dấu `/` bao ngoài; vị trí theo đơn vị JavaScript UTF-16. Capture groups có số/tên khi có, phân biệt group không tham gia với chuỗi rỗng. Có Chạy/Dừng; ngân sách thực thi mặc định1 giây, quá hạn hủy và có trạng thái trong2 giây từ Chạy ở môi trường nghiệm thu, giữ đầu vào và cho chạy lại. Chạy mới/sửa đầu vào/rời trang không được nhận kết quả cũ như của đầu vào mới; kết quả bị hủy không coi là đầy đủ. Nghiệm thu thêm: `(?:)`/g trên `ab` cho3 match [0,0),[1,1),[2,2); flags sai báo gần trường, không xóa text; sau quá hạn vẫn chạy biểu thức hợp lệ tiếp theo. Nội dung/pattern/text không nằm trong URL, network hoặc log.
+
+FR-11-X05–X08 (đợt 7):
+
+- X05: flags là các ô chọn g, i, m, s, u, v, y kèm nghĩa; u và v cùng lúc báo lỗi gần nhóm này. Mỗi nhóm bắt chỉ ghi một lần, kèm tên nếu có.
+- X06: pattern sai hiện lời giải thích tiếng Việt cho lỗi thường gặp và nguyên văn lý do của trình duyệt.
+- X07: chỗ khớp được tô sáng trong văn bản (20.000 ký tự đầu), hai kết quả liền nhau khác màu và có gạch chân.
+- X08: có thể bật Thay thế với `$1`, `$<tên>`, `$&` và sao chép văn bản sau khi thay; để trống là xóa chỗ khớp. “Thử ngay” ở Thư viện regex chạy luôn.
+
+Nghiệm thu: `(?<ngay>\d{2})/(\d{2})`, thay bằng `$2-$<ngay>`, văn bản `24/12` cho `12-24`. Pattern `[` nói thiếu dấu `]`.
 
 Điều kiện offline của tester là trang và tài nguyên xử lý cần thiết đã tải/còn trên thiết bị; không hứa lần chạy đầu offline khi tài nguyên xử lý chưa có. Đây là xử lý cục bộ, không chuyển biểu thức sang máy chủ khi mất mạng.
 
@@ -174,13 +198,17 @@ Chọn MAC hoặc IPv6, số lượng từ 1 đến 100 theo đề xuất bản 
 
 FR-14-G01–G04: MAC phân cách bằng dấu hai chấm, chữ thường; IPv6 viết dạng rút gọn chuẩn. Ngẫu nhiên cho dữ liệu mẫu, không yêu cầu độ ngẫu nhiên mật mã.
 
+FR-14-G05 (đợt 7): số lượng sai thì xóa danh sách cũ, để kết quả cũ không nằm cạnh thông báo lỗi.
+
 ### FR-15 · Máy tính
 
 Hỗ trợ số thập phân, âm, ngoặc, cộng/trừ/nhân/chia, xóa ký tự, xóa toàn bộ và nhập bằng bàn phím. Nhân/chia ưu tiên trước cộng/trừ; không thực thi biểu thức dưới dạng mã.
 
 **Nghiệm thu:** 2+3*4 trả 14, (2+3)*4 trả 20; 0.1+0.2 hiển thị 0.3. Chia cho 0 và thiếu ngoặc có thông báo riêng, người dùng có thể sửa biểu thức.
 
-FR-15-K01–K05: dấu chấm thập phân; kết quả tối đa 15 chữ số có nghĩa, giá trị rất lớn/rất nhỏ dùng ký hiệu khoa học. Phím Enter/= tính, Backspace xóa ký tự, Escape xóa toàn bộ. Không hỗ trợ phần trăm, lũy thừa, nhân ngầm hay lịch sử.
+FR-15-K01–K05: dấu chấm thập phân; kết quả tối đa 15 chữ số có nghĩa, giá trị rất lớn/rất nhỏ dùng ký hiệu khoa học. Phím Enter/= tính, Backspace xóa ký tự, Escape xóa toàn bộ. Không hỗ trợ phần trăm, lũy thừa hay nhân ngầm.
+
+FR-15-K06–K09 (đợt 7): K06 liệt kê tối đa 20 phép tính của lần mở trang này, bấm để lấy lại, không giữ sau khi rời trang (thay cho giới hạn “không có lịch sử” của bản đầu); K07 nhận × ÷ − và báo riêng khi dùng dấu phẩy thập phân; K08 quá 200 cấp ngoặc lồng nhau báo lỗi thay vì hỏng; K09 có nút sao chép kết quả. Nghiệm thu: `2×3` trả 6; `1,5+2` nhắc dùng dấu chấm.
 
 ### FR-16 · Tính ngày
 
@@ -189,6 +217,8 @@ Chế độ Khoảng cách trả ngày kết thúc trừ ngày bắt đầu theo
 **Nghiệm thu:** 28/02/2024 → 01/03/2024 bằng 2 ngày, tính cả hai đầu bằng 3. 01/03/2024 trừ 1 ngày trả 29/02/2024. Từ chối 31/04/2026.
 
 FR-16-D01–D05: phạm vi năm 0001–9999 theo lịch Gregory; kết quả ra ngoài phạm vi báo lỗi. Đảo chiều có tính cả hai ngày giữ dấu âm (−2 thành −3).
+
+FR-16-D06 (đợt 7): kết quả cộng/trừ ngày có thứ trong tuần và nút sao chép ngày; Tra epoch (FR-12) có nút sao chép cho từng dạng giờ.
 
 ### FR-17 · Thông tin hàng ngày (Telegram/push)
 Cài đặt thông tin được gửi:
@@ -264,6 +294,8 @@ Tạo CSS gradient (thẳng, tròn, quét góc) với 2–6 màu và vị trí p
 
 FR-24-G01–G04: màu được xếp theo vị trí khi xuất; nhận dấu phẩy thập phân; mã CSS chỉ được tạo từ số và màu đã kiểm tra, không chép nguyên văn ô nhập.
 
+FR-24-G05 (đợt 7): “Thêm màu” chèn vào khoảng trống rộng nhất, với màu trung gian của hai bên.
+
 ### FR-25 · Nén và đổi cỡ ảnh
 
 Chọn hoặc thả nhiều ảnh PNG/JPEG/WebP (tối đa 30 ảnh, mỗi ảnh 25 MB), đặt định dạng kết quả, chất lượng 1–100 và chiều rộng/cao tối đa. Mỗi ảnh hiển thị dung lượng trước/sau, phần trăm thay đổi, kích thước, tải riêng hoặc tải tất cả trong một tệp ZIP. Xử lý trên trình duyệt.
@@ -279,6 +311,11 @@ Dán văn bản để xem số từ, ký tự (có và không tính khoảng tr�
 **Nghiệm thu:** “Đường Nguyễn Huệ” bỏ dấu thành “Duong Nguyen Hue”. Danh sách `mục 10`, `mục 9`, `ăn`, `an` sắp xếp thành `an`, `ăn`, `mục 9`, `mục 10`. Áp dụng hai thao tác rồi Hoàn tác hai lần trả lại đúng văn bản ban đầu.
 
 FR-26-V01–V06: một ký tự là một điểm mã Unicode sau chuẩn hóa NFC, không tính ký tự xuống dòng; từ phải có chữ hoặc số; lọc trùng giữ dòng xuất hiện đầu tiên và phân biệt hoa thường; hoàn tác tối đa 20 bước, gõ thêm thì tính lại từ đầu; tối đa 1.000.000 ký tự.
+
+FR-26-V07–V08 (đợt 7):
+
+- V07: “Viết hoa đầu câu” và “Viết Hoa Từng Từ” giữ nguyên từ có dấu chấm hoặc @ ở giữa (`www.abc.vn`, `v1.5`), từ có chữ hoa sau chữ thường (`GitHub`) và từ viết hoa toàn bộ từ 2 chữ cái (`API`, `HCM`). Riêng dòng có từ 3 từ trở lên hoặc cả văn bản đều viết hoa thì vẫn đổi. Nghiệm thu: `ở TP. HCM và API` thành `Ở TP. HCM và API`; `THÔNG BÁO NGHỈ LỄ` thành `Thông báo nghỉ lễ`.
+- V08: văn bản có một dòng dài hơn 200.000 ký tự, hoặc thao tác tạo ra dòng như vậy, bị từ chối kèm lý do, vì trình duyệt sẽ treo khi hiện dòng đó.
 
 ### FR-27 · Đọc số tiền thành chữ
 
@@ -304,6 +341,32 @@ FR-28-T01–T08: khi ghi CSV mặc định dùng dấu chấm phẩy vì Excel c
 
 FR-29-L01–L05: tính cả hai đầu, có thể bỏ ngày bắt đầu; khoảng tối đa 100 năm; cộng/trừ tối đa 10.000 ngày và đếm từ ngày kế tiếp; danh sách lễ nhận DD/MM/YYYY, khoảng ngày, DD/MM lặp hằng năm và ghi chú; chỉ lưu danh sách trên thiết bị khi người dùng chọn Nhớ. Chưa hỗ trợ nghỉ nửa ngày.
 
+### FR-30 · Mã QR
+
+Tạo mã QR cho năm loại nội dung: văn bản, liên kết, Wi-Fi, danh thiếp và chuyển khoản VietQR. Mã hiện ngay khi nội dung hợp lệ, tải được PNG (từ 1.000 px) và SVG. Không gọi dịch vụ ngoài, không lưu nội dung đã nhập.
+
+**Nghiệm thu:** mã của mỗi loại, đọc lại bằng bộ giải mã độc lập, trả đúng nội dung, kể cả tiếng Việt có dấu. VietQR tới ngân hàng ACB (970416), tài khoản 257678859, 10.000 đồng, nội dung “Chuyển tiền” cho chuỗi kết thúc bằng `62150811Chuyen tien630453E6`. Mật khẩu WPA 7 ký tự báo lỗi tại ô và không có mã.
+
+- FR-30-Q01: văn bản mã hóa UTF-8, mức sửa lỗi M, lề trắng 4 ô, luôn đen trên trắng.
+- FR-30-Q02: liên kết chỉ nhận http/https; thiếu giao thức thì thêm `https://`.
+- FR-30-Q03: Wi-Fi dạng `WIFI:T:…;S:…;P:…;;`, thoát các ký tự `\ ; , : "`; có mạng ẩn và mạng không mật khẩu; nhắc rằng ai quét mã cũng xem được mật khẩu.
+- FR-30-Q04: danh thiếp dạng vCard 3.0.
+- FR-30-Q05: VietQR theo cấu trúc EMVCo với mẫu của NAPAS (trường 38, `A000000727`, dịch vụ `QRIBFTTA`), CRC-16/CCITT-FALSE. Nội dung chuyển khoản bỏ dấu, tối đa 25 ký tự. Số tiền chỉ nhận số nguyên hoặc nhóm nghìn cùng một dấu ngăn (`1.500.000`); có phần lẻ như `1500.5` thì báo lỗi, không tự đoán. Cạnh mã hiện đúng số tiền và nội dung mà mã chứa. Có mã ngân hàng kèm ngày lấy danh sách trong mã nguồn. Trang luôn nhắc đối chiếu tên người nhận trong app ngân hàng trước khi chuyển hoặc in, vì trang không kiểm tra được tài khoản có thật.
+- FR-30-Q06: tối đa 1.000 byte; trên 300 byte có lời nhắc in to.
+
+### FR-31 · Lịch âm dương và đếm ngày
+
+Lịch tháng có ngày âm dưới ngày dương; chọn một ngày để xem ngày âm, can chi và số ngày còn lại. Đổi ngày dương sang âm và ngược lại, kể cả tháng nhuận. Danh sách “Sắp tới” đếm ngày tới Tết, rằm, giỗ Tổ, các ngày lễ quen thuộc và những ngày người dùng tự đặt.
+
+**Nghiệm thu:** 17/02/2026 là 1/1 Bính Ngọ. 1/1/2030 âm là 02/02/2030 (Trung Quốc là 03/02). Năm 2025 nhuận tháng 6; hỏi 1/5 nhuận năm 2025 thì báo năm đó nhuận tháng 6. Từ 25/12/2026 còn 43 ngày tới Tết 06/02/2027.
+
+- FR-31-A01: tính theo giờ Việt Nam UTC+7 cho các năm 1968–2100; ngoài khoảng này báo lỗi vì trước 1968 hai miền dùng quy ước khác.
+- FR-31-A02: tháng 11 chứa Đông chí; khi có 13 tháng thì tháng đầu tiên không chứa trung khí là tháng nhuận.
+- FR-31-A03: can chi của ngày, tháng, năm.
+- FR-31-A04: ngày không tồn tại phải nói lý do (tháng thiếu, năm không nhuận, nhuận tháng khác).
+- FR-31-A05: ngày tự đặt lặp hằng năm theo âm hoặc dương lịch, tối đa 50 mục, chỉ lưu trong trình duyệt này, xóa được. Tháng nhuận không lặp lại sự kiện; ngày 30 của tháng thiếu tính vào ngày 29, 29/02 tính vào 28/02 ở năm thường.
+- FR-31-A06: lịch dùng được bằng phím mũi tên, Page Up/Page Down; mỗi ngày có tên đọc gồm thứ, ngày dương và ngày âm.
+
 ## 4. Dữ liệu chính
 
 | Đối tượng | Thuộc tính nghiệp vụ | Quy tắc |
@@ -320,7 +383,7 @@ FR-29-L01–L05: tính cả hai đầu, có thể bỏ ngày bắt đầu; kho�
 
 ## 5. Yêu cầu chất lượng và kiểm thử
 
-- **Quyền riêng tư:** dữ liệu regex tester, ảnh Base64, BMI, phép tính và mọi nội dung nhập ở công cụ FR-18–FR-29 ở lại trình duyệt. Kiểm tra network khi thao tác; log không chứa ghi chú, nội dung ảnh hay biểu thức người dùng nhập.
+- **Quyền riêng tư:** dữ liệu regex tester, ảnh Base64, BMI, phép tính và mọi nội dung nhập ở công cụ FR-18–FR-31 ở lại trình duyệt. Kiểm tra network khi thao tác; log không chứa ghi chú, nội dung ảnh hay biểu thức người dùng nhập.
 - **Hiệu năng SVG:** mục tiêu đề xuất trên Chrome desktop, laptop 4 lõi/8 GB, bộ đã nhập 500 SVG trung bình 10 KB/tệp. Đo 5 lần sau reload, lấy trung vị. Lưới đầu dùng được trong 2 giây, lọc tên trong 200 ms từ lần gõ cuối. Kiểm tra không đọc toàn bộ 500 tệp gốc khi mở lại.
 - **Khả năng truy cập:** mọi thao tác chính dùng được bằng bàn phím, focus nhìn thấy được, lỗi gắn với trường nhập; trạng thái không chỉ dựa vào màu. Ở chiều rộng 360 px, bảng và vùng mã có thể cuộn riêng.
 - **Tính tin cậy:** thử mất mạng khi lưu ghi chú/bộ SVG, tải lại sau khi lưu, hết phiên giữa thao tác, hai tài khoản trên cùng trình duyệt và worker regex hết thời gian. Chỉ báo đã lưu sau khi nơi lưu xác nhận.
@@ -336,5 +399,6 @@ FR-29-L01–L05: tính cả hai đầu, có thể bỏ ngày bắt đầu; kho�
 | 4 | Tài khoản; đồng bộ bộ SVG; ghi chú; nhắc nhở (phần còn lại FR-01, FR-06; FR-02, FR-03) | Dữ liệu riêng đúng chủ sở hữu, khôi phục được trên thiết bị khác |
 | 5 | Thông tin hàng ngày (FR-17) và kênh push FCM/Telegram cho nhắc nhở (FR-02-R08–R09), sau đợt 4 | Người dùng nhận tin theo lịch đã cài đặt qua kênh đã chọn |
 | 6 | Công cụ hằng ngày cho lập trình, thiết kế, văn phòng (FR-18 đến FR-29) | Mỗi công cụ chạy được từ URL riêng, không gửi dữ liệu ra ngoài trình duyệt |
+| 7 | Sửa giao diện theo bản đánh giá 25/12/2026; Mã QR (FR-30), Lịch âm dương (FR-31) | Các mã FR đợt 7 có test; mã QR đọc lại được bằng bộ giải mã độc lập; Tết và tháng nhuận khớp lịch đã công bố |
 
 Mỗi đợt có thể phát hành riêng. Trước đợt 4 cần chốt kênh thông báo khi web đóng, hạn mức lưu SVG theo tài khoản và phương thức khôi phục tài khoản. Đã chốt cho đợt4 (08/12/2026, feature005): thông báo trong web, push FCM khi web đóng làm ở đợt sau; hạn mức2.000 mục/50 MiB mỗi tài khoản; chưa có khôi phục tài khoản do chỉ dùng username.

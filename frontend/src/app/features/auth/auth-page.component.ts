@@ -37,7 +37,7 @@ import { ApiError } from "../../core/api/api-client.service";
       novalidate
       (submit)="$event.preventDefault(); submit()"
     >
-      <label for="auth-username">Username</label>
+      <label for="auth-username">Tên đăng nhập</label>
       <input
         #u
         id="auth-username"
@@ -95,7 +95,7 @@ import { ApiError } from "../../core/api/api-client.service";
         {{ busy() ? "Đang gửi…" : register ? "Đăng ký" : "Đăng nhập" }}
       </button>
     </form>
-    <p>
+    <p class="switch">
       @if (register) {
         Đã có tài khoản?
         <a routerLink="/login" [queryParams]="{ returnUrl }">Đăng nhập</a>
@@ -114,6 +114,9 @@ import { ApiError } from "../../core/api/api-client.service";
       }
       .auth-form [nbInput] {
         --input-medium-max-width: 100%;
+      }
+      .switch {
+        margin-block-start: var(--pt-space-4);
       }
       .hint {
         margin: 0;

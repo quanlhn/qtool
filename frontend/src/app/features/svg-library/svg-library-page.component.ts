@@ -7,7 +7,6 @@ import {
   afterNextRender,
   inject,
   signal,
-  viewChild,
 } from "@angular/core";
 import { NbButtonModule, NbInputModule } from "@nebular/theme";
 import { DecimalPipe } from "@angular/common";
@@ -91,7 +90,6 @@ import {
 })
 export class SvgLibraryPageComponent implements OnDestroy {
   readonly state = inject(SvgLibraryManagement);
-  readonly zone = viewChild(SvgImportZoneComponent);
   readonly sync = inject(SvgSyncManagement);
   readonly auth = inject(AuthManagement);
   private readonly router = inject(Router);

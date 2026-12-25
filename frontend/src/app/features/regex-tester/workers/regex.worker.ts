@@ -7,7 +7,7 @@ import type {
 addEventListener("message", ({ data }: { data: RegexRunRequest }) => {
   if (data.kind !== "run") return;
   const response: RegexRunResponse = {
-    ...executeRegex(data.pattern, data.flags, data.text),
+    ...executeRegex(data.pattern, data.flags, data.text, data.replacement),
     runId: data.runId,
     inputVersion: data.inputVersion,
   };

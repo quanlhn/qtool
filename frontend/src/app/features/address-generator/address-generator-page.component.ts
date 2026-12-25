@@ -82,13 +82,11 @@ export class AddressGeneratorPageComponent {
   readonly addresses = signal<readonly string[]>([]);
   readonly lastKind = signal<AddressKind>("mac");
   readonly error = signal("");
-  /** A bad count shows the error and keeps the previous batch (FR-14-G01). */
+  /** A bad count shows the error and clears the previous batch, so an old list never stands beside it (FR-14-G05). */
   generate(): void {
     const r = generateAddresses(this.kind(), this.countText());
     this.error.set(r.error ?? "");
-    if (r.addresses) {
-      this.addresses.set(r.addresses);
-      this.lastKind.set(this.kind());
-    }
+    this.addresses.set(r.addresses ?? []);
+    this.lastKind.set(this.kind());
   }
 }

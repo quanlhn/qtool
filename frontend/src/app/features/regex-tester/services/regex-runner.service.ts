@@ -7,6 +7,9 @@ import {
 export class RegexRunnerService {
   readonly status = signal(RegexRunStatus.Idle);
   readonly matches = signal<readonly RegexMatch[]>([]);
+  readonly replaced = signal<string | undefined>(undefined);
+  /** What the browser said about a pattern it refused, "" otherwise. */
+  readonly detail = signal("");
   readonly message = computed(
     () =>
       ({
@@ -15,7 +18,8 @@ export class RegexRunnerService {
         succeeded: "Đã chạy xong.",
         "no-match": "Không có kết quả khớp.",
         "syntax-error": "Pattern không hợp lệ.",
-        "flags-error": "Flags không hợp lệ hoặc không được hỗ trợ.",
+        "flags-error":
+          "Cờ không hợp lệ: u và v không dùng cùng lúc, hoặc trình duyệt này chưa có cờ đó.",
         cancelled: "Đã dừng. Đầu vào được giữ nguyên.",
         "timed-out":
           "Biểu thức quá thời gian 1 giây. Đã hủy, hãy sửa rồi thử lại.",
@@ -56,12 +60,13 @@ export class RegexRunnerService {
     flags: string,
     text: string,
     inputVersion: number,
+    replacement?: string,
   ): void {
     this.release();
     this.runId = crypto.randomUUID();
     this.inputVersion = inputVersion;
     this.deadline = performance.now() + 1000;
-    this.matches.set([]);
+    this.clear();
     this.status.set(RegexRunStatus.Running);
     const runId = this.runId;
     try {
@@ -78,6 +83,7 @@ export class RegexRunnerService {
           return;
         }
         if (data.kind === "error") {
+          this.detail.set(data.detail ?? "");
           this.finish(
             data.code === "invalid-flags"
               ? RegexRunStatus.FlagsError
@@ -88,6 +94,7 @@ export class RegexRunnerService {
           return;
         }
         this.matches.set(data.matches);
+        this.replaced.set(data.replaced);
         this.finish(
           data.matches.length
             ? RegexRunStatus.Succeeded
@@ -115,6 +122,7 @@ export class RegexRunnerService {
         pattern,
         flags,
         text,
+        replacement,
       });
     } catch {
       this.finish(RegexRunStatus.Unavailable);
@@ -127,8 +135,13 @@ export class RegexRunnerService {
   invalidate(): void {
     this.runId = "";
     this.release();
-    this.matches.set([]);
+    this.clear();
     this.status.set(RegexRunStatus.Idle);
+  }
+  private clear(): void {
+    this.matches.set([]);
+    this.replaced.set(undefined);
+    this.detail.set("");
   }
   destroy(): void {
     this.invalidate();

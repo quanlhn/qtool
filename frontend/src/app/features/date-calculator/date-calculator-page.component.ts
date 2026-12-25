@@ -4,20 +4,32 @@ import {
   computed,
   signal,
 } from "@angular/core";
-import {
-  NbCheckboxModule,
-  NbInputModule,
-  NbRadioModule,
-} from "@nebular/theme";
+import { NbCheckboxModule, NbInputModule, NbRadioModule } from "@nebular/theme";
 import { DmyDatepickerModule } from "../../shared/dmy-datepicker.module";
+import { CopyButtonComponent } from "../../shared/copy-button.component";
 import { ToolPageComponent } from "../../shared/tool-page.component";
 import {
+  CivilDate,
   daysBetween,
   formatDmy,
   parseDmy,
   shiftDays,
 } from "./services/civil-date";
 
+const WEEKDAYS = [
+  "Chủ nhật",
+  "Thứ Hai",
+  "Thứ Ba",
+  "Thứ Tư",
+  "Thứ Năm",
+  "Thứ Sáu",
+  "Thứ Bảy",
+];
+const weekday = (d: CivilDate): string => {
+  const date = new Date(0);
+  date.setUTCFullYear(d.year, d.month - 1, d.day);
+  return WEEKDAYS[date.getUTCDay()];
+};
 type Field = "start" | "end" | "base" | "offset";
 @Component({
   selector: "app-date-calculator-page",
@@ -27,6 +39,7 @@ type Field = "start" | "end" | "base" | "offset";
     NbCheckboxModule,
     NbRadioModule,
     DmyDatepickerModule,
+    CopyButtonComponent,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `<app-tool-page title="Tính ngày">
@@ -95,22 +108,23 @@ type Field = "start" | "end" | "base" | "offset";
           >Tính cả hai ngày</nb-checkbox
         >
       }
+      <div class="result">
+        <p class="pt-result" role="status" data-date-result>{{ result() }}</p>
+        @if (copyable(); as value) {
+          <app-copy-button label="kết quả" [value]="value" />
+        }
+      </div>
     </div>
-    <p role="status" data-date-result>{{ result() }}</p>
   </app-tool-page>`,
   styles: [
     `
-      [data-date-result] {
-        max-width: 44rem;
-        font-size: 1.25rem;
-        font-weight: 600;
-        margin-block-start: var(--pt-space-4);
+      .result {
+        display: flex;
+        align-items: center;
+        gap: var(--pt-space-2);
       }
-      [data-date-result]:not(:empty) {
-        padding: var(--pt-space-4);
-        background: var(--pt-accent-soft);
-        color: var(--pt-accent-hover);
-        border-radius: var(--pt-radius-lg);
+      .result .pt-result {
+        flex: 1;
       }
     `,
   ],
@@ -167,6 +181,7 @@ export class DateCalculatorPageComponent {
         end = parse("end");
       return {
         errors,
+        copy: undefined,
         text:
           start && end
             ? `${daysBetween(start, end, this.inclusive())} ngày`
@@ -174,14 +189,22 @@ export class DateCalculatorPageComponent {
       };
     }
     const base = parse("base");
-    if (!base || !v.offset.trim()) return { errors, text: "" };
+    if (!base || !v.offset.trim()) return { errors, text: "", copy: undefined };
     const r = shiftDays(base, v.offset);
     if (!r.ok) {
       errors.offset = r.error;
-      return { errors, text: "" };
+      return { errors, text: "", copy: undefined };
     }
-    return { errors, text: `Kết quả: ${formatDmy(r.value)}` };
+    return {
+      errors,
+      text: `Kết quả: ${weekday(r.value)}, ${formatDmy(r.value)}`,
+      copy: formatDmy(r.value),
+    };
   });
   readonly errors = computed(() => this.outcome().errors);
   readonly result = computed(() => this.outcome().text);
+  readonly copyable = computed(() => {
+    const { text, copy } = this.outcome();
+    return copy ?? text;
+  });
 }

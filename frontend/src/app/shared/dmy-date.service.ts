@@ -36,6 +36,10 @@ export class DmyDateService extends NbNativeDateService {
     }
     return new Date(NaN);
   }
+  /** Vietnamese calendars start on Monday. */
+  override getFirstDayOfWeek(): number {
+    return 1;
+  }
   /** Calendar captions in Vietnamese; the app does not register Angular's "vi" locale data. */
   override getMonthNameByIndex(index: number): string {
     return "Tháng " + (index + 1);

@@ -1,6 +1,7 @@
 import { Injectable, computed, inject, signal } from "@angular/core";
 import { ApiError } from "../../core/api/api-client.service";
 import { NotificationSettingsService } from "../notification-settings/notification-settings.service";
+import { deviceTimeZone } from "../../shared/time-zones";
 import {
   Reminder,
   ReminderInput,
@@ -12,16 +13,6 @@ export const STATUS_LABEL: Readonly<Record<ReminderStatus, string>> = {
   PENDING: "Đang chờ",
   DUE: "Đã đến hạn",
   COMPLETED: "Hoàn tất",
-};
-export const deviceTimeZone = (): string =>
-  Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC";
-export const timeZones = (): readonly string[] => {
-  const zones =
-    (
-      Intl as unknown as { supportedValuesOf?(key: string): string[] }
-    ).supportedValuesOf?.("timeZone") ?? [];
-  const device = deviceTimeZone();
-  return zones.includes(device) ? zones : [device, ...zones];
 };
 type Field = "title" | "content" | "localDueAt" | "timeZone";
 const SESSION_LOST = "Phiên đăng nhập đã hết hạn. Hãy đăng nhập lại.";
@@ -105,7 +96,9 @@ export class RemindersManagement {
     const form = this.form(),
       errors: Partial<Record<Field, string>> = {};
     if (!form.title.trim()) errors.title = "Nhập tiêu đề.";
-    if (!form.localDueAt) errors.localDueAt = "Chọn ngày giờ.";
+    if (!form.localDueAt)
+      errors.localDueAt =
+        "Nhập đủ ngày DD/MM/YYYY và giờ HH:mm, ví dụ 31/12/2026 và 09:00.";
     this.fieldErrors.set(errors);
     this.actionError.set("");
     if (Object.keys(errors).length) return false;

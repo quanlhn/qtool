@@ -4,132 +4,134 @@ import {
   computed,
   signal,
 } from "@angular/core";
-import { NbButtonModule, NbInputModule } from "@nebular/theme";
+import { NbInputModule } from "@nebular/theme";
 import { ToolPageComponent } from "../../shared/tool-page.component";
-import { CopyCodeComponent } from "../../shared/copy-code.component";
+import { CopyButtonComponent } from "../../shared/copy-button.component";
 import { filterEntities } from "./data/html-entities";
 @Component({
   selector: "app-html-entities-page",
-  imports: [
-    ToolPageComponent,
-    CopyCodeComponent,
-    NbInputModule,
-    NbButtonModule,
-  ],
+  imports: [ToolPageComponent, CopyButtonComponent, NbInputModule],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  template: `<app-tool-page title="Ký tự HTML"
-    ><label for="entity-filter">Tìm ký tự, tên hoặc mã</label>
-    <div class="actions">
+  template: `<app-tool-page title="Ký tự HTML">
+    <div class="pt-field filter">
+      <label for="entity-filter">Tìm ký tự, tên hoặc mã</label>
       <input
         #filter
         id="entity-filter"
         nbInput
+        fullWidth
         type="search"
+        autocomplete="off"
+        placeholder="ví dụ: mui ten, nbsp, 8594, ₫"
         [value]="query()"
         (input)="query.set(filter.value)"
-      /><button nbButton type="button" (click)="query.set(''); filter.focus()">
-        Xóa bộ lọc
-      </button>
+      />
+      <p role="status" class="hint">{{ items().length }} ký tự</p>
     </div>
-    <p role="status">{{ items().length }} ký tự</p>
-    <div class="entities">
-      @for (item of items(); track item.id) {
-        <article>
-          <div class="entity-head">
-            <span class="glyph" aria-hidden="true">{{
-              item.invisibleLabel || item.character
-            }}</span>
-            <div class="entity-text">
-              <h2>{{ item.name }}</h2>
-              <p class="visually-hidden">
-                {{ item.invisibleLabel || item.character }}
-              </p>
-              <p class="description">{{ item.description }}</p>
-            </div>
-          </div>
-          <div class="codes">
-            <app-copy-code
-              label="Entity có tên"
-              [rows]="1"
-              [value]="item.namedEntity"
-            /><app-copy-code
-              label="Mã thập phân"
-              [rows]="1"
-              [value]="item.decimalEntity"
-            />
-          </div>
-        </article>
-      } @empty {
-        <p>Không có ký tự phù hợp. Hãy xóa bộ lọc để xem lại.</p>
-      }
-    </div></app-tool-page
-  >`,
+    @if (items().length) {
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">Ký tự</th>
+            <th scope="col">Ý nghĩa</th>
+            <th scope="col">Mã viết trong HTML</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (item of items(); track item.id) {
+            <tr [attr.data-entity]="item.id">
+              <td>
+                @if (item.invisible) {
+                  <span class="hint">(ẩn)</span>
+                } @else {
+                  <span class="glyph">{{ item.character }}</span>
+                }
+              </td>
+              <th scope="row">{{ item.description }}</th>
+              <td>
+                <div class="codes">
+                  @if (item.namedEntity) {
+                    <span
+                      ><code>{{ item.namedEntity }}</code
+                      ><app-copy-button
+                        [label]="item.namedEntity"
+                        [value]="item.namedEntity"
+                    /></span>
+                  }
+                  <span
+                    ><code>{{ item.decimalEntity }}</code
+                    ><app-copy-button
+                      [label]="item.decimalEntity"
+                      [value]="item.decimalEntity"
+                  /></span>
+                </div>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    } @else {
+      <p>Không có ký tự phù hợp. Thử tên khác, ví dụ “mũi tên”.</p>
+    }
+  </app-tool-page>`,
   styles: [
     `
-      .entities {
-        display: grid;
-        grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
-        gap: var(--pt-space-3);
+      .filter {
+        max-width: 24rem;
       }
-      article {
-        display: grid;
-        gap: var(--pt-space-2);
-        padding: var(--pt-space-3);
+      p {
+        margin: 0;
+      }
+      table {
+        width: 100%;
+        max-width: 48rem;
+        margin-block-start: var(--pt-space-3);
         background: var(--pt-surface);
         border: 1px solid var(--pt-border);
-        border-radius: var(--pt-radius-lg);
-        min-width: 0;
-        height: 200px;
+        border-collapse: collapse;
       }
-      .entity-head {
-        display: flex;
-        gap: var(--pt-space-3);
-        align-items: center;
-        min-width: 0;
+      th,
+      td {
+        padding: var(--pt-space-1) var(--pt-space-3);
+        border-block-end: 1px solid var(--pt-border);
+        text-align: start;
       }
-      .glyph {
-        display: grid;
-        place-items: center;
-        flex-shrink: 0;
-        min-width: 44px;
-        height: 44px;
-        padding: 0 var(--pt-space-1);
-        border-radius: var(--pt-radius);
-        background: var(--pt-accent-soft);
-        color: var(--pt-accent-hover);
-        font-size: 1.375rem;
-        font-weight: 600;
-        line-height: 1;
-        overflow-wrap: anywhere;
-        text-align: center;
-      }
-      .entity-text {
-        min-width: 0;
-      }
-      h2 {
-        margin: 0;
-        font-size: var(--pt-text-base);
-        overflow-wrap: anywhere;
-      }
-      .description {
-        margin: 0;
+      thead th {
         color: var(--pt-text-muted);
         font-size: var(--pt-text-sm);
       }
+      tbody th {
+        font-weight: 400;
+      }
+      td:first-child {
+        width: 4.5rem;
+      }
+      .glyph {
+        font-size: 1.375rem;
+        line-height: 1;
+      }
       .codes {
         display: grid;
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: var(--pt-space-2);
+        grid-template-columns: 9rem 9rem;
       }
-      .actions {
+      .codes > span {
         display: flex;
-        flex-wrap: wrap;
-        gap: var(--pt-space-3);
-        margin-block: var(--pt-space-3);
+        align-items: center;
+        gap: var(--pt-space-1);
       }
-      input {
-        max-width: 100%;
-        min-width: 0;
+      @media (max-width: 900px) {
+        .codes {
+          grid-template-columns: auto;
+        }
+      }
+      @media (max-width: 600px) {
+        th,
+        td {
+          padding-inline: var(--pt-space-2);
+        }
+        td:first-child {
+          width: 3.5rem;
+        }
       }
     `,
   ],

@@ -138,7 +138,7 @@ export class StopwatchAlarmManagement {
   }
 
   private parse(value: string): { hour: number; minute: number } | null {
-    const m = /^(\d{2}):(\d{2})/.exec(value);
+    const m = /^(\d{2}):(\d{2})$/.exec(value);
     if (!m) return null;
     const hour = +m[1],
       minute = +m[2];

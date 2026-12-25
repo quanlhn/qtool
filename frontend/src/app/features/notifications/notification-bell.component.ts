@@ -9,16 +9,18 @@ import {
 } from "@angular/core";
 import { RouterLink } from "@angular/router";
 import { NbButtonModule } from "@nebular/theme";
+import { ICONS } from "../../shared/icons";
+import { ToolSymbolPipe } from "../../shared/tool-symbol.pipe";
 import { formatDateTime } from "../../shared/format-date-time";
 import {
   NotificationItem,
   NotificationsManagement,
 } from "./notifications.management";
 
-/** Header inbox: unread count as text, newest 50, open → reminder, mark read (FR-02-R07). */
+/** Header inbox: bell with the unread number (the name says it in words), newest 50, open → reminder, mark read (FR-02-R07). */
 @Component({
   selector: "app-notification-bell",
-  imports: [RouterLink, NbButtonModule],
+  imports: [RouterLink, NbButtonModule, ToolSymbolPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `<button
       #toggle
@@ -26,15 +28,25 @@ import {
       ghost
       size="small"
       type="button"
+      class="bell"
+      title="Thông báo"
       aria-controls="notification-panel"
       [attr.aria-expanded]="open()"
       (click)="open.set(!open())"
     >
-      Thông báo<span class="count" data-unread>{{
-        state.inbox().unreadCount
-          ? ": " + state.inbox().unreadCount + " chưa đọc"
-          : ""
-      }}</span>
+      <span aria-hidden="true" [innerHTML]="icon | toolSymbol"></span>
+      @if (state.inbox().unreadCount) {
+        <span class="badge" aria-hidden="true">{{
+          state.inbox().unreadCount > 99 ? "99+" : state.inbox().unreadCount
+        }}</span>
+      }
+      <span class="visually-hidden" data-unread
+        >Thông báo{{
+          state.inbox().unreadCount
+            ? ": " + state.inbox().unreadCount + " chưa đọc"
+            : ""
+        }}</span
+      >
     </button>
     <span class="visually-hidden" role="status"
       >{{ state.inbox().unreadCount }} thông báo chưa đọc</span
@@ -103,6 +115,25 @@ import {
         position: relative;
         display: inline-block;
       }
+      .bell {
+        position: relative;
+        width: 40px;
+        height: 40px;
+        padding: 0;
+      }
+      .badge {
+        position: absolute;
+        inset-block-start: 1px;
+        inset-inline-end: 0;
+        min-width: 18px;
+        padding-inline: 4px;
+        color: var(--pt-surface);
+        background: var(--pt-danger);
+        border-radius: 9px;
+        font-size: 0.75rem;
+        font-weight: 600;
+        line-height: 18px;
+      }
       .panel {
         position: absolute;
         inset-inline-end: 0;
@@ -116,6 +147,15 @@ import {
         border-radius: var(--pt-radius-lg);
         box-shadow: var(--pt-shadow-overlay);
         padding: var(--pt-space-3);
+        white-space: normal;
+      }
+      @media (max-width: 600px) {
+        .panel {
+          position: fixed;
+          inset-inline: var(--pt-space-2);
+          top: 3.25rem;
+          width: auto;
+        }
       }
       .panel-head {
         display: flex;
@@ -154,6 +194,7 @@ import {
   ],
 })
 export class NotificationBellComponent {
+  readonly icon = ICONS.bell;
   readonly state = inject(NotificationsManagement);
   readonly open = signal(false);
   readonly time = formatDateTime;

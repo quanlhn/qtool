@@ -8,7 +8,6 @@ import {
   NbDialogModule,
   NbSidebarModule,
   NbThemeModule,
-  NbTimepickerModule,
 } from "@nebular/theme";
 import { routes } from "./app.routes";
 import { DmyDateService } from "./shared/dmy-date.service";
@@ -25,9 +24,8 @@ export const appConfig: ApplicationConfig = {
       NbThemeModule.forRoot({ name: "default" }),
       NbSidebarModule.forRoot(),
       NbDialogModule.forRoot(),
-      // Native date service: Nebular date/time pickers without an extra date library.
+      // Native date service: Nebular date pickers without an extra date library.
       NbDatepickerModule.forRoot(),
-      NbTimepickerModule.forRoot({ twelveHoursFormat: false }),
     ),
     { provide: NbDateService, useClass: DmyDateService },
   ],

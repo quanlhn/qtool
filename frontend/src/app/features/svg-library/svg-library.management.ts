@@ -1,3 +1,4 @@
+import { normalizeCatalogText } from "../../core/catalog/catalog-search";
 import { computed, signal } from "@angular/core";
 import {
   LoadStatus,
@@ -37,9 +38,9 @@ export class SvgLibraryManagement {
   readonly ready = computed(() => this.loadStatus() === LoadStatus.Ready);
   readonly query = signal("");
   readonly visibleItems = computed(() => {
-    const query = this.query().toLowerCase();
+    const query = normalizeCatalogText(this.query());
     return this.metadata().filter((item) =>
-      item.normalizedName.includes(query),
+      normalizeCatalogText(item.normalizedName).includes(query),
     );
   });
   readonly viewportItemIds = signal<readonly string[]>([]);

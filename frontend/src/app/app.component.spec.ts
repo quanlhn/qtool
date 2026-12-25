@@ -34,8 +34,13 @@ describe("FR-01 public shell foundation", () => {
     await fixture.whenStable();
     const root = fixture.nativeElement as HTMLElement;
     expect(root.querySelector("h1")?.textContent).toBe("Personal Toolbox");
-    // Groups follow ToolGroup order: "Cá nhân" first, so the first card is the home tool.
-    expect(root.querySelector("main a")?.getAttribute("href")).toBe("/");
+    // The home page lists every tool except itself.
+    expect(
+      Array.from(root.querySelectorAll("main .group a"), (a) =>
+        a.getAttribute("href"),
+      ),
+    ).toHaveLength(TOOL_CATALOG.length - 1);
+    expect(root.querySelector('main a[href="/"]')).toBeNull();
     const toggle = root.querySelector<HTMLButtonElement>(
       'button[aria-controls="app-navigation"]',
     );
@@ -71,10 +76,13 @@ describe("FR-01 public shell foundation", () => {
       'button[aria-controls="navigation-time"]',
     )!;
     const list = root.querySelector<HTMLElement>("#navigation-time")!;
-    expect(toggle.getAttribute("aria-expanded")).toBe("true");
+    expect(toggle.getAttribute("aria-expanded")).toBe("false");
     toggle.click();
     await fixture.whenStable();
-    expect(toggle.getAttribute("aria-expanded")).toBe("false");
+    expect(toggle.getAttribute("aria-expanded")).toBe("true");
+    expect(list.hidden).toBe(false);
+    toggle.click();
+    await fixture.whenStable();
     expect(list.hidden).toBe(true);
     await TestBed.inject(Router).navigateByUrl("/tools/bmi");
     await fixture.whenStable();
@@ -98,17 +106,16 @@ describe("FR-01 public shell foundation", () => {
     expect(TestBed.inject(Router).url).toBe("/tools/epoch");
   });
 
-  it("FR-01-N09: a compact menu names every icon and has its own expand button", async () => {
+  it("FR-01-N09: a compact menu names every icon", async () => {
     const fixture = TestBed.createComponent(AppComponent);
-    document.body.append(fixture.nativeElement);
     await TestBed.inject(Router).navigateByUrl("/");
     await fixture.whenStable();
-    const root = fixture.nativeElement as HTMLElement,
-      toggle = root.querySelector<HTMLButtonElement>(
+    const root = fixture.nativeElement as HTMLElement;
+    root
+      .querySelector<HTMLButtonElement>(
         'button[aria-controls="app-navigation"]',
-      )!;
-    expect(root.querySelector(".navigation-expand")).toBeNull();
-    toggle.click();
+      )!
+      .click();
     await fixture.whenStable();
     const items = Array.from(
       root.querySelectorAll<HTMLElement>(".navigation-link"),
@@ -117,14 +124,68 @@ describe("FR-01 public shell foundation", () => {
     for (const item of items) {
       expect(item.getAttribute("aria-label")).toBeTruthy();
       expect(item.title).toBe(item.getAttribute("aria-label"));
+      expect(item.closest("[hidden]")).toBeNull();
     }
-    const expand = root.querySelector<HTMLButtonElement>(".navigation-expand")!;
-    expect(expand.textContent).toContain("Mở rộng");
-    expand.click();
+  });
+
+  it("FR-01-N09: on a phone the menu is a drawer that Escape closes, with the page behind it out of reach", async () => {
+    vi.stubGlobal("matchMedia", () => ({
+      matches: true,
+      addEventListener: () => undefined,
+      removeEventListener: () => undefined,
+    }));
+    const fixture = TestBed.createComponent(AppComponent);
+    document.body.append(fixture.nativeElement);
+    await TestBed.inject(Router).navigateByUrl("/");
     await fixture.whenStable();
-    expect(toggle.getAttribute("aria-expanded")).toBe("true");
-    expect(document.activeElement).toBe(toggle);
-    expect(root.querySelector(".navigation-expand")).toBeNull();
+    const root = fixture.nativeElement as HTMLElement,
+      menu = root.querySelector<HTMLButtonElement>(
+        'button[aria-controls="app-navigation"]',
+      )!,
+      nav = root.querySelector('nav[aria-label="Điều hướng chính"]')!,
+      main = root.querySelector("main")!;
+    expect(menu.getAttribute("aria-expanded")).toBe("false");
+    expect(nav.hasAttribute("inert")).toBe(true);
+    menu.click();
+    await fixture.whenStable();
+    expect(menu.getAttribute("aria-expanded")).toBe("true");
+    expect(nav.hasAttribute("inert")).toBe(false);
+    expect(main.hasAttribute("inert")).toBe(true);
+    expect(nav.contains(document.activeElement)).toBe(true);
+    document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape" }));
+    await fixture.whenStable();
+    expect(menu.getAttribute("aria-expanded")).toBe("false");
+    expect(document.activeElement).toBe(menu);
+    expect(main.hasAttribute("inert")).toBe(false);
+    vi.unstubAllGlobals();
+  });
+
+  it("FR-01-H02: opened tools show up on the home page and a pinned one stays there", async () => {
+    localStorage.clear();
+    const fixture = TestBed.createComponent(AppComponent),
+      router = TestBed.inject(Router);
+    await router.navigateByUrl("/tools/bmi");
+    await fixture.whenStable();
+    const root = fixture.nativeElement as HTMLElement,
+      pin = root.querySelector<HTMLButtonElement>(".tool-page__pin")!,
+      quick = () =>
+        ["home-pinned", "home-recent"].map((id) =>
+          Array.from(
+            root.querySelectorAll(`[aria-labelledby="${id}"] a`),
+            (a) => a.textContent?.trim(),
+          ),
+        );
+    expect(pin.getAttribute("aria-pressed")).toBe("false");
+    pin.click();
+    await fixture.whenStable();
+    expect(pin.getAttribute("aria-pressed")).toBe("true");
+    await router.navigateByUrl("/tools/epoch");
+    await router.navigateByUrl("/");
+    await fixture.whenStable();
+    expect(quick()).toEqual([["BMI"], ["Tra epoch"]]);
+    expect(root.querySelector(".tool-page__pin")).toBeNull();
+    expect(localStorage.getItem("pt-pinned-tools")).toBe('["bmi"]');
+    localStorage.clear();
   });
 
   it("opens an unknown deep link inside the common page frame", async () => {

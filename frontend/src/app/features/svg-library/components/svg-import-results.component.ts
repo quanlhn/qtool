@@ -3,6 +3,7 @@ import {
   Component,
   Pipe,
   PipeTransform,
+  computed,
   input,
 } from "@angular/core";
 import { ImportBatch, ImportEntry } from "../models/svg-library.models";
@@ -37,26 +38,27 @@ export class SvgImportStatusPipe implements PipeTransform {
           [value]="value.processed"
           [max]="value.total"
         ></progress>
-        <div
-          class="results"
-          tabindex="0"
-          role="region"
-          aria-label="Kết quả từng tệp"
-        >
-          <ul>
-            @for (entry of value.entries; track entry.id) {
-              <li
-                [attr.data-status]="entry.status"
-                [attr.data-error-code]="
-                  entry.status === 'failed' ? entry.errorCode : null
-                "
-              >
+        @if (failed().length) {
+          <ul class="results failed" tabindex="0" aria-label="Tệp bị lỗi">
+            @for (entry of failed(); track entry.id) {
+              <li data-status="failed" [attr.data-error-code]="entry.errorCode">
+                <strong>{{ entry.fileName }}</strong> —
+                {{ entry | svgImportStatus }}
+              </li>
+            }
+          </ul>
+        }
+        <details>
+          <summary>Các tệp còn lại ({{ others().length }})</summary>
+          <ul class="results" tabindex="0" aria-label="Các tệp còn lại">
+            @for (entry of others(); track entry.id) {
+              <li [attr.data-status]="entry.status">
                 <span>{{ entry.fileName }}</span> —
                 {{ entry | svgImportStatus }}
               </li>
             }
           </ul>
-        </div>
+        </details>
       </section>
     }
   `,
@@ -71,7 +73,11 @@ export class SvgImportStatusPipe implements PipeTransform {
         overflow-wrap: anywhere;
       }
       ul {
+        margin: 0;
         padding-inline-start: var(--pt-space-5);
+      }
+      .failed strong {
+        color: var(--pt-danger);
       }
       li {
         padding: var(--pt-space-1) 0;
@@ -82,4 +88,10 @@ export class SvgImportStatusPipe implements PipeTransform {
 })
 export class SvgImportResultsComponent {
   readonly batch = input<ImportBatch | null>(null);
+  readonly failed = computed(
+    () => this.batch()?.entries.filter((e) => e.status === "failed") ?? [],
+  );
+  readonly others = computed(
+    () => this.batch()?.entries.filter((e) => e.status !== "failed") ?? [],
+  );
 }

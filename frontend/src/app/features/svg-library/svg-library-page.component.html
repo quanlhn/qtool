@@ -1,14 +1,4 @@
 <app-tool-page title="Thư viện SVG">
-  <button
-    pageActions
-    nbButton
-    status="primary"
-    type="button"
-    [disabled]="state.locked()"
-    (click)="zone()?.openPicker()"
-  >
-    Chọn tệp SVG
-  </button>
   @if (state.loadStatus() === "loading") {
     <p role="status">Đang mở bộ SVG…</p>
   } @else if (!state.ready()) {
@@ -191,7 +181,9 @@
           <p data-filter-empty>Không có tệp khớp bộ lọc.</p>
         }
       } @else {
-        <p data-empty>Bộ SVG đang trống. Chọn tệp để bắt đầu.</p>
+        <p data-empty>
+          Bộ SVG đang trống. Thả tệp vào khung ở trên để bắt đầu.
+        </p>
       }
     </section>
   }

@@ -20,9 +20,8 @@ export function countText(text: string): TextStats {
     characters,
     charactersNoSpaces,
     // A word needs a letter or digit: "—" alone is not a word, "e-mail" and "3,5" are one each.
-    words: normalized
-      .split(/\s+/u)
-      .filter((w) => /[\p{L}\p{N}]/u.test(w)).length,
+    words: normalized.split(/\s+/u).filter((w) => /[\p{L}\p{N}]/u.test(w))
+      .length,
     lines: normalized ? normalized.split("\n").length : 0,
     paragraphs: normalized.split(/\n\s*\n/u).filter((p) => p.trim()).length,
     bytes: new TextEncoder().encode(text).length,
@@ -33,7 +32,10 @@ const lines = (text: string) => text.split(/\r\n|\r|\n/);
 const mapLines = (text: string, f: (line: string) => string) =>
   lines(text).map(f).join("\n");
 const VI = "vi";
-const collator = new Intl.Collator(VI, { numeric: true, sensitivity: "variant" });
+const collator = new Intl.Collator(VI, {
+  numeric: true,
+  sensitivity: "variant",
+});
 
 const removeMarks = (text: string) =>
   text
@@ -42,11 +44,52 @@ const removeMarks = (text: string) =>
     .replace(/đ/g, "d")
     .replace(/Đ/g, "D")
     .normalize("NFC");
-const capitalize = (text: string, start: RegExp) =>
-  text
-    .normalize("NFC")
-    .toLocaleLowerCase(VI)
-    .replace(start, (m) => m.toLocaleUpperCase(VI));
+/** A run of letters and digits; "v1.5", "www.abc.vn" and "an@abc.vn" are one word each. */
+const WORD = /[\p{L}\p{N}\p{M}]+(?:[.@][\p{L}\p{N}\p{M}]+)*/gu;
+/**
+ * Lower-cases each word, or its first letter up, but leaves alone (FR-26-V07): words with a dot or @ inside, words with
+ * a capital after a small letter (GitHub), and words of two or more capitals (API, HCM). The last rule is off for a line
+ * of three or more words, or a whole text, typed only in capitals.
+ */
+function changeCase(
+  text: string,
+  startsUpper: (word: string) => boolean,
+  between: (gap: string) => void = () => {},
+): string {
+  const upper = (t: string) => t.toLocaleUpperCase(VI),
+    lower = (t: string) => t.toLocaleLowerCase(VI),
+    all = text.normalize("NFC"),
+    shouted = (t: string) => t === upper(t),
+    allShouted = shouted(all);
+  return all
+    .split(/(\r\n|\r|\n)/)
+    .map((line, i) => {
+      if (i % 2) {
+        between(line);
+        return line;
+      }
+      const flat =
+        allShouted || (shouted(line) && (line.match(WORD)?.length ?? 0) >= 3);
+      let out = "",
+        at = 0;
+      for (const { 0: word, index } of line.matchAll(WORD)) {
+        const gap = line.slice(at, index);
+        between(gap);
+        const first = startsUpper(word),
+          keep =
+            /[.@]|^\P{Ll}*\p{Ll}.*\p{Lu}/u.test(word) ||
+            (!flat && shouted(word) && /\p{L}.*\p{L}/u.test(word)),
+          small = lower(word);
+        out +=
+          gap +
+          (keep ? word : first ? upper(small[0]) + small.slice(1) : small);
+        at = index + word.length;
+      }
+      between(line.slice(at));
+      return out + line.slice(at);
+    })
+    .join("");
+}
 
 export interface TextOperation {
   readonly id: string;
@@ -114,7 +157,7 @@ export const TEXT_OPERATIONS: readonly TextOperation[] = [
     id: "title",
     label: "Viết Hoa Từng Từ",
     group: "Chữ hoa, chữ thường",
-    apply: (t) => capitalize(t, /(?<![\p{L}\p{N}])\p{L}/gu),
+    apply: (t) => changeCase(t, () => true),
   },
   {
     id: "sentence",
@@ -144,27 +187,27 @@ export const TEXT_OPERATIONS: readonly TextOperation[] = [
     apply: (t) => [...new Set(lines(t))].join("\n"),
   },
 ];
-/** One pass over the text; a regular expression here goes back over long runs of punctuation or blank lines. */
 function sentenceCase(text: string): string {
-  const out: string[] = [];
   let atStart = true,
     ended = false;
-  for (const c of text.normalize("NFC").toLocaleLowerCase(VI)) {
-    if (/\p{L}/u.test(c)) {
-      out.push(atStart ? c.toLocaleUpperCase(VI) : c);
+  return changeCase(
+    text,
+    () => {
+      const first = atStart;
       atStart = ended = false;
-      continue;
-    }
-    out.push(c);
-    if (c === "\n" || c === "\r") atStart = true;
-    else if (/\p{N}/u.test(c)) atStart = ended = false;
-    else if (/[.!?…]/.test(c)) ended = true;
-    else if (/\s/u.test(c)) {
-      atStart ||= ended;
-      ended = false;
-    } else if (!/[”"’')\]]/.test(c)) ended = false;
-  }
-  return out.join("");
+      return first;
+    },
+    (gap) => {
+      for (const c of gap) {
+        if (c === "\n" || c === "\r") atStart = true;
+        else if (/[.!?…]/.test(c)) ended = true;
+        else if (/\s/u.test(c)) {
+          atStart ||= ended;
+          ended = false;
+        } else if (!/[”"’')\]]/.test(c)) ended = false;
+      }
+    },
+  );
 }
 function joinLines(text: string): string {
   return text

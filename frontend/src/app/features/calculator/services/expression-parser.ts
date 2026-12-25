@@ -14,14 +14,25 @@ export type CalcError =
   | "missing-paren"
   | "extra-paren"
   | "incomplete"
+  | "comma"
+  | "too-deep"
   | "invalid-token";
 export const CALC_MESSAGES: Readonly<Record<CalcError, string>> = {
   "divide-by-zero": "Không thể chia cho 0.",
   "missing-paren": 'Thiếu ngoặc đóng ")".',
   "extra-paren": 'Thừa ngoặc đóng ")" hoặc ngoặc mở bị thiếu.',
   incomplete: "Biểu thức chưa hoàn chỉnh: thiếu số hoặc toán tử.",
+  comma: "Số lẻ dùng dấu chấm, ví dụ 1.5; không dùng dấu phẩy.",
+  "too-deep": "Quá nhiều ngoặc lồng nhau (tối đa 200 cấp).",
   "invalid-token":
     "Biểu thức không hợp lệ: chỉ dùng chữ số, + - * /, ngoặc và dấu chấm.",
+};
+const MAX_DEPTH = 200;
+/** The signs printed on the keys, which also come along when pasting. */
+const SIGNS: Readonly<Record<string, string>> = {
+  "×": "*",
+  "÷": "/",
+  "−": "-",
 };
 class Failure {
   constructor(readonly code: CalcError) {}
@@ -32,10 +43,16 @@ export function evaluate(
   text: string,
 ): { result: string } | { error: CalcError } {
   const tokens =
-    text.match(/[0-9.]+|[-+*/()]|\s+|./g)?.filter((t) => t.trim()) ?? [];
+    text
+      .replace(/[×÷−]/g, (sign) => SIGNS[sign])
+      .match(/[0-9.]+|[-+*/()]|\s+|./g)
+      ?.filter((t) => t.trim()) ?? [];
+  if (/^[\d\s.,+*/()×÷−-]*$/.test(text) && /\d\s*,\s*\d/.test(text))
+    return { error: "comma" };
   if (tokens.some((t) => !/^([-+*/()]|\d+\.?\d*|\.\d+)$/.test(t)))
     return { error: "invalid-token" };
   let position = 0,
+    depth = 0,
     dividedByZero = false;
   const peek = () => tokens[position];
   const expression = (): Decimal => {
@@ -59,21 +76,19 @@ export function evaluate(
     return value;
   };
   const unary = (): Decimal => {
-    if (peek() === "-") {
-      position++;
-      return negate(unary());
-    }
-    if (peek() === "+") {
-      position++;
-      return unary();
-    }
-    return primary();
+    let negative = false;
+    for (; peek() === "-" || peek() === "+"; position++)
+      if (peek() === "-") negative = !negative;
+    const value = primary();
+    return negative ? negate(value) : value;
   };
   const primary = (): Decimal => {
     const token = peek();
     if (token === "(") {
+      if (++depth > MAX_DEPTH) throw new Failure("too-deep");
       position++;
       const value = expression();
+      depth--;
       if (peek() !== ")")
         throw new Failure(
           peek() === undefined ? "missing-paren" : "incomplete",

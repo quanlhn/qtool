@@ -36,11 +36,43 @@ export const SHADOW_FIELDS = [
 
 const HEX = /^#[0-9a-f]{6}$/i;
 /** Accepts a decimal comma. null when empty, not a number or out of range. */
-function readNumber(text: string, min: number, max: number): number | null {
+export function readNumber(
+  text: string,
+  min: number,
+  max: number,
+): number | null {
   const t = text.trim().replace(",", ".");
   if (!/^-?(?:\d{1,6}(?:\.\d{0,3})?|\.\d{1,3})$/.test(t)) return null;
   const value = Number(t);
   return value >= min && value <= max ? value : null;
+}
+/** Where a new color fits best: the middle of the widest gap, with the color already seen there. */
+export function nextStop(
+  stops: readonly GradientStop[],
+): Pick<GradientStop, "color" | "position"> {
+  const known = stops
+    .map((s) => ({ ...s, at: readNumber(s.position, 0, 100) }))
+    .filter((s) => s.at !== null && HEX.test(s.color))
+    .sort((a, b) => a.at! - b.at!);
+  let best = 1;
+  for (let i = 2; i < known.length; i++)
+    if (known[i].at! - known[i - 1].at! > known[best].at! - known[best - 1].at!)
+      best = i;
+  if (known.length < 2) return { color: "#ffffff", position: "50" };
+  const [a, b] = [known[best - 1], known[best]],
+    mix = [1, 3, 5].map((i) =>
+      Math.round(
+        (parseInt(a.color.slice(i, i + 2), 16) +
+          parseInt(b.color.slice(i, i + 2), 16)) /
+          2,
+      )
+        .toString(16)
+        .padStart(2, "0"),
+    );
+  return {
+    color: "#" + mix.join(""),
+    position: String(Math.round((a.at! + b.at!) / 2)),
+  };
 }
 const rangeError = (min: number, max: number) =>
   `Nhập số từ ${min} đến ${max}.`;
@@ -53,8 +85,7 @@ export function gradientCss(form: GradientForm): CssResult {
     errors["angle"] = rangeError(-360, 360);
   const stops = form.stops.map((s) => {
     const position = readNumber(s.position, 0, 100);
-    if (position === null)
-      errors[`stop-${s.id}-position`] = rangeError(0, 100);
+    if (position === null) errors[`stop-${s.id}-position`] = rangeError(0, 100);
     if (!HEX.test(s.color)) errors[`stop-${s.id}-color`] = "Màu không hợp lệ.";
     return { color: s.color.toUpperCase(), position: position ?? 0 };
   });

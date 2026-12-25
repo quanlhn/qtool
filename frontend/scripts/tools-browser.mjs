@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { mkdir, writeFile, readFile, rm } from "node:fs/promises";
 import { resolve } from "node:path";
 import { startChrome } from "./lib/chrome-cdp.mjs";
+import { OPEN_GROUPS, TOOL_COUNT } from "./lib/navigation.mjs";
 const origin = process.env.APP_URL ?? "http://127.0.0.1:14200",
   out = resolve("../.cache/grouped-tools");
 await mkdir(out, { recursive: true });
@@ -74,7 +75,7 @@ const dialogClose = async () => {
 };
 const stores = async () =>
   evaluate(
-    `new Promise((resolve,reject)=>{const r=indexedDB.open(${JSON.stringify(process.env.APP_URL?.includes("14201") ? "personal-toolbox-svg-browser-test" : "personal-toolbox-svg")},1);r.onerror=()=>reject(Error('oracle'));r.onsuccess=()=>{const db=r.result,tx=db.transaction(['itemMetadata','originals','thumbnails']);const a=tx.objectStore('itemMetadata').getAll(),b=tx.objectStore('originals').getAll(),c=tx.objectStore('thumbnails').getAll();tx.oncomplete=async()=>{db.close();const hash=async blob=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',await blob.arrayBuffer()))).map(b=>b.toString(16).padStart(2,'0')).join('');resolve({metadata:a.result,originals:await Promise.all(b.result.map(async x=>({id:x.itemId,hash:await hash(x.blob)}))),thumbnails:await Promise.all(c.result.map(async x=>({id:x.itemId,hash:await hash(x.blob)})))});};};})`,
+    `new Promise((resolve,reject)=>{const r=indexedDB.open(window.__svgTest?"personal-toolbox-svg-browser-test":"personal-toolbox-svg",1);r.onerror=()=>reject(Error('oracle'));r.onsuccess=()=>{const db=r.result,tx=db.transaction(['itemMetadata','originals','thumbnails']);const a=tx.objectStore('itemMetadata').getAll(),b=tx.objectStore('originals').getAll(),c=tx.objectStore('thumbnails').getAll();tx.oncomplete=async()=>{db.close();const hash=async blob=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',await blob.arrayBuffer()))).map(b=>b.toString(16).padStart(2,'0')).join('');resolve({metadata:a.result,originals:await Promise.all(b.result.map(async x=>({id:x.itemId,hash:await hash(x.blob)}))),thumbnails:await Promise.all(c.result.map(async x=>({id:x.itemId,hash:await hash(x.blob)})))});};};})`,
   );
 try {
   await nav("/", "Personal Toolbox");
@@ -82,7 +83,7 @@ try {
     await evaluate(
       `document.querySelectorAll('nav[aria-label="Điều hướng chính"] .navigation-link').length`,
     ),
-    29,
+    TOOL_COUNT,
   );
   assert.equal(
     await evaluate(
@@ -94,7 +95,7 @@ try {
     await evaluate(
       `document.querySelectorAll('nav[aria-label="Điều hướng chính"] a').length`,
     ),
-    29,
+    TOOL_COUNT,
   );
   assert.equal(
     await evaluate(`document.querySelector('main #tool-search')`),
@@ -138,6 +139,7 @@ try {
       ["/tools/regex-tester", "Regex tester"],
       ["/", "Personal Toolbox"],
     ]) {
+      await evaluate(OPEN_GROUPS);
       await evaluate(
         `document.querySelector('nav a[aria-label="'+${JSON.stringify(title === "Personal Toolbox" ? "Trang chủ" : title)}+'"]').focus()`,
       );
@@ -157,7 +159,7 @@ try {
     }
   }
   check(
-    "US1:29/5/29/0, mouse and keyboard expanded/compact, popup focus and lazy shell",
+    "US1:all tools/5 groups/0 unavailable, mouse and keyboard expanded/compact, popup focus and lazy shell",
   );
   const routes = [
     ["/tools/svg-library", "Thư viện SVG"],
@@ -189,7 +191,7 @@ try {
   await waitFor(`document.querySelector('.search-results p')`);
   await click("app-header-tool-search button");
   await waitFor(
-    `document.querySelectorAll('app-header-tool-search a').length===29`,
+    `document.querySelectorAll('app-header-tool-search a').length===${TOOL_COUNT}`,
   );
   await evaluate(
     `document.querySelector('app-header-tool-search a[href="/tools/regex-tester"]').focus()`,
@@ -201,9 +203,13 @@ try {
   check(
     "US1:header search on all7 routes, no typing navigation, empty/clear/keyboard/reload",
   );
+  const setFlags = async (flags) =>
+    evaluate(
+      `document.querySelectorAll('input[data-flag]').forEach(b=>{if(b.checked!==${JSON.stringify(flags)}.includes(b.dataset.flag))b.click()})`,
+    );
   const run = async (pattern, flags, text, status) => {
     await input("#regex-pattern", pattern);
-    await input("#regex-flags", flags);
+    await setFlags(flags);
     await input("#regex-text", text);
     await mainButton("Chạy");
     await waitFor(
@@ -234,9 +240,9 @@ try {
     await evaluate(`document.querySelector('#regex-text').value`),
     "keep text",
   );
-  await run("a", "gg", "a", "flags-error");
+  await run("a", "uv", "a", "flags-error");
   await input("#regex-pattern", "(a+)+$");
-  await input("#regex-flags", "");
+  await setFlags("");
   await input("#regex-text", "a".repeat(32768) + "!");
   const started = Date.now();
   await mainButton("Chạy");
@@ -269,6 +275,7 @@ try {
   check(
     "US6:native worker matches/Unicode/errors, real timeout<=2s with responsive popup, rerun/offline",
   );
+  await evaluate(OPEN_GROUPS);
   await click('nav a[aria-label="Thư viện regex"]');
   await waitFor(`document.querySelector('h1')?.textContent==='Thư viện regex'`);
   await click('[data-preset-id="hex-color"] > button');
@@ -283,25 +290,26 @@ try {
     `document.querySelector('#regex-text')?.value==='#12abEF'`,
     3000,
   );
-  await mainButton("Chạy");
   await waitFor(
     `document.querySelector('[data-match-count]')?.textContent.trim()==='1 kết quả'`,
   );
   check("US5:preset handoff replaces existing tester draft with exact example");
   await nav("/tools/html-entities", "Ký tự HTML");
   await input("#entity-filter", "160");
-  await waitFor(`document.querySelectorAll('main article').length===1`);
+  await waitFor(`document.querySelectorAll('main [data-entity]').length===1`);
   assert.equal(
-    await evaluate(`document.querySelector('main textarea').value`),
+    await evaluate(
+      `document.querySelector('main [data-entity] code').textContent`,
+    ),
     "&nbsp;",
   );
   await send("Browser.grantPermissions", {
     origin,
     permissions: ["clipboardReadWrite", "clipboardSanitizedWrite"],
   });
-  await click("app-copy-code button");
+  await click("app-copy-button button");
   await waitFor(
-    `document.querySelector('app-copy-code [role=status]').textContent.includes('Đã sao chép')`,
+    `document.querySelector('app-copy-button [role=status]').textContent.includes('Đã sao chép')`,
   );
   assert.equal(await evaluate(`navigator.clipboard.readText()`), "&nbsp;");
   check("US4:literal entity lookup and actual raw clipboard bytes");

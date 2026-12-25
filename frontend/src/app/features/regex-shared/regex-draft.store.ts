@@ -2,14 +2,19 @@ import { Injectable, signal } from "@angular/core";
 @Injectable({ providedIn: "root" })
 export class RegexDraftStore {
   readonly pattern = signal("");
-  readonly flags = signal("");
+  readonly flags = signal("g");
   readonly text = signal("");
+  readonly replacing = signal(false);
+  readonly replacement = signal("");
   readonly hasUserDraft = signal(false);
   readonly inputVersion = signal(0);
   readonly pendingPresetId = signal<string | null>(null);
   readonly pendingAttemptId = signal<string | null>(null);
   readonly lastAppliedPresetId = signal<string | null>(null);
-  edit(field: "pattern" | "flags" | "text", value: string): void {
+  edit(
+    field: "pattern" | "flags" | "text" | "replacement",
+    value: string,
+  ): void {
     this[field].set(value);
     this.hasUserDraft.set(true);
     this.inputVersion.update((v) => v + 1);

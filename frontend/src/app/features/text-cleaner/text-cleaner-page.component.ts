@@ -42,7 +42,7 @@ import { TextCleanerManagement } from "./text-cleaner.management";
           ></textarea>
           @if (state.tooLong()) {
             <p id="cleaner-text-error" role="alert">
-              Văn bản vượt 1.000.000 ký tự. Hãy chia nhỏ rồi xử lý từng phần.
+              {{ state.problem() }}
             </p>
           }
           <p role="status" class="hint">{{ state.message() }}</p>

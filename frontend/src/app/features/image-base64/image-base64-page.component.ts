@@ -3,7 +3,6 @@ import { ToolPageComponent } from "../../shared/tool-page.component";
 import { CopyCodeComponent } from "../../shared/copy-code.component";
 import { ErrorMessageComponent } from "../../shared/error-message.component";
 import { FileDropZoneComponent } from "../../shared/file-drop-zone.component";
-import { DecimalPipe } from "@angular/common";
 import { ImageBase64Management } from "./image-base64.management";
 
 @Component({
@@ -13,7 +12,6 @@ import { ImageBase64Management } from "./image-base64.management";
     CopyCodeComponent,
     ErrorMessageComponent,
     FileDropZoneComponent,
-    DecimalPipe,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   providers: [
@@ -57,7 +55,7 @@ import { ImageBase64Management } from "./image-base64.management";
             <dt>MIME</dt>
             <dd data-image-mime>{{ r.mime }}</dd>
             <dt>Dung lượng</dt>
-            <dd>{{ r.size | number }} byte</dd>
+            <dd>{{ r.size.toLocaleString("vi-VN") }} byte</dd>
           </dl>
         </div>
         <div class="codes">

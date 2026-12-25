@@ -9,6 +9,7 @@ import {
 import { DecimalPipe } from "@angular/common";
 import { ActivatedRoute, RouterLink } from "@angular/router";
 import { NbButtonModule, NbInputModule } from "@nebular/theme";
+import { normalizeCatalogText } from "../../../core/catalog/catalog-search";
 import { ToolPageComponent } from "../../../shared/tool-page.component";
 import { ErrorMessageComponent } from "../../../shared/error-message.component";
 import { ApiError } from "../../../core/api/api-client.service";
@@ -182,8 +183,8 @@ export class SvgAccountCollectionPageComponent implements OnDestroy {
   readonly limit = signal(PAGE);
   readonly previews = signal<Readonly<Record<string, Preview>>>({});
   readonly visible = computed(() => {
-    const q = this.query().trim().toLowerCase();
-    return this.items().filter((i) => i.name.toLowerCase().includes(q));
+    const q = normalizeCatalogText(this.query()).trim();
+    return this.items().filter((i) => normalizeCatalogText(i.name).includes(q));
   });
   readonly shown = computed(() => this.visible().slice(0, this.limit()));
   private readonly lifetime = new AbortController();

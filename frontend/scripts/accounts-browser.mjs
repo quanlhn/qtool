@@ -223,23 +223,28 @@ try {
   // US3 — FR-02-R01, R02, R07 (job 5 s in this run + 30 s polling).
   await a.go("/tools/reminders", "Nhắc nhở");
   await waitFor(`document.querySelector('[data-empty]')`);
+  // Chrome still calls the zone of Vietnam by its old name; the page shows the current one (FR-02-R05).
   assert.equal(
     await evaluate(`document.querySelector('#reminder-zone').value`),
-    await evaluate("Intl.DateTimeFormat().resolvedOptions().timeZone"),
+    (
+      await evaluate("Intl.DateTimeFormat().resolvedOptions().timeZone")
+    ).replace("Asia/Saigon", "Asia/Ho_Chi_Minh"),
   );
   const due = await evaluate(
     `(()=>{const d=new Date(Date.now()+60000);d.setSeconds(0,0);d.setMinutes(d.getMinutes()+1);const p=n=>String(n).padStart(2,'0');return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())+'T'+p(d.getHours())+':'+p(d.getMinutes());})()`,
   );
   await a.type("#reminder-title", "Gọi điện");
-  await a.type("#reminder-due", "01/01/2000 09:00");
+  await a.type("#reminder-date", "01/01/2000");
+  await a.type("#reminder-time", "09:00");
   await a.button("Tạo nhắc nhở");
   await waitFor(
     `document.querySelector('#reminder-due-error')?.textContent.includes('tương lai')`,
   );
-  // The field takes DD/MM/YYYY HH:mm (Nebular date-time picker); `due` stays YYYY-MM-DDTHH:mm for timing.
+  // The fields take DD/MM/YYYY and HH:mm; `due` stays YYYY-MM-DDTHH:mm for timing.
   const [ymd, hm] = due.split("T"),
     [yy, mm, dd] = ymd.split("-");
-  await a.type("#reminder-due", `${dd}/${mm}/${yy} ${hm}`);
+  await a.type("#reminder-date", `${dd}/${mm}/${yy}`);
+  await a.type("#reminder-time", hm);
   await a.button("Tạo nhắc nhở");
   await waitFor(
     `document.querySelector('.reminder[data-status="PENDING"]')?.innerText.includes('Đang chờ')`,
@@ -301,11 +306,11 @@ try {
       `Array.from(document.querySelectorAll('#reminder-${future} button')).find(b=>b.textContent.trim()==='Sửa').click()`,
     );
     await waitFor(
-      `document.querySelector('#reminder-due').value==='05/03/2031 23:40'`,
+      `document.querySelector('#reminder-date').value==='05/03/2031'&&document.querySelector('#reminder-time').value==='23:40'`,
     );
     // A real click: focus() from a script sends no focus event while this tab is in the background.
     const [x, y] = await evaluate(
-      `(()=>{const e=document.querySelector('#reminder-due');e.scrollIntoView({block:'center'});const r=e.getBoundingClientRect();return [r.left+40,r.top+r.height/2]})()`,
+      `(()=>{const e=document.querySelector('#reminder-date');e.scrollIntoView({block:'center'});const r=e.getBoundingClientRect();return [r.left+40,r.top+r.height/2]})()`,
     );
     for (const type of ["mousePressed", "mouseReleased"])
       await send("Input.dispatchMouseEvent", {
@@ -315,7 +320,7 @@ try {
         button: "left",
         clickCount: 1,
       });
-    await waitFor(`document.querySelector('nb-calendar-with-time')`);
+    await waitFor(`document.querySelector('nb-calendar')`);
     await new Promise((done) => setTimeout(done, 400));
     const shot = await send("Page.captureScreenshot", { format: "png" });
     await writeFile(
@@ -323,38 +328,32 @@ try {
       Buffer.from(shot.data, "base64"),
     );
     assert.match(
-      await evaluate(
-        `document.querySelector('nb-calendar-with-time').innerText`,
-      ),
+      await evaluate(`document.querySelector('nb-calendar').innerText`),
       /Tháng 3 2031/,
     );
+    assert.deepEqual(
+      await evaluate(
+        `(()=>{const r=document.querySelector('nb-calendar').getBoundingClientRect();return [r.left>=0,r.right<=innerWidth]})()`,
+      ),
+      [true, true],
+      "calendar inside the screen",
+    );
     if (width === 1280) {
-      // At 360 px Nebular's picker is still wider than the screen: open bug in specs/007 validation.md.
-      assert.deepEqual(
-        await evaluate(
-          `(()=>{const r=document.querySelector('nb-calendar-with-time').getBoundingClientRect();return [r.left>=0,r.right<=innerWidth]})()`,
-        ),
-        [true, true],
-        "picker inside the screen",
-      );
       await evaluate(
-        `Array.from(document.querySelectorAll('nb-calendar-with-time nb-calendar-day-cell')).find(c=>c.textContent.trim()==='20').click()`,
-      );
-      await evaluate(
-        `Array.from(document.querySelectorAll('nb-calendar-with-time button')).find(b=>b.textContent.trim()==='Chọn').click()`,
+        `Array.from(document.querySelectorAll('nb-calendar nb-calendar-day-cell')).find(c=>c.textContent.trim()==='20').click()`,
       );
       await waitFor(
-        `document.querySelector('#reminder-due').value==='20/03/2031 23:40'`,
+        `document.querySelector('#reminder-date').value==='20/03/2031'&&document.querySelector('#reminder-time').value==='23:40'`,
       );
     } else {
       await first.press("Escape", "Escape", 27);
-      await waitFor(`!document.querySelector('nb-calendar-with-time')`);
+      await waitFor(`!document.querySelector('nb-calendar')`);
     }
     await a.button("Hủy sửa");
   }
   await send("Emulation.clearDeviceMetricsOverride");
   check(
-    "US3: editing keeps the month and time in the picker, inside the screen at 1280 px, Escape closes it",
+    "US3: editing keeps the month and time, calendar inside the screen at 1280 and 360 px, Escape closes it",
   );
 
   // US4 — FR-06-S01–S05 from device 1.

@@ -4,7 +4,7 @@ import {
   ChannelResult,
   NotificationSettingsService,
 } from "../notification-settings/notification-settings.service";
-import { deviceTimeZone } from "../reminders/reminders.management";
+import { deviceTimeZone } from "../../shared/time-zones";
 import {
   DailyInfoInput,
   DailyInfoService,

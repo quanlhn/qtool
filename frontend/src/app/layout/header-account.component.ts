@@ -20,11 +20,17 @@ import { NotificationBellComponent } from "../features/notifications/notificatio
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `@switch (auth.state().status) {
       @case ("unknown") {
-        <span role="status" class="muted">Đang kiểm tra phiên…</span>
+        <span role="status" class="muted wide">Đang kiểm tra phiên…</span>
       }
       @case ("error") {
-        <span role="alert" class="muted">Mất kết nối tài khoản</span
-        ><button nbButton size="small" type="button" (click)="auth.retry()">
+        <span role="alert" class="muted wide">Mất kết nối tài khoản</span
+        ><button
+          nbButton
+          size="small"
+          type="button"
+          title="Mất kết nối tài khoản, bấm để thử lại"
+          (click)="auth.retry()"
+        >
           Thử lại
         </button>
       }
@@ -41,6 +47,7 @@ import { NotificationBellComponent } from "../features/notifications/notificatio
           nbButton
           ghost
           size="small"
+          class="register"
           routerLink="/register"
           [queryParams]="{ returnUrl: router.url }"
           >Đăng ký</a
@@ -89,10 +96,27 @@ import { NotificationBellComponent } from "../features/notifications/notificatio
     `
       :host {
         display: flex;
-        flex-wrap: wrap;
+        flex-shrink: 0;
         align-items: center;
-        gap: 0.25rem 0.5rem;
+        gap: var(--pt-space-1) var(--pt-space-2);
         min-width: 0;
+        white-space: nowrap;
+      }
+      /* Little room beside the search: the message stays for screen readers and in the button's title. */
+      @media (max-width: 900px) {
+        .wide {
+          position: absolute;
+          width: 1px;
+          height: 1px;
+          overflow: hidden;
+          clip-path: inset(50%);
+        }
+      }
+      /* The login page links to registration. */
+      @media (max-width: 600px) {
+        .register {
+          display: none;
+        }
       }
       .account-menu {
         position: relative;
@@ -111,9 +135,12 @@ import { NotificationBellComponent } from "../features/notifications/notificatio
         box-shadow: var(--pt-shadow-overlay);
       }
       .username {
+        display: inline-block;
+        max-width: clamp(4rem, 18vw, 12rem);
+        overflow: hidden;
         font-weight: 600;
-        overflow-wrap: anywhere;
-        max-width: 12rem;
+        text-overflow: ellipsis;
+        vertical-align: bottom;
       }
       .muted {
         color: var(--pt-text-muted);

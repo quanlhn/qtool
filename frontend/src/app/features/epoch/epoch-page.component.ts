@@ -7,11 +7,16 @@ import {
 import { NbInputModule, NbRadioModule } from "@nebular/theme";
 import { ToolPageComponent } from "../../shared/tool-page.component";
 import { EpochMode, interpretEpoch } from "./services/epoch";
-import { CommonModule } from "@angular/common";
+import { CopyButtonComponent } from "../../shared/copy-button.component";
 
 @Component({
   selector: "app-epoch-page",
-  imports: [CommonModule, ToolPageComponent, NbInputModule, NbRadioModule],
+  imports: [
+    ToolPageComponent,
+    CopyButtonComponent,
+    NbInputModule,
+    NbRadioModule,
+  ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `<app-tool-page title="Tra epoch">
     <div class="pt-form">
@@ -60,10 +65,16 @@ import { CommonModule } from "@angular/common";
           <dl>
             <dt>ISO 8601 (UTC)</dt>
             <dd>
-              <code>{{ o.iso }}</code>
+              <code>{{ o.iso }}</code><app-copy-button
+                label="giờ UTC"
+                [value]="o.iso"
+              />
             </dd>
             <dt>Giờ địa phương</dt>
-            <dd>{{ o.local }} — múi giờ {{ o.timeZone }}</dd>
+            <dd>
+              {{ o.local }}, múi giờ {{ o.timeZone
+              }}<app-copy-button label="giờ địa phương" [value]="o.local" />
+            </dd>
           </dl>
         </section>
       }

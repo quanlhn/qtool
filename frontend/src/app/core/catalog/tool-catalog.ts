@@ -35,30 +35,39 @@ export interface UnavailableToolDefinition extends ToolBase {
   readonly route?: never;
 }
 export type ToolDefinition = ReadyToolDefinition | UnavailableToolDefinition;
+/** One short line per tool (about 45 characters): it has to fit under the name in the home list on a phone. */
 const DESCRIPTIONS: Readonly<Record<number, string>> = {
-  2: "Nhắc việc theo ngày giờ và múi giờ, báo trong web, Telegram hoặc push.",
-  3: "Ghi chú văn bản thuần lưu trong tài khoản, tìm không dấu.",
-  4: "Bấm giờ có tạm dừng và một báo thức khi trang đang mở.",
-  5: "Tính chỉ số BMI từ cân nặng và chiều cao.",
-  6: "Nhập, tìm và quản lý SVG cục bộ trên trình duyệt.",
-  12: "Đổi epoch giây/mili giây sang ISO UTC và giờ địa phương.",
-  13: "Đổi ảnh PNG/JPEG/WebP thành Base64 và Data URL ngay trên trình duyệt.",
-  14: "Sinh địa chỉ MAC/IPv6 mẫu không trùng.",
-  15: "Tính biểu thức số học có ngoặc và số thập phân.",
-  16: "Tính khoảng cách ngày hoặc cộng/trừ ngày.",
-  17: "Bản tin lịch âm, thời tiết, tin tức và việc hôm nay qua Telegram/push.",
-  18: "Định dạng, thu gọn, kiểm tra JSON và chỉ đúng dòng, cột bị lỗi.",
-  19: "Đọc header, payload và hạn dùng của JWT; không kiểm tra chữ ký.",
-  20: "Base64, mã hóa URL, hash SHA và sinh UUID v4/v7.",
-  21: "Tìm dòng thêm, dòng xóa giữa hai văn bản.",
-  22: "Diễn giải biểu thức cron 5 trường và các lần chạy kế tiếp.",
-  23: "Đổi HEX/RGB/HSL/OKLCH, đo tương phản WCAG và tạo dải sắc độ.",
-  24: "Tạo CSS gradient và box-shadow có xem trước.",
-  25: "Nén, đổi cỡ, đổi định dạng nhiều ảnh PNG/JPEG/WebP.",
-  26: "Đếm từ, dọn khoảng trắng, bỏ dấu, đổi hoa thường, sắp xếp và lọc trùng dòng.",
-  27: "Viết số tiền thành chữ tiếng Việt cho hóa đơn, phiếu thu.",
-  28: "Đổi CSV sang JSON và ngược lại, xem trước dạng bảng.",
-  29: "Đếm ngày làm việc, cộng N ngày làm việc với danh sách nghỉ tự nhập.",
+  1: "Mọi công cụ, mục đã ghim và vừa dùng.",
+  2: "Báo việc đúng giờ trên web, Telegram, push.",
+  3: "Ghi chú lưu trong tài khoản, tìm không dấu.",
+  4: "Bấm giờ có tạm dừng và một báo thức.",
+  5: "Chỉ số khối cơ thể từ cân nặng, chiều cao.",
+  6: "Nhập, tìm và lưu SVG ngay trên trình duyệt.",
+  7: "Sửa màu, viền, kích thước rồi tải bản mới.",
+  8: "Nút, ô nhập, bảng, thẻ kèm mã để chép.",
+  9: "Tra và chép ©, →, ₫, khoảng trắng đặc biệt.",
+  10: "Mẫu email, số điện thoại, ngày, mã màu.",
+  11: "Thử regex, tô sáng chỗ khớp, thay thế.",
+  12: "Đổi giây, mili giây Unix sang ngày giờ.",
+  13: "PNG, JPEG, WebP thành Base64 hoặc Data URL.",
+  14: "MAC và IPv6 ngẫu nhiên để thử phần mềm.",
+  15: "Biểu thức có ngoặc, số lẻ tính chính xác.",
+  16: "Khoảng cách hai ngày, cộng hoặc trừ ngày.",
+  17: "Bản tin âm lịch, thời tiết, tin tức mỗi sáng.",
+  18: "Định dạng, thu gọn, chỉ đúng chỗ sai.",
+  19: "Đọc nội dung và hạn dùng của token.",
+  20: "Base64, mã hóa URL, SHA, UUID.",
+  21: "Tìm dòng thêm, dòng bớt giữa hai bản.",
+  22: "Đọc lịch cron và các lần chạy tới.",
+  23: "Đổi HEX, RGB, OKLCH, đo độ tương phản.",
+  24: "Kéo chọn rồi chép mã CSS.",
+  25: "Giảm dung lượng, đổi định dạng nhiều ảnh.",
+  26: "Đếm từ, bỏ dấu, đổi hoa thường, lọc dòng.",
+  27: "Viết số tiền bằng chữ cho hóa đơn.",
+  28: "Đổi qua lại, mở được bằng Excel.",
+  29: "Đếm hoặc cộng ngày công, trừ ngày nghỉ.",
+  30: "Link, Wi-Fi, danh thiếp, chuyển khoản VietQR.",
+  31: "Đổi ngày âm và dương, đếm ngày tới Tết.",
 };
 const SYMBOLS: Readonly<Record<number, string>> = {
   1: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" height="24px" width="24px" fill="currentColor"><path d="M6,19H9V13h6v6h3V10L12,5.5L6,10v9ZM4,21V9l8-6l8,6V21H13V15H11v6H4Zm8-8.75Z"/></svg>',
@@ -90,6 +99,8 @@ const SYMBOLS: Readonly<Record<number, string>> = {
   27: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" height="24px" width="24px" fill="currentColor"><path d="M19 14V6c0-1.1-.9-2-2-2H3c-1.1 0-2 .9-2 2v8c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2Zm-2 0H3V6h14v8Zm-7-7c-1.66 0-3 1.34-3 3s1.34 3 3 3 3-1.34 3-3-1.34-3-3-3Zm13 0v11c0 1.1-.9 2-2 2H4v-2h17V7h2Z"/></svg>',
   28: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" height="24px" width="24px" fill="currentColor"><path d="M20 2H4c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2ZM8 20H4v-4h4v4Zm0-6H4v-4h4v4Zm0-6H4V4h4v4Zm6 12h-4v-4h4v4Zm0-6h-4v-4h4v4Zm0-6h-4V4h4v4Zm6 12h-4v-4h4v4Zm0-6h-4v-4h4v4Zm0-6h-4V4h4v4Z"/></svg>',
   29: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" height="24px" width="24px" fill="currentColor"><path d="M20 6h-4V4c0-1.11-.89-2-2-2h-4c-1.11 0-2 .89-2 2v2H4c-1.11 0-1.99.89-1.99 2L2 19c0 1.11.89 2 2 2h16c1.11 0 2-.89 2-2V8c0-1.11-.89-2-2-2Zm-6 0h-4V4h4v2Zm6 13H4V8h16v11Z"/></svg>',
+  30: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" height="24px" width="24px" fill="currentColor"><path d="M3 3h8v8H3V3Zm2 2v4h4V5H5Zm8-2h8v8h-8V3Zm2 2v4h4V5h-4ZM3 13h8v8H3v-8Zm2 2v4h4v-4H5Zm8-2h3v3h-3v-3Zm5 0h3v3h-3v-3Zm-2 3h2v2h-2v-2Zm-3 2h3v3h-3v-3Zm5 0h3v3h-3v-3Z"/></svg>',
+  31: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" height="24px" width="24px" fill="currentColor"><path d="M12 21q-3.75 0-6.38-2.63T3 12t2.62-6.38T12 3q.35 0 .69.03t.66.07q-1.02.73-1.64 1.89T11.1 7.5q0 2.25 1.58 3.83T16.5 12.9q1.38 0 2.53-.61t1.87-1.64q.05.33.07.66T21 12q0 3.75-2.63 6.38T12 21Zm0-2q2.2 0 3.95-1.21t2.55-3.17q-.5.13-1 .2t-1 .08q-3.08 0-5.24-2.16T9.1 7.5q0-.5.08-1t.2-1Q7.43 6.3 6.21 8.05T5 12q0 2.9 2.05 4.95T12 19Z"/></svg>',
 };
 const definition = (
   fr: number,
@@ -110,8 +121,7 @@ const definition = (
     keywords,
     access,
     symbol: SYMBOLS[fr] ?? "◇",
-    description:
-      DESCRIPTIONS[fr] ?? name + " — công cụ trong Personal Toolbox.",
+    description: DESCRIPTIONS[fr] ?? "",
   };
   return route
     ? { ...base, availability: ToolAvailability.Ready, route }
@@ -341,7 +351,17 @@ export const TOOL_CATALOG: readonly ToolDefinition[] = [
     "Màu sắc",
     ToolGroup.Design,
     4,
-    ["hex", "rgb", "hsl", "oklch", "tương phản", "wcag", "bảng màu", "color"],
+    [
+      "hex",
+      "rgb",
+      "hsl",
+      "oklch",
+      "đổi màu",
+      "tương phản",
+      "wcag",
+      "bảng màu",
+      "color",
+    ],
     "/tools/color-tools",
   ),
   definition(
@@ -406,6 +426,24 @@ export const TOOL_CATALOG: readonly ToolDefinition[] = [
     ["ngày công", "ngày nghỉ", "ngày lễ", "deadline", "hạn chót"],
     "/tools/working-days",
   ),
+  definition(
+    30,
+    "qr-code",
+    "Mã QR",
+    ToolGroup.Office,
+    5,
+    ["qr", "vietqr", "chuyển khoản", "wifi", "danh thiếp", "quét mã"],
+    "/tools/qr-code",
+  ),
+  definition(
+    31,
+    "lunar-calendar",
+    "Lịch âm dương",
+    ToolGroup.Time,
+    4,
+    ["âm lịch", "đếm ngày", "tết", "giỗ", "tháng nhuận", "can chi"],
+    "/tools/lunar-calendar",
+  ),
 ];
 export const READY_TOOLS = TOOL_CATALOG.filter(
   (tool): tool is ReadyToolDefinition =>
@@ -423,3 +461,12 @@ export const TOOL_GROUPS = Object.values(ToolGroup).map((id) => ({
   label: TOOL_GROUP_LABELS[id],
   tools: TOOL_CATALOG.filter((t) => t.group === id),
 }));
+/** The tool whose page, or a page below it, is at this URL. */
+export function toolByUrl(url: string): ReadyToolDefinition | undefined {
+  const path = url.split(/[?#]/, 1)[0];
+  return READY_TOOLS.find(
+    (tool) =>
+      path === tool.route ||
+      (tool.route !== "/" && path.startsWith(tool.route + "/")),
+  );
+}

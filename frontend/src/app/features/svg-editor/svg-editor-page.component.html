@@ -1,5 +1,5 @@
 <app-tool-page title="Chỉnh SVG đơn giản">
-  <div pageActions class="actions">
+  <div pageActions class="pt-actions">
     <input
       #picker
       type="file"
@@ -24,148 +24,181 @@
       (retry)="retry()"
     />
   }
-  @if (state.busy()) {
-    <p role="status">Đang xử lý SVG…</p>
-  }
-  <p role="status">{{ state.message() }}</p>
+  <p class="status" role="status">
+    {{ state.busy() ? "Đang xử lý SVG…" : state.message() }}
+  </p>
   @if (state.xml()) {
-    <p>
-      {{ state.name() }}
-      @if (state.dirty()) {
-        <span>· Có thay đổi chưa xuất/lưu</span>
-      }
-    </p>
-    <div class="editor">
-      <section aria-label="Xem trước SVG">
+    <div class="pt-form pt-form--wide pt-split">
+      <section class="pt-stack" aria-label="Xem trước SVG">
+        <p class="file">
+          <strong>{{ state.name() }}</strong>
+          @if (state.dirty()) {
+            <span class="hint">Có thay đổi chưa xuất/lưu</span>
+          }
+        </p>
         <img
           class="preview"
           [src]="state.previewUrl()"
           [alt]="'Xem trước ' + state.name()"
         />
+        <div class="pt-actions">
+          <button
+            nbButton
+            status="primary"
+            type="button"
+            [disabled]="state.busy()"
+            (click)="state.save()"
+          >
+            Lưu thành mục mới</button
+          ><button
+            nbButton
+            type="button"
+            [disabled]="state.busy()"
+            (click)="state.download()"
+          >
+            Tải SVG</button
+          ><button
+            nbButton
+            type="button"
+            [disabled]="state.busy() || !state.undoStack().length"
+            (click)="state.undo()"
+          >
+            Hoàn tác
+          </button>
+        </div>
       </section>
       <section aria-label="Thuộc tính SVG">
         <fieldset
+          class="pt-stack"
           [disabled]="state.busy()"
           aria-describedby="svg-property-error"
         >
-          <label for="svg-element">Phần tử hình học</label
-          ><select
-            id="svg-element"
-            [value]="state.selectionKey()"
-            (change)="state.selectionKey.set(element.value)"
-            #element
-          >
-            <option value="">Chọn phần tử</option>
-            @for (item of state.elements(); track item.key) {
-              <option [value]="item.key" [disabled]="!item.editable">
-                {{ item.label }}
-                @if (!item.editable) {
-                  — chỉ xem
-                }
-              </option>
-            }
-          </select>
-          <p>
-            Chỉ thay thuộc tính bạn áp dụng. Gradient, kiểu kế thừa và các thuộc
-            tính khác giữ nguyên; hình dùng chung qua use chỉ xem.
-          </p>
-          <p>Fill hiện tại: {{ state.selectedProperties().fill }}</p>
-          <label for="svg-fill">Fill (màu đơn hoặc none)</label>
-          <div class="control">
-            <input
-              id="svg-fill"
-              aria-describedby="svg-property-error"
-              #fill
-              nbInput
-              placeholder="#ff0000 hoặc none"
-            /><button
-              nbButton
-              type="button"
-              [disabled]="!state.selected()?.editable"
-              (click)="apply('fill', fill.value)"
+          @if (state.fieldError()) {
+            <p id="svg-property-error" role="alert">{{ state.fieldError() }}</p>
+          }
+          <div class="pt-field">
+            <label for="svg-element">Phần tử hình học</label>
+            <select
+              id="svg-element"
+              [value]="state.selectionKey()"
+              (change)="state.selectionKey.set(element.value)"
+              #element
             >
-              Áp dụng fill
-            </button>
+              <option value="">Chọn phần tử</option>
+              @for (item of state.elements(); track item.key) {
+                <option [value]="item.key" [disabled]="!item.editable">
+                  {{ item.label }}
+                  @if (!item.editable) {
+                    — chỉ xem
+                  }
+                </option>
+              }
+            </select>
+            <p class="hint">
+              Chỉ đổi thuộc tính bạn áp dụng. Hình dùng chung qua use chỉ xem.
+            </p>
           </div>
-          <p>Stroke hiện tại: {{ state.selectedProperties().stroke }}</p>
-          <label for="svg-stroke">Stroke (màu đơn hoặc none)</label>
-          <div class="control">
-            <input
-              id="svg-stroke"
-              aria-describedby="svg-property-error"
-              #stroke
-              nbInput
-              placeholder="#000000 hoặc none"
-            /><button
-              nbButton
-              type="button"
-              [disabled]="!state.selected()?.editable"
-              (click)="apply('stroke', stroke.value)"
-            >
-              Áp dụng stroke
-            </button>
+          @for (c of colours; track c.property) {
+            <div class="pt-field">
+              <label [for]="'svg-' + c.property">{{ c.label }}</label>
+              <div class="control">
+                <input
+                  #swatch
+                  type="color"
+                  [attr.aria-label]="'Chọn ' + c.label"
+                  [value]="
+                    hex(box.value || state.selectedProperties()[c.property])
+                  "
+                  (input)="box.value = swatch.value"
+                />
+                <input
+                  #box
+                  [id]="'svg-' + c.property"
+                  aria-describedby="svg-property-error"
+                  nbInput
+                  autocomplete="off"
+                  placeholder="#ff0000 hoặc none"
+                  (input)="swatch.value = hex(box.value)"
+                /><button
+                  nbButton
+                  type="button"
+                  [disabled]="!state.selected()?.editable"
+                  (click)="apply(c.property, box.value)"
+                >
+                  Áp dụng {{ c.property }}
+                </button>
+              </div>
+              <p class="hint">
+                Hiện tại: {{ state.selectedProperties()[c.property] }}
+              </p>
+            </div>
+          }
+          <div class="pt-field">
+            <label for="svg-stroke-width">Độ dày nét</label>
+            <div class="control">
+              <input
+                id="svg-stroke-width"
+                aria-describedby="svg-property-error"
+                #strokeWidth
+                nbInput
+                inputmode="decimal"
+                autocomplete="off"
+              /><button
+                nbButton
+                type="button"
+                [disabled]="!state.selected()?.editable"
+                (click)="apply('stroke-width', strokeWidth.value)"
+              >
+                Áp dụng nét
+              </button>
+            </div>
+            <p class="hint">
+              Hiện tại: {{ state.selectedProperties().strokeWidth }}
+            </p>
           </div>
-          <p>Nét hiện tại: {{ state.selectedProperties().strokeWidth }}</p>
-          <label for="svg-stroke-width">Độ dày nét</label>
-          <div class="control">
-            <input
-              id="svg-stroke-width"
-              aria-describedby="svg-property-error"
-              #strokeWidth
-              nbInput
-              type="number"
-              min="0"
-              step="any"
-            /><button
-              nbButton
-              type="button"
-              [disabled]="!state.selected()?.editable"
-              (click)="apply('stroke-width', strokeWidth.value)"
-            >
-              Áp dụng nét
-            </button>
+          <div class="pt-field">
+            <label for="svg-width">Chiều rộng (px)</label>
+            <div class="control">
+              <input
+                id="svg-width"
+                aria-describedby="svg-property-error"
+                #width
+                nbInput
+                inputmode="decimal"
+                autocomplete="off"
+                [value]="state.dimensions().width ?? ''"
+              /><button
+                nbButton
+                type="button"
+                [disabled]="!state.dimensions().editable"
+                (click)="resize('width', width.value)"
+              >
+                Đổi rộng
+              </button>
+            </div>
           </div>
-          <label for="svg-width">Chiều rộng (px)</label>
-          <div class="control">
-            <input
-              id="svg-width"
-              aria-describedby="svg-property-error"
-              #width
-              nbInput
-              type="number"
-              min="0"
-              step="any"
-              [value]="state.dimensions().width ?? ''"
-            /><button
-              nbButton
-              type="button"
-              [disabled]="!state.dimensions().editable"
-              (click)="resize('width', width.value)"
-            >
-              Đổi rộng
-            </button>
+          <div class="pt-field">
+            <label for="svg-height">Chiều cao (px)</label>
+            <div class="control">
+              <input
+                id="svg-height"
+                aria-describedby="svg-property-error"
+                #height
+                nbInput
+                inputmode="decimal"
+                autocomplete="off"
+                [value]="state.dimensions().height ?? ''"
+              /><button
+                nbButton
+                type="button"
+                [disabled]="!state.dimensions().editable"
+                (click)="resize('height', height.value)"
+              >
+                Đổi cao
+              </button>
+            </div>
           </div>
-          <label for="svg-height">Chiều cao (px)</label>
-          <div class="control">
-            <input
-              id="svg-height"
-              aria-describedby="svg-property-error"
-              #height
-              nbInput
-              type="number"
-              min="0"
-              step="any"
-              [value]="state.dimensions().height ?? ''"
-            /><button
-              nbButton
-              type="button"
-              [disabled]="!state.dimensions().editable"
-              (click)="resize('height', height.value)"
-            >
-              Đổi cao
-            </button>
-          </div>
-          <label
+          <label class="check"
             ><input
               type="checkbox"
               [checked]="state.lock()"
@@ -175,46 +208,17 @@
             Khóa tỷ lệ</label
           >
           @if (!state.dimensions().editable) {
-            <p>
-              Đơn vị kích thước hiện tại chỉ xem; các thuộc tính khác vẫn chỉnh
-              được.
+            <p class="hint">
+              Kích thước dùng đơn vị khác px nên chỉ xem; các thuộc tính khác
+              vẫn sửa được.
             </p>
-          }
-          @if (state.fieldError()) {
-            <p id="svg-property-error" role="alert">{{ state.fieldError() }}</p>
           }
         </fieldset>
       </section>
     </div>
-    <div class="actions">
-      <button
-        nbButton
-        type="button"
-        [disabled]="state.busy() || !state.undoStack().length"
-        (click)="state.undo()"
-      >
-        Hoàn tác
-      </button>
-      <button
-        nbButton
-        type="button"
-        [disabled]="state.busy()"
-        (click)="state.download()"
-      >
-        Tải SVG</button
-      ><button
-        nbButton
-        status="primary"
-        type="button"
-        [disabled]="state.busy()"
-        (click)="state.save()"
-      >
-        Lưu thành mục mới
-      </button>
-    </div>
-  } @else {
+  } @else if (!state.busy()) {
     <p data-editor-empty>
-      Chọn SVG từ thiết bị hoặc mở Chỉnh sửa tại một mục trong thư viện.
+      Chọn SVG từ thiết bị, hoặc bấm Chỉnh sửa tại một mục trong thư viện SVG.
     </p>
   }
 </app-tool-page>

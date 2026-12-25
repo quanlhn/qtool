@@ -118,9 +118,8 @@ export class ClampedDirective implements OnDestroy {
                       class="note-preview"
                       [appClamped]="note.preview.length >= previewLimit"
                       #clamp="clamped"
-                    >
-                      {{ note.preview }}
-                    </p>
+                      [textContent]="note.preview"
+                    ></p>
                     @if (clamp.clamped()) {
                       <button
                         class="more"

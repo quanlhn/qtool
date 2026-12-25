@@ -4,6 +4,7 @@ import {
   ElementRef,
   Injector,
   afterNextRender,
+  computed,
   effect,
   inject,
   signal,
@@ -14,24 +15,18 @@ import { NgTemplateOutlet } from "@angular/common";
 import { ActivatedRoute, RouterLink } from "@angular/router";
 import {
   NbButtonModule,
-  NbDateTimePickerComponent,
+  NbDatepickerComponent,
   NbInputModule,
 } from "@nebular/theme";
 import { DmyDatepickerModule } from "../../shared/dmy-datepicker.module";
-import {
-  dateToLocal,
-  dmyToLocal,
-  localToDmy,
-} from "../../shared/dmy-date.service";
+import { dmyToLocal, localToDmy } from "../../shared/dmy-date.service";
+import { TimeFieldComponent } from "../../shared/time-field.component";
+import { timeZoneOptions } from "../../shared/time-zones";
 import { ToolPageComponent } from "../../shared/tool-page.component";
 import { ErrorMessageComponent } from "../../shared/error-message.component";
 import { ConfirmationService } from "../../shared/confirmation-dialog.component";
 import { formatDateTime } from "../../shared/format-date-time";
-import {
-  RemindersManagement,
-  STATUS_LABEL,
-  timeZones,
-} from "./reminders.management";
+import { RemindersManagement, STATUS_LABEL } from "./reminders.management";
 import { Reminder } from "./reminders.service";
 
 @Component({
@@ -42,6 +37,7 @@ import { Reminder } from "./reminders.service";
     NbButtonModule,
     NbInputModule,
     DmyDatepickerModule,
+    TimeFieldComponent,
     NgTemplateOutlet,
     RouterLink,
   ],
@@ -62,106 +58,117 @@ import { Reminder } from "./reminders.service";
         Kênh báo khi đến hạn: {{ state.channels() }}
       </p>
     }
-    <form
-      class="reminder-form"
-      novalidate
-      (submit)="$event.preventDefault(); save()"
-      aria-labelledby="reminder-form-title"
-    >
-      <h2 id="reminder-form-title">
-        {{ state.editing() ? "Sửa nhắc nhở" : "Tạo nhắc nhở" }}
-      </h2>
-      <label for="reminder-title">Tiêu đề</label>
-      <input
-        #t
-        id="reminder-title"
-        nbInput
-        fullWidth
-        maxlength="400"
-        [value]="state.form().title"
-        (input)="state.patch({ title: t.value })"
-        [attr.aria-invalid]="state.fieldErrors().title ? 'true' : null"
-        [attr.aria-describedby]="
-          state.fieldErrors().title ? 'reminder-title-error' : null
-        "
-      />
-      @if (state.fieldErrors().title) {
-        <p id="reminder-title-error" role="alert">
-          {{ state.fieldErrors().title }}
-        </p>
-      }
-      <label for="reminder-content">Nội dung (tùy chọn)</label>
-      <textarea
-        #c
-        id="reminder-content"
-        nbInput
-        fullWidth
-        rows="3"
-        maxlength="2000"
-        [value]="state.form().content"
-        (input)="state.patch({ content: c.value })"
-        [attr.aria-invalid]="state.fieldErrors().content ? 'true' : null"
-        [attr.aria-describedby]="
-          state.fieldErrors().content ? 'reminder-content-error' : null
-        "
-      ></textarea>
-      @if (state.fieldErrors().content) {
-        <p id="reminder-content-error" role="alert">
-          {{ state.fieldErrors().content }}
-        </p>
-      }
-      <div class="row">
-        <div>
-          <label for="reminder-due">Ngày giờ</label>
-          <input
-            #d
-            id="reminder-due"
-            nbInput
-            fullWidth
-            autocomplete="off"
-            placeholder="DD/MM/YYYY HH:mm"
-            [nbDatepicker]="duePicker"
-            [value]="dueText()"
-            (input)="typeDue(d.value)"
-            [attr.aria-invalid]="state.fieldErrors().localDueAt ? 'true' : null"
-            [attr.aria-describedby]="
-              state.fieldErrors().localDueAt ? 'reminder-due-error' : null
-            "
-          />
-          <nb-date-timepicker
-            #duePicker
-            format="dd/MM/yyyy HH:mm"
-            [twelveHoursFormat]="false"
-            adjustment="vertical"
-            applyButtonText="Chọn"
-            currentTimeButtonText="Bây giờ"
-            (dateTimeChange)="pickDue($event)"
-          />
-          @if (state.fieldErrors().localDueAt) {
-            <p id="reminder-due-error" role="alert">
-              {{ state.fieldErrors().localDueAt }}
-            </p>
-          }
+    <div class="columns">
+      <form
+        class="reminder-form pt-form"
+        novalidate
+        (submit)="$event.preventDefault(); save()"
+        aria-labelledby="reminder-form-title"
+      >
+        <h2 id="reminder-form-title">
+          {{ state.editing() ? "Sửa nhắc nhở" : "Tạo nhắc nhở" }}
+        </h2>
+        <label for="reminder-title">Tiêu đề</label>
+        <input
+          #t
+          id="reminder-title"
+          nbInput
+          fullWidth
+          maxlength="400"
+          [value]="state.form().title"
+          (input)="state.patch({ title: t.value })"
+          [attr.aria-invalid]="state.fieldErrors().title ? 'true' : null"
+          [attr.aria-describedby]="
+            state.fieldErrors().title ? 'reminder-title-error' : null
+          "
+        />
+        @if (state.fieldErrors().title) {
+          <p id="reminder-title-error" role="alert">
+            {{ state.fieldErrors().title }}
+          </p>
+        }
+        <label for="reminder-content">Nội dung (tùy chọn)</label>
+        <textarea
+          #c
+          id="reminder-content"
+          nbInput
+          fullWidth
+          rows="3"
+          maxlength="2000"
+          [value]="state.form().content"
+          (input)="state.patch({ content: c.value })"
+          [attr.aria-invalid]="state.fieldErrors().content ? 'true' : null"
+          [attr.aria-describedby]="
+            state.fieldErrors().content ? 'reminder-content-error' : null
+          "
+        ></textarea>
+        @if (state.fieldErrors().content) {
+          <p id="reminder-content-error" role="alert">
+            {{ state.fieldErrors().content }}
+          </p>
+        }
+        <div class="row">
+          <div>
+            <label for="reminder-date">Ngày</label>
+            <input
+              #d
+              id="reminder-date"
+              nbInput
+              fullWidth
+              autocomplete="off"
+              placeholder="DD/MM/YYYY"
+              [nbDatepicker]="datePicker"
+              [value]="dateText()"
+              (input)="typeDue(d.value, timeText())"
+              [attr.aria-invalid]="
+                state.fieldErrors().localDueAt ? 'true' : null
+              "
+              [attr.aria-describedby]="
+                state.fieldErrors().localDueAt ? 'reminder-due-error' : null
+              "
+            />
+            <nb-datepicker
+              #datePicker
+              format="dd/MM/yyyy"
+              (dateChange)="pickDate($event)"
+            />
+          </div>
+          <div>
+            <label for="reminder-time">Giờ</label>
+            <app-time-field
+              fieldId="reminder-time"
+              [value]="timeText()"
+              (changed)="typeDue(dateText(), $event)"
+              [invalid]="!!state.fieldErrors().localDueAt"
+              [describedBy]="
+                state.fieldErrors().localDueAt ? 'reminder-due-error' : ''
+              "
+            />
+          </div>
         </div>
+        @if (state.fieldErrors().localDueAt) {
+          <p id="reminder-due-error" role="alert">
+            {{ state.fieldErrors().localDueAt }}
+          </p>
+        }
         <div>
           <label for="reminder-zone">Múi giờ</label>
           <select
             #z
             id="reminder-zone"
             class="native-select"
-            [value]="state.form().timeZone"
             (change)="state.patch({ timeZone: z.value })"
             [attr.aria-invalid]="state.fieldErrors().timeZone ? 'true' : null"
             [attr.aria-describedby]="
               state.fieldErrors().timeZone ? 'reminder-zone-error' : null
             "
           >
-            @for (zone of zones; track zone) {
+            @for (zone of zones(); track zone.value) {
               <option
-                [value]="zone"
-                [selected]="zone === state.form().timeZone"
+                [value]="zone.value"
+                [selected]="zone.value === state.form().timeZone"
               >
-                {{ zone }}
+                {{ zone.label }}
               </option>
             }
           </select>
@@ -171,62 +178,68 @@ import { Reminder } from "./reminders.service";
             </p>
           }
         </div>
-      </div>
-      <div class="actions">
-        <button
-          nbButton
-          status="primary"
-          type="submit"
-          [disabled]="state.saving()"
-        >
-          {{
-            state.saving()
-              ? "Đang lưu…"
-              : state.editing()
-                ? "Lưu thay đổi"
-                : "Tạo nhắc nhở"
-          }}
-        </button>
-        @if (state.editing()) {
-          <button nbButton type="button" (click)="state.cancelEdit()">
-            Hủy sửa
+        <div class="actions">
+          <button
+            nbButton
+            status="primary"
+            type="submit"
+            [disabled]="state.saving()"
+          >
+            {{
+              state.saving()
+                ? "Đang lưu…"
+                : state.editing()
+                  ? "Lưu thay đổi"
+                  : "Tạo nhắc nhở"
+            }}
           </button>
+          @if (state.editing()) {
+            <button nbButton type="button" (click)="state.cancelEdit()">
+              Hủy sửa
+            </button>
+          }
+        </div>
+      </form>
+      <div class="lists">
+        @if (state.actionError()) {
+          <app-error-message [message]="state.actionError()" />
+        }
+        @switch (state.status()) {
+          @case ("loading") {
+            <p role="status">Đang tải nhắc nhở…</p>
+          }
+          @case ("error") {
+            <app-error-message
+              [message]="state.error()"
+              [retryable]="true"
+              (retry)="state.load()"
+            />
+          }
+          @default {
+            <section aria-labelledby="upcoming-title">
+              <h2 id="upcoming-title">Sắp tới và đã đến hạn</h2>
+              @for (r of state.upcoming(); track r.id) {
+                <ng-container
+                  *ngTemplateOutlet="item; context: { $implicit: r }"
+                />
+              } @empty {
+                <p data-empty>Chưa có nhắc nhở sắp tới.</p>
+              }
+            </section>
+            <section aria-labelledby="completed-title">
+              <h2 id="completed-title">Hoàn tất</h2>
+              @for (r of state.completed(); track r.id) {
+                <ng-container
+                  *ngTemplateOutlet="item; context: { $implicit: r }"
+                />
+              } @empty {
+                <p>Chưa có nhắc nhở hoàn tất.</p>
+              }
+            </section>
+          }
         }
       </div>
-    </form>
-    @if (state.actionError()) {
-      <app-error-message [message]="state.actionError()" />
-    }
-    @switch (state.status()) {
-      @case ("loading") {
-        <p role="status">Đang tải nhắc nhở…</p>
-      }
-      @case ("error") {
-        <app-error-message
-          [message]="state.error()"
-          [retryable]="true"
-          (retry)="state.load()"
-        />
-      }
-      @default {
-        <section aria-labelledby="upcoming-title">
-          <h2 id="upcoming-title">Sắp tới và đã đến hạn</h2>
-          @for (r of state.upcoming(); track r.id) {
-            <ng-container *ngTemplateOutlet="item; context: { $implicit: r }" />
-          } @empty {
-            <p data-empty>Chưa có nhắc nhở sắp tới.</p>
-          }
-        </section>
-        <section aria-labelledby="completed-title">
-          <h2 id="completed-title">Hoàn tất</h2>
-          @for (r of state.completed(); track r.id) {
-            <ng-container *ngTemplateOutlet="item; context: { $implicit: r }" />
-          } @empty {
-            <p>Chưa có nhắc nhở hoàn tất.</p>
-          }
-        </section>
-      }
-    }
+    </div>
     <ng-template #item let-r>
       <article
         class="reminder"
@@ -259,6 +272,7 @@ import { Reminder } from "./reminders.service";
           }
           <button
             nbButton
+            outline
             size="small"
             status="danger"
             type="button"
@@ -272,10 +286,31 @@ import { Reminder } from "./reminders.service";
   </app-tool-page>`,
   styles: [
     `
-      .reminder-form {
+      /* Form and list side by side when there is room: a new reminder shows up next to where it was typed. */
+      .columns {
         display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr));
+        gap: var(--pt-space-5);
+        align-items: start;
+      }
+      .lists {
+        min-width: 0;
+      }
+      .reminder-form {
         gap: var(--pt-space-2);
-        margin-bottom: var(--pt-space-5);
+      }
+      .reminder-form label {
+        font-size: var(--pt-text-sm);
+        font-weight: 600;
+      }
+      .reminder-form > p,
+      .row p {
+        margin: 0;
+        color: var(--pt-danger);
+      }
+      .reminder-form h2,
+      .lists section:first-of-type h2 {
+        margin-block-start: 0;
       }
       .reminder-form [nbInput] {
         --input-medium-max-width: 100%;
@@ -283,11 +318,13 @@ import { Reminder } from "./reminders.service";
         min-width: 0;
       }
       .row > div {
+        display: grid;
+        gap: var(--pt-space-2);
         min-width: 0;
       }
       .row {
         display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(min(14rem, 100%), 1fr));
+        grid-template-columns: repeat(auto-fit, minmax(min(9rem, 100%), 1fr));
         gap: var(--pt-space-3);
       }
       .actions {
@@ -300,6 +337,7 @@ import { Reminder } from "./reminders.service";
         border: 1px solid var(--pt-border);
         border-radius: var(--pt-radius);
         margin-bottom: var(--pt-space-2);
+        background: var(--pt-surface);
       }
       .reminder h3 {
         margin: 0;
@@ -319,43 +357,52 @@ import { Reminder } from "./reminders.service";
   ],
 })
 export class RemindersPageComponent {
-  typeDue(text: string): void {
-    this.dueText.set(text);
-    this.state.patch({ localDueAt: dmyToLocal(text) ?? "" });
+  /** Date and time are typed apart; the form gets "YYYY-MM-DDTHH:mm" once both are complete, "" before that. */
+  typeDue(date: string, time: string): void {
+    this.dateText.set(date);
+    this.timeText.set(time);
+    this.state.patch({ localDueAt: dmyToLocal(`${date} ${time}`) ?? "" });
   }
-  pickDue(date: Date): void {
-    const local = dateToLocal(date);
-    this.dueText.set(localToDmy(local));
-    this.state.patch({ localDueAt: local });
+  pickDate(date: Date): void {
+    const [y, m, d] = [date.getFullYear(), date.getMonth() + 1, date.getDate()];
+    this.typeDue(
+      `${String(d).padStart(2, "0")}/${String(m).padStart(2, "0")}/${y}`,
+      this.timeText(),
+    );
   }
   closePicker(): void {
-    const picker = this.duePicker();
+    const picker = this.datePicker();
     if (!picker?.isShown) return;
     this.host.nativeElement
-      .querySelector<HTMLInputElement>("#reminder-due")
+      .querySelector<HTMLInputElement>("#reminder-date")
       ?.focus();
     picker.hide();
   }
-  private readonly duePicker = viewChild<NbDateTimePickerComponent<Date>>("duePicker");
+  private readonly datePicker =
+    viewChild<NbDatepickerComponent<Date>>("datePicker");
   readonly state = inject(RemindersManagement);
   readonly label = STATUS_LABEL;
-  readonly zones = timeZones();
+  readonly zones = computed(() =>
+    timeZoneOptions(this.state.editing()?.timeZone),
+  );
   readonly targetId = inject(ActivatedRoute).snapshot.paramMap.get("id");
   private readonly confirm = inject(ConfirmationService);
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly injector = inject(Injector);
-  /** What the due field shows; the form keeps "YYYY-MM-DDTHH:mm" ("" while the text is incomplete). */
-  readonly dueText = signal("");
+  readonly dateText = signal("");
+  readonly timeText = signal("");
 
   constructor() {
-    // Form reset/edit from outside the field (save, cancel, edit) rewrites the text; typing does not.
+    // Form reset/edit from outside the fields (save, cancel, edit) rewrites the texts; typing does not.
     effect(() => {
-      const local = this.state.form().localDueAt;
-      if ((dmyToLocal(untracked(this.dueText)) ?? "") === local) return;
-      this.dueText.set(localToDmy(local));
-      // The picker only follows typing and its own choice; without this it opens on today at 00:00 and
-      // picking a day would lose the month and time of the reminder.
-      const picker = untracked(this.duePicker);
+      const local = this.state.form().localDueAt,
+        shown = untracked(() => `${this.dateText()} ${this.timeText()}`);
+      if ((dmyToLocal(shown) ?? "") === local) return;
+      const [date = "", time = ""] = localToDmy(local).split(" ");
+      this.dateText.set(date);
+      this.timeText.set(time);
+      // The calendar only follows typing and its own choice; without this it opens on today's month.
+      const picker = untracked(this.datePicker);
       if (!picker) return;
       picker.value = local ? new Date(local) : (null as unknown as Date);
       picker.visibleDate = local ? new Date(local) : new Date();

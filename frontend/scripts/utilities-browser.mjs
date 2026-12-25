@@ -4,6 +4,7 @@ import { createHash } from "node:crypto";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { resolve } from "node:path";
 import { startChrome } from "./lib/chrome-cdp.mjs";
+import { OPEN_GROUPS, TOOL_COUNT } from "./lib/navigation.mjs";
 
 const origin = process.env.APP_URL ?? "http://127.0.0.1:14200",
   out = resolve("../.cache/standalone-utilities");
@@ -129,7 +130,7 @@ try {
     await evaluate(
       `document.querySelectorAll('nav[aria-label="Điều hướng chính"] a').length`,
     ),
-    29,
+    TOOL_COUNT,
   );
   assert.equal(
     await evaluate(
@@ -143,6 +144,7 @@ try {
         `document.querySelector('button[aria-controls="app-navigation"]').click()`,
       );
     for (const [path, title] of ROUTES) {
+      await evaluate(OPEN_GROUPS);
       await evaluate(
         `document.querySelector('nav a[aria-label=${q(title)}]').focus()`,
       );
@@ -187,10 +189,10 @@ try {
     `document.querySelector('app-header-tool-search button').click()`,
   );
   await waitFor(
-    `document.querySelectorAll('app-header-tool-search a').length===29`,
+    `document.querySelectorAll('app-header-tool-search a').length===${TOOL_COUNT}`,
   );
   check(
-    "FR-COM-07/SC-008: 29 links + 0 popup, 7 routes by keyboard (expanded/compact), reload, 360px, header search 29",
+    "FR-COM-07/SC-008: all links + 0 popup, 7 routes by keyboard (expanded/compact), reload, 360px, header search lists all",
   );
 
   // US1 — stopwatch + alarm
@@ -533,10 +535,10 @@ try {
     await input("#address-count", bad);
     await mainButton("Sinh địa chỉ");
     await waitFor(`document.querySelector('#address-count-error')`);
-    assert.equal((await textareas())[0], batch);
+    assert.equal((await textareas()).length, 0);
   }
   check(
-    "US6/SC-006: 100 unique LAA unicast MAC and 100 RFC 5952 IPv6 in 2001:db8::/32, copy all, bad counts keep batch",
+    "US6/SC-006: 100 unique LAA unicast MAC and 100 RFC 5952 IPv6 in 2001:db8::/32, copy all, bad counts clear it",
   );
 
   assert.deepEqual(browser.exceptions, []);

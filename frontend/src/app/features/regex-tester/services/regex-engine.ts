@@ -1,8 +1,10 @@
 import type { RegexMatch, RegexOutcome } from "../models/regex-worker.models";
+import { groupNames } from "./regex-text";
 export function executeRegex(
   pattern: string,
   flags: string,
   text: string,
+  replacement?: string,
 ): RegexOutcome {
   try {
     new RegExp("", flags);
@@ -12,9 +14,14 @@ export function executeRegex(
   let regex: RegExp;
   try {
     regex = new RegExp(pattern, flags);
-  } catch {
-    return { kind: "error", code: "invalid-pattern" };
+  } catch (error) {
+    return {
+      kind: "error",
+      code: "invalid-pattern",
+      detail: (error as Error).message,
+    };
   }
+  const names = groupNames(pattern, flags);
   const matches: RegexMatch[] = [];
   let match: RegExpExecArray | null;
   try {
@@ -25,16 +32,10 @@ export function executeRegex(
         end: match.index + match[0].length,
         captures: match.slice(1).map((value, index) => ({
           index: index + 1,
+          name: names[index],
           matched: value !== undefined,
           value: value ?? null,
         })),
-        namedCaptures: Object.entries(match.groups ?? {}).map(
-          ([name, value]) => ({
-            name,
-            matched: value !== undefined,
-            value: value ?? null,
-          }),
-        ),
       });
       if (!regex.global) break;
       if (match[0].length === 0) {
@@ -52,7 +53,13 @@ export function executeRegex(
             : 1);
       }
     }
-    return { kind: "result", matches };
+    if (replacement === undefined) return { kind: "result", matches };
+    regex.lastIndex = 0;
+    return {
+      kind: "result",
+      matches,
+      replaced: text.replace(regex, replacement),
+    };
   } catch {
     return { kind: "error", code: "execution-failed" };
   }

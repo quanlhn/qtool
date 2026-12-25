@@ -4,11 +4,7 @@ import {
   computed,
   inject,
 } from "@angular/core";
-import {
-  NbCheckboxModule,
-  NbInputModule,
-  NbRadioModule,
-} from "@nebular/theme";
+import { NbCheckboxModule, NbInputModule, NbRadioModule } from "@nebular/theme";
 import { DmyDatepickerModule } from "../../shared/dmy-datepicker.module";
 import { ToolPageComponent } from "../../shared/tool-page.component";
 import { formatDmy } from "../date-calculator/services/civil-date";
@@ -161,7 +157,13 @@ import { Field, WorkingDaysManagement } from "./working-days.management";
             </div>
           }
         } @else {
-          <p class="hint">Nhập đủ ngày hợp lệ để xem kết quả.</p>
+          <p class="hint">
+            {{
+              state.holidays().errors.length
+                ? "Sửa danh sách ngày lễ để xem kết quả."
+                : "Nhập đủ ngày hợp lệ để xem kết quả."
+            }}
+          </p>
         }
       </div>
     </div>
@@ -228,7 +230,9 @@ export class WorkingDaysPageComponent {
     ],
   };
   readonly fields = computed(() => this.modes[this.state.mode()]);
-  readonly listErrors = computed(() => this.state.holidays().errors.slice(0, 5));
+  readonly listErrors = computed(() =>
+    this.state.holidays().errors.slice(0, 5),
+  );
   pick(field: Field, date: Date): void {
     this.state.set(
       field,

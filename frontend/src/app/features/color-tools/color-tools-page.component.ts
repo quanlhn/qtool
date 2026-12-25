@@ -56,7 +56,9 @@ import { ColorToolsManagement } from "./color-tools.management";
         <button nbButton type="button" (click)="state.swap()">
           Đổi chữ và nền
         </button>
-        <span class="hint">Nhận HEX, rgb(), hsl(), oklch(), có độ trong suốt.</span>
+        <span class="hint"
+          >Nhận HEX, rgb(), hsl(), oklch(), có độ trong suốt.</span
+        >
       </div>
     </div>
 
@@ -166,7 +168,7 @@ import { ColorToolsManagement } from "./color-tools.management";
       }
       .shades {
         display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(5.5rem, 1fr));
+        grid-template-columns: repeat(11, minmax(0, 1fr));
         margin-block-end: var(--pt-space-4);
         border: 1px solid var(--pt-border);
         border-radius: var(--pt-radius);
@@ -178,6 +180,16 @@ import { ColorToolsManagement } from "./color-tools.management";
         min-height: 5.5rem;
         padding: var(--pt-space-2);
         font-size: var(--pt-text-sm);
+      }
+      @media (max-width: 900px) {
+        .shades {
+          grid-template-columns: minmax(0, 1fr);
+        }
+        .shades li {
+          display: flex;
+          justify-content: space-between;
+          min-height: 0;
+        }
       }
     `,
   ],

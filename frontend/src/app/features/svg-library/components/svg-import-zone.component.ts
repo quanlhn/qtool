@@ -3,7 +3,6 @@ import {
   Component,
   input,
   output,
-  viewChild,
 } from "@angular/core";
 import { FileDropZoneComponent } from "../../../shared/file-drop-zone.component";
 
@@ -41,8 +40,4 @@ import { FileDropZoneComponent } from "../../../shared/file-drop-zone.component"
 export class SvgImportZoneComponent {
   readonly busy = input(false);
   readonly filesSelected = output<readonly File[]>();
-  private readonly zone = viewChild.required(FileDropZoneComponent);
-  openPicker(): void {
-    this.zone().openPicker();
-  }
 }

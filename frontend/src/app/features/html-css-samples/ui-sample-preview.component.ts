@@ -20,7 +20,7 @@ import { UI_SAMPLES } from "./data/ui-samples";
       iframe {
         display: block;
         width: 100%;
-        min-height: 260px;
+        height: 200px;
         border: 1px solid var(--pt-border);
         background: white;
       }

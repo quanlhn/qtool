@@ -3,12 +3,11 @@ import { TestBed } from "@angular/core/testing";
 import { provideNoopAnimations } from "@angular/platform-browser/animations";
 import { provideRouter } from "@angular/router";
 import {
-  NbDateTimePickerComponent,
+  NbDatepickerComponent,
   NbDatepickerModule,
   NbDialogModule,
   NbLayoutModule,
   NbThemeModule,
-  NbTimepickerModule,
 } from "@nebular/theme";
 import { By } from "@angular/platform-browser";
 import { NotificationSettingsService } from "../notification-settings/notification-settings.service";
@@ -37,7 +36,7 @@ const reminder: Reminder = {
 class HostComponent {}
 
 describe("FR-02-R05 date picker while editing a reminder", () => {
-  it("starts from the date and time of the reminder, not from today at 00:00", async () => {
+  it("starts from the date of the reminder and keeps its time and zone", async () => {
     TestBed.configureTestingModule({
       providers: [
         provideRouter([]),
@@ -46,7 +45,6 @@ describe("FR-02-R05 date picker while editing a reminder", () => {
           NbThemeModule.forRoot({ name: "default" }),
           NbDialogModule.forRoot(),
           NbDatepickerModule.forRoot(),
-          NbTimepickerModule.forRoot({ twelveHoursFormat: false }),
         ),
         {
           provide: RemindersService,
@@ -61,10 +59,11 @@ describe("FR-02-R05 date picker while editing a reminder", () => {
     vi.spyOn(window, "scrollTo").mockImplementation(() => undefined);
     const fixture = TestBed.createComponent(HostComponent);
     await fixture.whenStable();
-    const page = fixture.debugElement.query(By.directive(RemindersPageComponent))
-        .componentInstance as RemindersPageComponent,
-      picker = fixture.debugElement.query(By.directive(NbDateTimePickerComponent))
-        .componentInstance as NbDateTimePickerComponent<Date>,
+    const page = fixture.debugElement.query(
+        By.directive(RemindersPageComponent),
+      ).componentInstance as RemindersPageComponent,
+      picker = fixture.debugElement.query(By.directive(NbDatepickerComponent))
+        .componentInstance as NbDatepickerComponent<Date>,
       opened = () => {
         picker.show();
         const value = picker.value;
@@ -74,18 +73,30 @@ describe("FR-02-R05 date picker while editing a reminder", () => {
 
     page.edit(reminder);
     await fixture.whenStable();
-    expect(page.dueText()).toBe("05/03/2031 23:40");
-    expect(opened()).toEqual(new Date(2031, 2, 5, 23, 40));
-    expect(picker.visibleDate).toEqual(new Date(2031, 2, 5, 23, 40));
+    expect([page.dateText(), page.timeText()]).toEqual(["05/03/2031", "23:40"]);
+    expect(opened()?.toDateString()).toBe(new Date(2031, 2, 5).toDateString());
+    expect(picker.visibleDate.getMonth()).toBe(2);
+    // Picking another day keeps the time.
+    page.pickDate(new Date(2031, 2, 20));
+    expect(page.state.form().localDueAt).toBe("2031-03-20T23:40");
 
     // Another reminder, then a new one: nothing of the previous date stays behind.
     page.edit({ ...reminder, id: "r2", localDueAt: "2032-12-24T07:05" });
     await fixture.whenStable();
-    expect(opened()).toEqual(new Date(2032, 11, 24, 7, 5));
+    expect(opened()?.toDateString()).toBe(
+      new Date(2032, 11, 24).toDateString(),
+    );
     page.state.cancelEdit();
     await fixture.whenStable();
-    expect(page.dueText()).toBe("");
+    expect([page.dateText(), page.timeText()]).toEqual(["", ""]);
     expect(opened()?.getFullYear()).not.toBe(2032);
+
+    // TB-01: a zone this browser does not list is still shown instead of an empty select.
+    page.edit({ ...reminder, id: "r3", timeZone: "Etc/GMT-7" });
+    await fixture.whenStable();
+    expect(fixture.nativeElement.querySelector("#reminder-zone").value).toBe(
+      "Etc/GMT-7",
+    );
 
     picker.show();
     page.closePicker();

@@ -2,6 +2,8 @@ import { Injectable, computed, signal } from "@angular/core";
 import { TEXT_OPERATIONS, countText } from "./services/text-operations";
 
 export const MAX_LENGTH = 1_000_000;
+/** The browser lays out one endless line for seconds, or hangs; many short lines are fine. */
+export const MAX_LINE = 200_000;
 const MAX_UNDO = 20;
 
 /** FR-26: every operation replaces the text in place; undo restores the text before it. */
@@ -11,7 +13,18 @@ export class TextCleanerManagement {
   readonly message = signal("");
   private readonly history = signal<readonly string[]>([]);
   readonly canUndo = computed(() => this.history().length > 0);
-  readonly tooLong = computed(() => this.text().length > MAX_LENGTH);
+  readonly problem = computed(() => {
+    const text = this.text();
+    if (text.length > MAX_LENGTH)
+      return "Văn bản vượt 1.000.000 ký tự. Hãy chia nhỏ rồi xử lý từng phần.";
+    if (
+      text.length > MAX_LINE &&
+      text.split("\n").some((line) => line.length > MAX_LINE)
+    )
+      return "Có một dòng dài hơn 200.000 ký tự, trình duyệt sẽ treo khi hiện lại. Hãy xuống dòng bớt rồi thử lại.";
+    return "";
+  });
+  readonly tooLong = computed(() => !!this.problem());
   readonly stats = computed(() => {
     const s = countText(this.tooLong() ? "" : this.text());
     return [
@@ -45,6 +58,12 @@ export class TextCleanerManagement {
       after = operation.apply(before);
     if (after === before) {
       this.message.set(`${operation.label}: không có gì thay đổi.`);
+      return;
+    }
+    if (after.length > MAX_LINE && !after.includes("\n")) {
+      this.message.set(
+        `${operation.label}: chưa áp dụng, vì kết quả là một dòng dài hơn 200.000 ký tự và trình duyệt sẽ treo.`,
+      );
       return;
     }
     this.history.update((h) => [...h, before].slice(-MAX_UNDO));

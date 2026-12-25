@@ -36,4 +36,56 @@ describe("FR-01-N07 header search", () => {
     );
     fixture.destroy();
   });
+
+  it("works from the keyboard: Ctrl+K, arrows, Enter opens the chosen tool, leaving closes the list", async () => {
+    TestBed.configureTestingModule({
+      providers: [
+        provideRouter([]),
+        importProvidersFrom(NbThemeModule.forRoot({ name: "default" })),
+      ],
+    });
+    const fixture = TestBed.createComponent(HeaderToolSearchComponent),
+      root = fixture.nativeElement as HTMLElement,
+      after = document.body.appendChild(document.createElement("button"));
+    document.body.append(root);
+    fixture.detectChanges();
+    const nav = vi
+        .spyOn(TestBed.inject(Router), "navigateByUrl")
+        .mockResolvedValue(true),
+      input = root.querySelector("input")!,
+      key = async (name: string, target: EventTarget = input, init = {}) => {
+        target.dispatchEvent(
+          new KeyboardEvent("keydown", { key: name, bubbles: true, ...init }),
+        );
+        await fixture.whenStable();
+      },
+      chosen = () =>
+        root.querySelector('[aria-selected="true"]')?.querySelector(".name")
+          ?.textContent;
+    await key("k", document, { ctrlKey: true });
+    expect(document.activeElement).toBe(input);
+    expect(input.getAttribute("aria-expanded")).toBe("true");
+    // Nothing is chosen yet, so Enter in the empty box stays on the page.
+    await key("Enter");
+    expect(nav).not.toHaveBeenCalled();
+    input.value = "màu";
+    input.dispatchEvent(new Event("input"));
+    await fixture.whenStable();
+    expect(chosen()).toBe("Màu sắc");
+    expect(input.getAttribute("aria-activedescendant")).toBe(
+      "tool-option-color-tools",
+    );
+    await key("ArrowDown");
+    expect(chosen()).toBe("Mẫu HTML/CSS");
+    await key("ArrowUp");
+    await key("Enter");
+    expect(nav).toHaveBeenCalledWith("/tools/color-tools");
+    await key("ArrowDown");
+    expect(root.querySelector(".search-results")).not.toBeNull();
+    after.focus();
+    await fixture.whenStable();
+    expect(root.querySelector(".search-results")).toBeNull();
+    after.remove();
+    fixture.destroy();
+  });
 });

@@ -45,9 +45,23 @@ describe("FR-15 calculator engine", () => {
       "2%",
       "constructor",
       "1e5",
-      "2,5",
+      "max(1,x)",
     ])
       expect(evaluate(text)).toEqual({ error: "invalid-token" });
+  });
+  it("reads the signs of its own keys and explains a decimal comma (FR-15-K07)", () => {
+    expect(result("2×3")).toBe("6");
+    expect(result("6÷2−1")).toBe("2");
+    for (const text of ["2,5", "1,5+2", "1 , 5"])
+      expect(evaluate(text)).toEqual({ error: "comma" });
+  });
+  it("refuses very deep nesting instead of crashing (FR-15-K08)", () => {
+    const nested = (n: number) => "(".repeat(n) + "1" + ")".repeat(n);
+    expect(result(nested(200))).toBe("1");
+    for (const text of [nested(201), nested(20_000), "(".repeat(20_000)])
+      expect(evaluate(text)).toEqual({ error: "too-deep" });
+    expect(result("-".repeat(20_001) + "1")).toBe("-1");
+    expect(result("(1)+(1)+".repeat(300) + "1")).toBe("601");
   });
   it("formats and divides decimals exactly", () => {
     expect(formatDecimal(div(parseDecimal("10"), parseDecimal("4")))).toBe(

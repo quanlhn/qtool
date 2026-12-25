@@ -8,7 +8,7 @@ if (!root.startsWith(dist + sep)) throw new Error('DIST_DIR must stay inside fro
 const port = Number(process.env['PORT'] ?? 14200);
 // API_ORIGIN (e.g. http://localhost:8080) proxies /api for e2e runs; without it /api answers 503 so public pages still work (FR-01-A07).
 const apiOrigin = process.env['API_ORIGIN'] ? new URL(process.env['API_ORIGIN']) : null;
-const types = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.woff2': 'font/woff2', '.png': 'image/png', '.json': 'application/json' };
+const types = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.woff2': 'font/woff2', '.png': 'image/png', '.svg': 'image/svg+xml', '.json': 'application/json' };
 const server = createServer(async (req, res) => {
   if ((req.url ?? '').startsWith('/api/')) {
     if (!apiOrigin) { res.writeHead(503, { 'Content-Type': 'application/json' }).end(JSON.stringify({ code: 'INTERNAL_ERROR', message: 'Máy chủ API chưa chạy.', fieldErrors: [] })); return; }

@@ -20,7 +20,8 @@
 @use "components/list/list.component.theme" as list-theme;
 @use "components/calendar-kit/calendar-kit.theme" as calendar-kit-theme;
 @use "components/calendar/calendar.component.theme" as calendar-theme;
-@use "components/datepicker/datepicker-container.component.theme" as datepicker-theme;
+@use "components/datepicker/datepicker-container.component.theme" as
+  datepicker-theme;
 @use "components/timepicker/timepicker.component.theme" as timepicker-theme;
 
 // ---------------------------------------------------------------------------
@@ -47,6 +48,8 @@ $neutral: (
   1000: #0f1114,
   1100: #08090b,
 );
+// Edge of a control you can type in or tick: 3.98:1 on white (WCAG 1.4.11 asks 3:1). Decorative lines stay light.
+$control-border: #857f72;
 $accent: (
   100: #e6f2f0,
   200: #c2e0dc,
@@ -218,6 +221,10 @@ $theme: map.merge(
     card-margin-bottom: 0,
     card-header-basic-background-color: background-basic-color-1,
     input-basic-background-color: background-basic-color-1,
+    input-basic-border-color: $control-border,
+    input-basic-hover-border-color: color-basic-600,
+    checkbox-basic-border-color: $control-border,
+    radio-basic-border-color: $control-border,
     select-outline-basic-background-color: background-basic-color-1,
     overlay-backdrop-background-color: rgba(31, 35, 40, 0.32),
     layout-padding: 0,
@@ -259,12 +266,14 @@ nb.$nb-themes: nb.nb-register-theme($theme, default, default);
   --pt-surface-muted: #{map.get($neutral, 300)};
   --pt-border: #{map.get($neutral, 400)};
   --pt-border-strong: #{map.get($neutral, 500)};
+  --pt-control-border: #{$control-border};
   --pt-text: #{map.get($neutral, 800)};
   --pt-text-muted: #{map.get($neutral, 600)};
   --pt-text-disabled: #9aa0a6;
   --pt-accent: #{map.get($accent, 500)};
   --pt-accent-hover: #{map.get($accent, 600)};
   --pt-accent-soft: #{map.get($accent, 100)};
+  --pt-accent-tint: #{map.get($accent, 200)};
   --pt-danger: #{map.get($danger, 500)};
   --pt-danger-soft: #{map.get($danger, 100)};
   --pt-warning: #{map.get($warning, 500)};
@@ -406,18 +415,28 @@ input:not([nbInput]):not([type="checkbox"]):not([type="radio"]):not(
   padding: var(--pt-space-2) var(--pt-space-3);
   color: var(--pt-text);
   background: var(--pt-surface);
-  border: 1px solid var(--pt-border-strong);
+  border: 1px solid var(--pt-control-border);
   border-radius: var(--pt-radius);
   transition: border-color var(--pt-transition);
 }
 
+// A field shows focus on click too: the same 2px ring as buttons, drawn on its own edge.
 input,
-textarea {
+textarea,
+select {
   &:focus-visible,
   &:focus {
-    outline: none !important;
-    border: 1px solid var(--pt-accent);
+    outline: 2px solid var(--pt-accent) !important;
+    outline-offset: -1px;
+    border-color: var(--pt-accent);
+    box-shadow: none;
   }
+}
+
+input[type="checkbox"]:focus-visible,
+input[type="radio"]:focus-visible,
+input[type="range"]:focus-visible {
+  outline-offset: 2px;
 }
 
 input,
@@ -446,7 +465,8 @@ input:disabled {
 
 input[type="checkbox"],
 input[type="radio"],
-input[type="range"] {
+input[type="range"],
+progress {
   accent-color: var(--pt-accent);
 }
 
@@ -499,6 +519,11 @@ nb-layout-header nav {
   border-block-end: 1px solid var(--pt-border);
 }
 
+.menu-button[nbButton] {
+  flex-shrink: 0;
+  padding-inline: var(--pt-space-2);
+}
+
 .app-header {
   display: flex;
   align-items: center;
@@ -546,12 +571,10 @@ nb-sidebar .scrollable {
 }
 
 .navigation-group {
-  margin: var(--pt-space-5) var(--pt-space-2) var(--pt-space-1);
+  margin: var(--pt-space-1) 0 0;
   color: var(--pt-text-muted);
-  font-size: 0.75rem;
+  font-size: var(--pt-text-sm);
   font-weight: 600;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
 }
 
 // The heading is a real button: Enter/Space folds the group (FR-01-N08).
@@ -561,57 +584,26 @@ nb-sidebar .scrollable {
   gap: var(--pt-space-2);
   width: 100%;
   height: auto;
-  min-height: 32px;
-  padding: 0;
+  min-height: 36px;
+  padding: 0 var(--pt-space-2);
   color: inherit;
   background: none;
   border: 0;
   border-radius: var(--pt-radius);
   font: inherit;
-  letter-spacing: inherit;
   text-align: start;
-  text-transform: inherit;
   cursor: pointer;
 }
 
 .navigation-toggle:hover {
   color: var(--pt-text);
+  background: var(--pt-surface-muted);
 }
 
 .menu-toggle {
   display: inline-flex;
   align-items: center;
   gap: var(--pt-space-1);
-}
-
-// Only in the compact menu, above the icons without a visible name.
-.navigation-expand {
-  // The menu scrolls to the open tool; the button must stay in sight.
-  position: sticky;
-  top: 0;
-  z-index: 1;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: var(--pt-space-1);
-  width: 100%;
-  height: auto;
-  min-height: 44px;
-  padding: var(--pt-space-2) 0;
-  color: var(--pt-accent-hover);
-  background: var(--pt-accent-soft);
-  border: 0;
-  border-radius: var(--pt-radius);
-  font: inherit;
-  font-size: 0.6875rem;
-  font-weight: 600;
-  line-height: 1.2;
-  text-align: center;
-  cursor: pointer;
-}
-
-.navigation-expand .navigation-chevron {
-  margin: 0;
 }
 
 .navigation-count {
@@ -622,7 +614,7 @@ nb-sidebar .scrollable {
 .navigation-chevron {
   width: 7px;
   height: 7px;
-  margin-inline: var(--pt-space-1) var(--pt-space-2);
+  margin-inline: 7px 11px;
   border: solid currentColor;
   border-width: 0 2px 2px 0;
   transform: rotate(-45deg);
@@ -633,8 +625,11 @@ nb-sidebar .scrollable {
   transform: rotate(45deg);
 }
 
-nav section:first-child .navigation-group {
+// Without labels a thin line separates the groups.
+nb-sidebar.compacted nav section {
   margin-block-start: var(--pt-space-2);
+  padding-block-start: var(--pt-space-2);
+  border-block-start: 1px solid var(--pt-border);
 }
 
 .navigation-link {
@@ -643,9 +638,9 @@ nav section:first-child .navigation-group {
   display: flex;
   align-items: center;
   gap: var(--pt-space-3);
-  min-height: 44px;
-  margin-block: 2px;
-  padding: var(--pt-space-2);
+  min-height: 36px;
+  margin-block: 1px;
+  padding: var(--pt-space-1) var(--pt-space-2);
   color: var(--pt-text);
   border-radius: var(--pt-radius);
   line-height: var(--pt-leading-tight);
@@ -687,6 +682,30 @@ nav section:first-child .navigation-group {
   color: var(--pt-accent);
 }
 
+.navigation-lock {
+  display: grid;
+  margin-inline-start: auto;
+  color: var(--pt-text-muted);
+}
+
+.navigation-lock svg {
+  width: 16px;
+  height: 16px;
+}
+
+.navigation-symbol svg {
+  width: 20px;
+  height: 20px;
+}
+
+// A finger needs more room than a mouse.
+@media (max-width: 900px) {
+  .navigation-link,
+  .navigation-toggle {
+    min-height: 44px;
+  }
+}
+
 .unavailable-link {
   width: 100%;
   text-align: start;
@@ -722,6 +741,17 @@ nav section:first-child .navigation-group {
   flex-wrap: wrap;
   padding-block-end: var(--pt-space-4);
   border-block-end: 1px solid var(--pt-border);
+}
+
+.tool-page__heading {
+  display: flex;
+  align-items: center;
+  gap: var(--pt-space-2);
+  min-width: 0;
+}
+
+.tool-page__pin[aria-pressed="true"] {
+  color: var(--pt-accent);
 }
 
 .tool-page__title {
@@ -818,23 +848,35 @@ nb-dialog-container nb-card {
   }
 
   :root {
-    --pt-header-mobile: 8.5rem;
-  }
-
-  .app-header {
-    flex-wrap: wrap;
-    gap: var(--pt-space-1) var(--pt-space-2);
-    padding-block: var(--pt-space-2);
+    --pt-header-mobile: 6.25rem;
   }
 
   // Row 1: menu, brand, account. Row 2: full-width tool search.
-  app-header-account {
-    margin-inline-start: auto;
+  .app-header {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    gap: 0 var(--pt-space-2);
   }
 
-  app-header-tool-search {
-    order: 1;
-    flex-basis: 100%;
+  .app-header .brand {
+    overflow: hidden;
+    font-size: 1rem;
+    text-overflow: ellipsis;
+  }
+
+  .nb-theme-default .app-header .menu-button[nbButton] {
+    width: 44px;
+    padding-inline: 0;
+  }
+
+  .menu-button .menu-toggle {
+    font-size: 0;
+  }
+
+  .app-header app-header-tool-search {
+    grid-area: 2 / 1 / auto / -1;
+    max-width: none;
+    margin-inline-start: 0;
   }
 
   nb-layout-header.fixed,
@@ -842,19 +884,41 @@ nb-dialog-container nb-card {
     height: var(--pt-header-mobile);
   }
 
+  .nb-theme-default nb-layout-header nav {
+    padding-inline: var(--pt-space-3);
+  }
+
   nb-layout .layout .layout-container {
     padding-top: var(--pt-header-mobile);
+  }
+
+  // The menu is a drawer over the page (FR-01-N09): it takes no room in the layout.
+  nb-layout .layout .layout-container nb-sidebar {
+    width: 0;
   }
 
   // As specific as Nebular's own rule; otherwise the top of the menu stays behind the taller mobile header.
   nb-layout .layout .layout-container nb-sidebar .main-container-fixed {
     top: var(--pt-header-mobile);
+    z-index: 1030;
     height: calc(100vh - var(--pt-header-mobile));
+    height: calc(100dvh - var(--pt-header-mobile));
   }
 
-  nb-sidebar.expanded,
-  nb-sidebar.expanded .main-container {
-    width: 10rem;
+  nb-layout .layout .layout-container nb-sidebar.expanded .main-container {
+    width: min(18rem, 86vw);
+    background: var(--pt-surface);
+  }
+
+  nb-layout .layout .layout-container nb-sidebar.collapsed .main-container {
+    border: 0;
+  }
+
+  .navigation-backdrop {
+    position: fixed;
+    inset: var(--pt-header-mobile) 0 0;
+    z-index: 1020;
+    background: rgb(31 35 40 / 0.4);
   }
 }
 
@@ -953,6 +1017,19 @@ fieldset.pt-field > legend {
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
   gap: var(--pt-space-4);
   align-items: start;
+}
+// The answer of a small calculator form: one fixed place, right under the fields.
+.pt-result {
+  max-width: 44rem;
+  margin: 0;
+  font-size: 1.25rem;
+  font-weight: 600;
+}
+.pt-result:not(:empty) {
+  padding: var(--pt-space-3) var(--pt-space-4);
+  color: var(--pt-accent-hover);
+  background: var(--pt-accent-soft);
+  border-radius: var(--pt-radius);
 }
 .pt-inline-control {
   display: flex;

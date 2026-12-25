@@ -27,10 +27,9 @@ export class SvgDocumentService {
     });
     css.walk(tree, (node) => {
       if (node.type === "Declaration" && node.property === property)
-        value =
-          css.generate(node.value) + (node.important ? " !important" : "");
+        value = css.generate(node.value);
     });
-    return value || "Kế thừa hoặc stylesheet — giữ nguyên nếu không áp dụng.";
+    return value || "theo kế thừa hoặc stylesheet";
   }
   elements(xml: string): readonly SvgEditableElement[] {
     const doc = this.parse(xml),

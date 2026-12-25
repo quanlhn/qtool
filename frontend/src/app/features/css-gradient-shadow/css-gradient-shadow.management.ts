@@ -8,6 +8,7 @@ import {
   MIN_STOPS,
   ShadowLayer,
   gradientCss,
+  nextStop,
   shadowCss,
 } from "./services/css-effects";
 
@@ -36,7 +37,9 @@ export class CssGradientShadowManagement {
     },
   ]);
   private nextId = 3;
-  private readonly gradientResult = computed(() => gradientCss(this.gradient()));
+  private readonly gradientResult = computed(() =>
+    gradientCss(this.gradient()),
+  );
   private readonly shadowResult = computed(() => shadowCss(this.shadows()));
   readonly errors = computed((): Readonly<Record<string, string>> => {
     const r =
@@ -73,7 +76,7 @@ export class CssGradientShadowManagement {
       this.setGradient({
         stops: [
           ...this.gradient().stops,
-          { id: this.nextId++, color: "#ffffff", position: "50" },
+          { id: this.nextId++, ...nextStop(this.gradient().stops) },
         ],
       });
   }

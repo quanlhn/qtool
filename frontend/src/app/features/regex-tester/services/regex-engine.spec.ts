@@ -17,8 +17,8 @@ describe("FR-11 JavaScript regex semantics", () => {
     const optional = executeRegex("(a)?()", "", "");
     if (optional.kind === "result")
       expect(optional.matches[0].captures).toEqual([
-        { index: 1, matched: false, value: null },
-        { index: 2, matched: true, value: "" },
+        { index: 1, name: undefined, matched: false, value: null },
+        { index: 2, name: undefined, matched: true, value: "" },
       ]);
   });
   it("advances empty matches in UTF16 without looping forever", () => {

@@ -4,18 +4,13 @@ import {
   computed,
   inject,
 } from "@angular/core";
-import { FormsModule } from "@angular/forms";
 import { RouterLink } from "@angular/router";
-import {
-  NbButtonModule,
-  NbInputModule,
-  NbTimepickerModule,
-} from "@nebular/theme";
-import { fromHm, toHm } from "../../shared/dmy-date.service";
+import { NbButtonModule } from "@nebular/theme";
 import { ToolPageComponent } from "../../shared/tool-page.component";
 import { ErrorMessageComponent } from "../../shared/error-message.component";
 import { formatDateTime } from "../../shared/format-date-time";
-import { timeZones } from "../reminders/reminders.management";
+import { TimeFieldComponent } from "../../shared/time-field.component";
+import { timeZoneOptions } from "../../shared/time-zones";
 import {
   CHANNEL_LABEL,
   STATUS_LABEL,
@@ -36,9 +31,7 @@ import {
     ToolPageComponent,
     ErrorMessageComponent,
     NbButtonModule,
-    NbInputModule,
-    NbTimepickerModule,
-    FormsModule,
+    TimeFieldComponent,
     RouterLink,
   ],
   providers: [DailyInfoManagement],
@@ -227,21 +220,13 @@ import {
           <div class="row">
             <div>
               <label for="daily-time">Giờ nhận</label>
-              <input
-                id="daily-time"
-                nbInput
-                fullWidth
-                autocomplete="off"
-                [nbTimepicker]="timePicker"
-                [ngModel]="sendTimeDate()"
-                [ngModelOptions]="{ standalone: true }"
-                (ngModelChange)="
-                  $event && state.patch({ sendTime: toHm($event) })
-                "
-                [attr.aria-invalid]="errors.sendTime ? 'true' : null"
-                [attr.aria-describedby]="errors.sendTime ? 'time-error' : null"
+              <app-time-field
+                fieldId="daily-time"
+                [value]="f.sendTime"
+                (changed)="state.patch({ sendTime: $event })"
+                [invalid]="!!errors.sendTime"
+                [describedBy]="errors.sendTime ? 'time-error' : ''"
               />
-              <nb-timepicker #timePicker [twelveHoursFormat]="false" />
               @if (errors.sendTime) {
                 <p id="time-error" role="alert">{{ errors.sendTime }}</p>
               }
@@ -256,9 +241,12 @@ import {
                 [attr.aria-invalid]="errors.timeZone ? 'true' : null"
                 [attr.aria-describedby]="errors.timeZone ? 'zone-error' : null"
               >
-                @for (zone of zones; track zone) {
-                  <option [value]="zone" [selected]="zone === f.timeZone">
-                    {{ zone }}
+                @for (zone of zones(); track zone.value) {
+                  <option
+                    [value]="zone.value"
+                    [selected]="zone.value === f.timeZone"
+                  >
+                    {{ zone.label }}
                   </option>
                 }
               </select>
@@ -372,6 +360,7 @@ import {
       form {
         display: grid;
         gap: var(--pt-space-3);
+        max-width: 52rem;
         margin-bottom: var(--pt-space-4);
       }
       fieldset {
@@ -420,7 +409,9 @@ import {
 })
 export class DailyInfoPageComponent {
   readonly state = inject(DailyInfoManagement);
-  readonly zones = timeZones();
+  readonly zones = computed(() =>
+    timeZoneOptions(this.state.saved()?.timeZone),
+  );
   readonly cities = Object.keys(CITY_LABEL) as City[];
   readonly cityLabel = CITY_LABEL;
   readonly topics = Object.keys(TOPIC_LABEL) as NewsTopic[];
@@ -429,11 +420,6 @@ export class DailyInfoPageComponent {
   readonly channel = CHANNEL_LABEL;
   readonly result = STATUS_LABEL;
   readonly time = formatDateTime;
-  readonly toHm = toHm;
-  /** Memoized so ngModel only rewrites the picker input when the stored HH:mm really changes. */
-  readonly sendTimeDate = computed(() =>
-    fromHm(this.state.form()?.sendTime ?? ""),
-  );
 
   constructor() {
     void this.state.load();

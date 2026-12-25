@@ -6,13 +6,8 @@ import {
   effect,
   inject,
 } from "@angular/core";
-import { FormsModule } from "@angular/forms";
-import {
-  NbButtonModule,
-  NbInputModule,
-  NbTimepickerModule,
-} from "@nebular/theme";
-import { fromHm, toHm } from "../../shared/dmy-date.service";
+import { NbButtonModule } from "@nebular/theme";
+import { TimeFieldComponent, isTime } from "../../shared/time-field.component";
 import { ToolPageComponent } from "../../shared/tool-page.component";
 import { ConfirmationService } from "../../shared/confirmation-dialog.component";
 import { AlarmSound } from "./services/alarm-sound";
@@ -20,13 +15,7 @@ import { StopwatchAlarmManagement } from "./stopwatch-alarm.management";
 
 @Component({
   selector: "app-stopwatch-alarm-page",
-  imports: [
-    ToolPageComponent,
-    NbButtonModule,
-    NbInputModule,
-    NbTimepickerModule,
-    FormsModule,
-  ],
+  imports: [ToolPageComponent, NbButtonModule, TimeFieldComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   providers: [
     {
@@ -35,156 +24,165 @@ import { StopwatchAlarmManagement } from "./stopwatch-alarm.management";
     },
   ],
   template: `<app-tool-page title="Bấm giờ và báo thức">
-    <section aria-labelledby="stopwatch-title">
-      <h2 id="stopwatch-title">Bấm giờ</h2>
-      <p
-        class="display"
-        data-stopwatch-status
-        [attr.data-status]="state.stopwatch().status"
-      >
-        {{ state.elapsed() }}
-      </p>
-      <div class="actions">
-        @switch (state.stopwatch().status) {
-          @case ("idle") {
-            <button
-              nbButton
-              status="primary"
-              type="button"
-              (click)="state.start()"
-            >
-              Bắt đầu
-            </button>
-          }
-          @case ("running") {
-            <button
-              nbButton
-              status="primary"
-              type="button"
-              (click)="state.pause()"
-            >
-              Tạm dừng
-            </button>
-          }
-          @case ("paused") {
-            <button
-              nbButton
-              status="primary"
-              type="button"
-              (click)="state.start()"
-            >
-              Tiếp tục
-            </button>
-          }
-        }
-        <button
-          nbButton
-          type="button"
-          [disabled]="state.stopwatch().status === 'idle'"
-          (click)="state.reset()"
+    <div class="panels">
+      <section class="pt-panel" aria-labelledby="stopwatch-title">
+        <h2 id="stopwatch-title">Bấm giờ</h2>
+        <p
+          class="display"
+          data-stopwatch-status
+          [attr.data-status]="state.stopwatch().status"
         >
-          Đặt lại
-        </button>
-      </div>
-    </section>
-    <section aria-labelledby="alarm-title">
-      <h2 id="alarm-title">Báo thức</h2>
-      <p class="note">
-        Báo thức chỉ hoạt động khi trang này còn mở trên thiết bị. Trang không
-        reo khi đã đóng hoặc khi máy ngủ.
-      </p>
-      @switch (state.alarm().status) {
-        @case ("off") {
-          <label for="alarm-time">Giờ báo thức (giờ địa phương)</label>
-          <div class="actions">
-            <input
-              id="alarm-time"
-              nbInput
-              autocomplete="off"
-              [nbTimepicker]="alarmPicker"
-              [ngModel]="alarmDate()"
-              (ngModelChange)="$event && state.alarmTime.set(toHm($event))"
-              aria-describedby="alarm-preview"
-            />
-            <nb-timepicker #alarmPicker [twelveHoursFormat]="false" />
-            <button
-              nbButton
-              status="primary"
-              type="button"
-              [disabled]="!state.preview()"
-              (click)="state.arm()"
-            >
-              Bật báo thức
-            </button>
-          </div>
-          <p id="alarm-preview" role="status">
-            @if (state.preview()) {
-              Sẽ reo lúc {{ state.preview() }}
-            }
-          </p>
-        }
-        @case ("armed") {
-          <p role="status" data-alarm-status="armed">
-            Đang bật: sẽ reo lúc {{ state.scheduled() }}
-          </p>
-          <button nbButton type="button" (click)="state.disarm()">
-            Tắt báo thức
-          </button>
-        }
-        @case ("ringing") {
-          <div class="signal" role="alert" data-alarm-status="ringing">
-            <p>
-              <strong>Báo thức đang reo — {{ state.label() }}</strong>
-            </p>
-            <button
-              nbButton
-              status="danger"
-              type="button"
-              (click)="state.disarm()"
-            >
-              Dừng chuông
-            </button>
-          </div>
-        }
-        @case ("missed") {
-          <div class="signal" role="alert" data-alarm-status="missed">
-            <p>
-              <strong>Đã bỏ lỡ báo thức {{ state.label() }}</strong> (dự kiến
-              {{ state.scheduled() }}). Trang không hoạt động vào lúc đó.
-            </p>
-            <div class="actions">
-              <button nbButton type="button" (click)="state.disarm()">
-                Đóng</button
-              ><button
+          {{ state.elapsed() }}
+        </p>
+        <div class="actions">
+          @switch (state.stopwatch().status) {
+            @case ("idle") {
+              <button
                 nbButton
+                status="primary"
                 type="button"
-                (click)="state.alarmTime.set(state.label()); state.arm()"
+                (click)="state.start()"
               >
-                Đặt lại báo thức
+                Bắt đầu
+              </button>
+            }
+            @case ("running") {
+              <button
+                nbButton
+                status="primary"
+                type="button"
+                (click)="state.pause()"
+              >
+                Tạm dừng
+              </button>
+            }
+            @case ("paused") {
+              <button
+                nbButton
+                status="primary"
+                type="button"
+                (click)="state.start()"
+              >
+                Tiếp tục
+              </button>
+            }
+          }
+          <button
+            nbButton
+            type="button"
+            [disabled]="state.stopwatch().status === 'idle'"
+            (click)="state.reset()"
+          >
+            Đặt lại
+          </button>
+        </div>
+      </section>
+      <section class="pt-panel" aria-labelledby="alarm-title">
+        <h2 id="alarm-title">Báo thức</h2>
+        <p class="note">
+          Báo thức chỉ hoạt động khi trang này còn mở trên thiết bị. Trang không
+          reo khi đã đóng hoặc khi máy ngủ.
+        </p>
+        @switch (state.alarm().status) {
+          @case ("off") {
+            <label for="alarm-time">Giờ báo thức (giờ địa phương)</label>
+            <div class="actions">
+              <app-time-field
+                fieldId="alarm-time"
+                [value]="state.alarmTime()"
+                (changed)="state.alarmTime.set($event)"
+                [invalid]="badTime()"
+                describedBy="alarm-preview"
+              />
+              <button
+                nbButton
+                status="primary"
+                type="button"
+                [disabled]="!state.preview()"
+                (click)="state.arm()"
+              >
+                Bật báo thức
               </button>
             </div>
-          </div>
+            <p id="alarm-preview" role="status">
+              @if (state.preview()) {
+                Sẽ reo lúc {{ state.preview() }}
+              } @else if (badTime()) {
+                Nhập giờ theo dạng HH:mm, ví dụ 06:30.
+              }
+            </p>
+          }
+          @case ("armed") {
+            <p role="status" data-alarm-status="armed">
+              Đang bật: sẽ reo lúc {{ state.scheduled() }}
+            </p>
+            <button nbButton type="button" (click)="state.disarm()">
+              Tắt báo thức
+            </button>
+          }
+          @case ("ringing") {
+            <div class="signal" role="alert" data-alarm-status="ringing">
+              <p>
+                <strong>Báo thức đang reo — {{ state.label() }}</strong>
+              </p>
+              <button
+                nbButton
+                status="danger"
+                type="button"
+                (click)="state.disarm()"
+              >
+                Dừng chuông
+              </button>
+            </div>
+          }
+          @case ("missed") {
+            <div class="signal" role="alert" data-alarm-status="missed">
+              <p>
+                <strong>Đã bỏ lỡ báo thức {{ state.label() }}</strong> (dự kiến
+                {{ state.scheduled() }}). Trang không hoạt động vào lúc đó.
+              </p>
+              <div class="actions">
+                <button nbButton type="button" (click)="state.disarm()">
+                  Đóng</button
+                ><button
+                  nbButton
+                  type="button"
+                  (click)="state.alarmTime.set(state.label()); state.arm()"
+                >
+                  Đặt lại báo thức
+                </button>
+              </div>
+            </div>
+          }
         }
-      }
-      <div class="actions">
-        <button nbButton type="button" (click)="state.testSound()">
-          Thử âm thanh
-        </button>
-      </div>
-      @if (state.audio() === "blocked") {
-        <p role="alert" data-audio-blocked>
-          Trình duyệt đang chặn âm thanh. Báo thức vẫn hiển thị tín hiệu trên
-          trang; hãy bấm "Thử âm thanh" hoặc cho phép âm thanh cho trang này.
-        </p>
-      }
-    </section>
+        <div class="actions">
+          <button nbButton type="button" (click)="state.testSound()">
+            Thử âm thanh
+          </button>
+        </div>
+        @if (state.audio() === "blocked") {
+          <p role="alert" data-audio-blocked>
+            Trình duyệt đang chặn âm thanh. Báo thức vẫn hiển thị tín hiệu trên
+            trang; hãy bấm "Thử âm thanh" hoặc cho phép âm thanh cho trang này.
+          </p>
+        }
+      </section>
+    </div>
   </app-tool-page>`,
   styles: [
     `
       section {
         /* The clock below takes its size from this width, so it fits beside the open menu on phones. */
         container-type: inline-size;
-        margin-block-end: var(--pt-space-6);
+      }
+      .panels {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr));
+        gap: var(--pt-space-4);
+        align-items: start;
+      }
+      h2 {
+        margin-block-start: 0;
       }
       .display {
         font: 600 clamp(1rem, 14cqi, 2.5rem) / 1.2 var(--pt-font-mono);
@@ -202,9 +200,8 @@ import { StopwatchAlarmManagement } from "./stopwatch-alarm.management";
         border: 3px solid var(--color-danger-default);
         border-radius: var(--pt-radius);
       }
-      /* The id outweighs Nebular's own max-width of 20rem for inputs. */
-      #alarm-time {
-        max-width: 100%;
+      app-time-field {
+        width: 8rem;
       }
     `,
   ],
@@ -212,9 +209,10 @@ import { StopwatchAlarmManagement } from "./stopwatch-alarm.management";
 export class StopwatchAlarmPageComponent implements OnDestroy {
   readonly state = inject(StopwatchAlarmManagement);
   private readonly confirm = inject(ConfirmationService);
-  readonly toHm = toHm;
-  /** Memoized so ngModel only rewrites the picker input when the stored HH:mm really changes. */
-  readonly alarmDate = computed(() => fromHm(this.state.alarmTime()));
+  /** Typed something that is not a time yet: say so instead of keeping the previous alarm time (FR-04-W02). */
+  readonly badTime = computed(
+    () => !!this.state.alarmTime().trim() && !isTime(this.state.alarmTime()),
+  );
   constructor() {
     this.state.init();
     effect((onCleanup) => {

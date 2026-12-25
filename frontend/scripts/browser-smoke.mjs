@@ -1,11 +1,12 @@
 import assert from 'node:assert/strict';
 import { mkdir,writeFile } from 'node:fs/promises';
 import { startChrome } from './lib/chrome-cdp.mjs';
+import { TOOL_COUNT } from "./lib/navigation.mjs";
 const origin=process.env.APP_URL??'http://localhost:4200';
 const browser=await startChrome(),{send,evaluate,waitFor,press}=browser;
 try{
  await send('Page.navigate',{url:origin});await waitFor(`document.querySelector('h1')?.textContent==='Personal Toolbox'`);
- assert.equal(await evaluate(`document.querySelectorAll('nav[aria-label="Điều hướng chính"] .navigation-link').length`),29);
+ assert.equal(await evaluate(`document.querySelectorAll('nav[aria-label="Điều hướng chính"] .navigation-link').length`),TOOL_COUNT);
  assert.equal(await evaluate(`document.querySelector('main #tool-search')`),null);
  for(const q of ['THU VIEN SVG','icon','BIEU TUONG']){await evaluate(`document.querySelector('#tool-search').value=${JSON.stringify(q)};document.querySelector('#tool-search').dispatchEvent(new Event('input',{bubbles:true}))`);await waitFor(`document.querySelectorAll('app-header-tool-search a').length===1`);}
  await evaluate(`document.querySelector('app-header-tool-search a').focus()`);await press('Enter','Enter',13);await waitFor(`document.querySelector('#svg-filter')`);
